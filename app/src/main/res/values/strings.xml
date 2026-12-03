@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Crossfire Duel</string>
+    <string name="cd_p1_aim_pad">Player 1 aim control dial</string>
+    <string name="cd_p2_aim_pad">Player 2 aim control dial</string>
+    <string name="cd_p1_fire">Player 1 fire trigger</string>
+    <string name="cd_p2_fire">Player 2 fire trigger</string>
+    <string name="cd_pause_match">Pause match</string>
+    <string name="cd_how_to_play">How to play</string>
+</resources>

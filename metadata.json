@@ -1,0 +1,6 @@
+{
+  "name": "Crossfire Duel",
+  "description": "Offline real-time 1P vs CPU and 2P local tabletop arcade duel with 120Hz physics, 5 textured playfields, and 4 color themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
