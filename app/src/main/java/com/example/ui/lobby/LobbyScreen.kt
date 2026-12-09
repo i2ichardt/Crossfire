@@ -26,10 +26,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Vibration
@@ -82,6 +83,7 @@ fun LobbyScreen(
   textures: Map<PlayfieldId, ImageBitmap>,
   onUpdateSettings: (MatchSettings) -> Unit,
   onLaunchMatch: (GameMode) -> Unit,
+  onBackToPicker: () -> Unit,
   onOpenHowToPlay: () -> Unit,
 ) {
   val palette = LocalArenaPalette.current
@@ -111,8 +113,24 @@ fun LobbyScreen(
           horizontalArrangement = Arrangement.SpaceBetween,
         ) {
           Row(verticalAlignment = Alignment.CenterVertically) {
-            CrossfireEmblem(palette = palette, modifier = Modifier.size(44.dp))
-            Spacer(Modifier.width(12.dp))
+            IconButton(
+              onClick = onBackToPicker,
+              modifier =
+                Modifier
+                  .testTag("crossfire_back_to_picker")
+                  .minimumInteractiveComponentSize()
+                  .background(palette.surfaceElevated, CircleShape)
+                  .border(1.dp, palette.surfaceBorder, CircleShape),
+            ) {
+              Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back to game picker",
+                tint = palette.p1Accent,
+              )
+            }
+            Spacer(Modifier.width(10.dp))
+            CrossfireEmblem(palette = palette, modifier = Modifier.size(40.dp))
+            Spacer(Modifier.width(10.dp))
             Column {
               Text(
                 text = "CROSSFIRE DUEL",
@@ -137,7 +155,7 @@ fun LobbyScreen(
                 .border(1.dp, palette.surfaceBorder, CircleShape),
           ) {
             Icon(
-              imageVector = Icons.Filled.HelpOutline,
+              imageVector = Icons.AutoMirrored.Filled.HelpOutline,
               contentDescription = stringResource(R.string.cd_how_to_play),
               tint = palette.p1Accent,
             )

@@ -26,6 +26,10 @@ class HapticEngine(context: Context) {
     pulse(durationMs = 10L, amplitude = 65)
   }
 
+  fun tickBearingClack() {
+    pulse(durationMs = 7L, amplitude = 42)
+  }
+
   fun heavyImpact() {
     pulse(durationMs = 22L, amplitude = 150)
   }

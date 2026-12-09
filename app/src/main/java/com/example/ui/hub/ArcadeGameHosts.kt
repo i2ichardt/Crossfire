@@ -1,0 +1,1661 @@
+package com.example.ui.hub
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.model.MatchScreen
+import com.example.ui.CheckersViewModel
+import com.example.ui.ConnectFourViewModel
+import com.example.ui.DotLinkViewModel
+import com.example.ui.DotsBoxesViewModel
+import com.example.ui.FlickShuffleViewModel
+import com.example.ui.FlickSoccerViewModel
+import com.example.ui.RoadRunnerViewModel
+import com.example.ui.RobotBoxingViewModel
+import com.example.ui.SandDrainViewModel
+import com.example.ui.ScratchRaceViewModel
+import com.example.ui.SlingPuckViewModel
+import com.example.ui.SlingshotSiegeViewModel
+import com.example.ui.SolitaireViewModel
+import com.example.ui.TicTacToeViewModel
+import com.example.ui.boardgames.BoardGameHowToPlayDialog
+import com.example.ui.boardgames.BoardGamePauseModal
+import com.example.ui.boardgames.BoardGameVictoryModal
+import com.example.ui.boardgames.CheckersArenaScreen
+import com.example.ui.boardgames.CheckersLobbyScreen
+import com.example.ui.boardgames.ConnectFourArenaScreen
+import com.example.ui.boardgames.ConnectFourLobbyScreen
+import com.example.ui.boardgames.DotsBoxesArenaScreen
+import com.example.ui.boardgames.DotsBoxesLobbyScreen
+import com.example.ui.boardgames.TicTacToeArenaScreen
+import com.example.ui.boardgames.TicTacToeLobbyScreen
+import com.example.ui.dotlink.DotLinkArenaScreen
+import com.example.ui.dotlink.DotLinkHowToPlayDialog
+import com.example.ui.dotlink.DotLinkLobbyScreen
+import com.example.ui.dotlink.DotLinkPauseModal
+import com.example.ui.dotlink.DotLinkVictoryModal
+import com.example.ui.flickshuffle.FlickShuffleArenaScreen
+import com.example.ui.flickshuffle.FlickShuffleHowToPlayDialog
+import com.example.ui.flickshuffle.FlickShuffleLobbyScreen
+import com.example.ui.flickshuffle.FlickShufflePauseModal
+import com.example.ui.flickshuffle.FlickShuffleVictoryModal
+import com.example.ui.flicksoccer.FlickSoccerArenaScreen
+import com.example.ui.flicksoccer.FlickSoccerHowToPlayDialog
+import com.example.ui.flicksoccer.FlickSoccerLobbyScreen
+import com.example.ui.flicksoccer.FlickSoccerPauseModal
+import com.example.ui.flicksoccer.FlickSoccerVictoryModal
+import com.example.ui.roadrunner.RoadRunnerArenaScreen
+import com.example.ui.roadrunner.RoadRunnerHowToPlayDialog
+import com.example.ui.roadrunner.RoadRunnerLobbyScreen
+import com.example.ui.roadrunner.RoadRunnerPauseModal
+import com.example.ui.roadrunner.RoadRunnerVictoryModal
+import com.example.ui.robotboxing.RobotBoxingArenaScreen
+import com.example.ui.robotboxing.RobotBoxingHowToPlayDialog
+import com.example.ui.robotboxing.RobotBoxingLobbyScreen
+import com.example.ui.robotboxing.RobotBoxingPauseModal
+import com.example.ui.robotboxing.RobotBoxingVictoryModal
+import com.example.ui.sanddrain.SandDrainArenaScreen
+import com.example.ui.sanddrain.SandDrainHowToPlayDialog
+import com.example.ui.sanddrain.SandDrainLobbyScreen
+import com.example.ui.sanddrain.SandDrainPauseModal
+import com.example.ui.sanddrain.SandDrainVictoryModal
+import com.example.ui.scratchrace.ScratchRaceArenaScreen
+import com.example.ui.scratchrace.ScratchRaceHowToPlayDialog
+import com.example.ui.scratchrace.ScratchRaceLobbyScreen
+import com.example.ui.scratchrace.ScratchRacePauseModal
+import com.example.ui.scratchrace.ScratchRaceVictoryModal
+import com.example.ui.slingpuck.SlingPuckArenaScreen
+import com.example.ui.slingpuck.SlingPuckHowToPlayDialog
+import com.example.ui.slingpuck.SlingPuckLobbyScreen
+import com.example.ui.slingpuck.SlingPuckPauseModal
+import com.example.ui.slingpuck.SlingPuckVictoryModal
+import com.example.ui.slingshotsiege.SlingshotSiegeArenaScreen
+import com.example.ui.slingshotsiege.SlingshotSiegeHowToPlayDialog
+import com.example.ui.slingshotsiege.SlingshotSiegeLobbyScreen
+import com.example.ui.slingshotsiege.SlingshotSiegePauseModal
+import com.example.ui.slingshotsiege.SlingshotSiegeVictoryModal
+import com.example.ui.solitaire.SolitaireArenaScreen
+import com.example.ui.solitaire.SolitaireHowToPlayDialog
+import com.example.ui.solitaire.SolitaireLobbyScreen
+import com.example.ui.solitaire.SolitairePauseModal
+import com.example.ui.solitaire.SolitaireVictoryModal
+import com.example.ui.CornholeViewModel
+import com.example.ui.GauntletViewModel
+import com.example.ui.InvadersViewModel
+import com.example.ui.MotoCrossViewModel
+import com.example.ui.PlumberDashViewModel
+import com.example.ui.RedLightViewModel
+import com.example.ui.SimonBlitzViewModel
+import com.example.ui.SnapMatchViewModel
+import com.example.ui.WoodenMazeViewModel
+import com.example.ui.cornhole.CornholeArenaScreen
+import com.example.ui.cornhole.CornholeHowToPlayDialog
+import com.example.ui.cornhole.CornholeLobbyScreen
+import com.example.ui.cornhole.CornholePauseModal
+import com.example.ui.cornhole.CornholeVictoryModal
+import com.example.ui.gauntlet.GauntletArenaScreen
+import com.example.ui.gauntlet.GauntletHowToPlayDialog
+import com.example.ui.gauntlet.GauntletLobbyScreen
+import com.example.ui.gauntlet.GauntletPauseModal
+import com.example.ui.gauntlet.GauntletVictoryModal
+import com.example.ui.invaders.InvadersArenaScreen
+import com.example.ui.invaders.InvadersHowToPlayDialog
+import com.example.ui.invaders.InvadersLobbyScreen
+import com.example.ui.invaders.InvadersPauseModal
+import com.example.ui.invaders.InvadersVictoryModal
+import com.example.ui.motocross.MotoCrossArenaScreen
+import com.example.ui.motocross.MotoCrossHowToPlayDialog
+import com.example.ui.motocross.MotoCrossLobbyScreen
+import com.example.ui.motocross.MotoCrossPauseModal
+import com.example.ui.motocross.MotoCrossVictoryModal
+import com.example.ui.plumberdash.PlumberDashArenaScreen
+import com.example.ui.plumberdash.PlumberDashHowToPlayDialog
+import com.example.ui.plumberdash.PlumberDashLobbyScreen
+import com.example.ui.plumberdash.PlumberDashPauseModal
+import com.example.ui.plumberdash.PlumberDashVictoryModal
+import com.example.ui.redlight.RedLightArenaScreen
+import com.example.ui.redlight.RedLightHowToPlayDialog
+import com.example.ui.redlight.RedLightLobbyScreen
+import com.example.ui.redlight.RedLightPauseModal
+import com.example.ui.redlight.RedLightVictoryModal
+import com.example.ui.simonblitz.SimonBlitzArenaScreen
+import com.example.ui.simonblitz.SimonBlitzHowToPlayDialog
+import com.example.ui.simonblitz.SimonBlitzLobbyScreen
+import com.example.ui.simonblitz.SimonBlitzPauseModal
+import com.example.ui.simonblitz.SimonBlitzVictoryModal
+import com.example.ui.snapmatch.SnapMatchArenaScreen
+import com.example.ui.snapmatch.SnapMatchHowToPlayDialog
+import com.example.ui.snapmatch.SnapMatchLobbyScreen
+import com.example.ui.snapmatch.SnapMatchPauseModal
+import com.example.ui.snapmatch.SnapMatchVictoryModal
+import com.example.ui.woodenmaze.WoodenMazeArenaScreen
+import com.example.ui.woodenmaze.WoodenMazeHowToPlayDialog
+import com.example.ui.woodenmaze.WoodenMazeLobbyScreen
+import com.example.ui.woodenmaze.WoodenMazePauseModal
+import com.example.ui.woodenmaze.WoodenMazeVictoryModal
+import com.example.ui.FoosKickViewModel
+import com.example.ui.GalleryViewModel
+import com.example.ui.MinesweeperViewModel
+import com.example.ui.fooskick.FoosKickArenaScreen
+import com.example.ui.fooskick.FoosKickHowToPlayDialog
+import com.example.ui.fooskick.FoosKickLobbyScreen
+import com.example.ui.fooskick.FoosKickPauseModal
+import com.example.ui.fooskick.FoosKickVictoryModal
+import com.example.ui.gallery.GalleryArenaScreen
+import com.example.ui.gallery.GalleryHowToPlayDialog
+import com.example.ui.gallery.GalleryLobbyScreen
+import com.example.ui.gallery.GalleryPauseModal
+import com.example.ui.gallery.GalleryVictoryModal
+import com.example.ui.minesweeper.MinesweeperArenaScreen
+import com.example.ui.minesweeper.MinesweeperHowToPlayDialog
+import com.example.ui.minesweeper.MinesweeperLobbyScreen
+import com.example.ui.minesweeper.MinesweeperPauseModal
+import com.example.ui.minesweeper.MinesweeperVictoryModal
+
+@Composable
+fun RoadRunnerHost(vm: RoadRunnerViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      RoadRunnerLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      RoadRunnerArenaScreen(settings, snap, vm::onP1Touch, vm::onP2Touch, vm::pauseMatch)
+      if (screen == MatchScreen.PAUSED) {
+        RoadRunnerPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectCourse = vm::updateLiveCourse,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        RoadRunnerVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) RoadRunnerHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun RobotBoxingHost(vm: RobotBoxingViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val countdown by vm.countdownText.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      RobotBoxingLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      RobotBoxingArenaScreen(
+        settings = settings,
+        screenState = screen,
+        countdownText = countdown,
+        snapshot = snap,
+        onP1Move = vm::onP1Move,
+        onP1Guard = vm::onP1Guard,
+        onP1Punch = vm::onP1Punch,
+        onP2Move = vm::onP2Move,
+        onP2Guard = vm::onP2Guard,
+        onP2Punch = vm::onP2Punch,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        RobotBoxingPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        RobotBoxingVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) RobotBoxingHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun SolitaireHost(vm: SolitaireViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      SolitaireLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      SolitaireArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onTapStock = vm::onTapStock,
+        onTapWaste = vm::onTapWaste,
+        onTapFoundation = vm::onTapFoundation,
+        onTapTableau = vm::onTapTableau,
+        onDropToFoundation = vm::onDropToFoundation,
+        onDropToTableau = vm::onDropToTableau,
+        onAutoFinish = vm::onAutoFinish,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        SolitairePauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectDrawMode = vm::updateLiveDrawMode,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        SolitaireVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) SolitaireHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun SandDrainHost(vm: SandDrainViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      SandDrainLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      SandDrainArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onValveHold = vm::onValveHold,
+        onCanvasTap = vm::onCanvasTap,
+        onShake = vm::onShake,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        SandDrainPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectPicture = vm::updateLivePicture,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        SandDrainVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) SandDrainHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun ConnectFourHost(vm: ConnectFourViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      ConnectFourLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      ConnectFourArenaScreen(settings, snap, vm::onColumnTap, vm::pauseMatch)
+      if (screen == MatchScreen.PAUSED) {
+        BoardGamePauseModal(
+          title = "CONNECT FOUR",
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        BoardGameVictoryModal(
+          gameTitle = "CONNECT FOUR",
+          gameMode = settings.gameMode,
+          palette = settings.paletteId,
+          winnerIsP1 = snap.matchWinnerIsP1 != false,
+          scoreSummary = "P1 ${snap.p1Score}  —  ${snap.p2Score} ${if (settings.gameMode.name == "ONE_PLAYER_CPU") "CPU" else "P2"}",
+          onPlayAgain = vm::restartMatch,
+          onChangeMode = vm::returnToLobby,
+        )
+      }
+    }
+    if (howToPlay) {
+      BoardGameHowToPlayDialog(
+        title = "Connect Four",
+        bullets = listOf(
+          "Take turns dropping colored discs into the 7×6 grid.",
+          "First player to connect 4 discs horizontally, vertically, or diagonally wins the round.",
+        ),
+        palette = settings.paletteId,
+        onDismiss = vm::closeHowToPlay,
+      )
+    }
+  }
+}
+
+@Composable
+fun CheckersHost(vm: CheckersViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      CheckersLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      CheckersArenaScreen(settings, snap, vm::onCellTap, vm::pauseMatch)
+      if (screen == MatchScreen.PAUSED) {
+        BoardGamePauseModal(
+          title = "CHECKERS",
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        BoardGameVictoryModal(
+          gameTitle = "CHECKERS",
+          gameMode = settings.gameMode,
+          palette = settings.paletteId,
+          winnerIsP1 = snap.matchWinnerIsP1 != false,
+          scoreSummary = "Rounds: P1 ${snap.p1Score}  —  ${snap.p2Score} ${if (settings.gameMode.name == "ONE_PLAYER_CPU") "CPU" else "P2"}",
+          onPlayAgain = vm::restartMatch,
+          onChangeMode = vm::returnToLobby,
+        )
+      }
+    }
+    if (howToPlay) {
+      BoardGameHowToPlayDialog(
+        title = "Checkers",
+        bullets = listOf(
+          "Move pieces diagonally forward to dark squares. Capturing jumps are mandatory!",
+          "Chain multi-jumps in one turn when more captures are available.",
+          "Reach the far row to crown a King that can move and jump both forward and backward.",
+        ),
+        palette = settings.paletteId,
+        onDismiss = vm::closeHowToPlay,
+      )
+    }
+  }
+}
+
+@Composable
+fun TicTacToeHost(vm: TicTacToeViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      TicTacToeLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      TicTacToeArenaScreen(settings, snap, vm::onCellTap, vm::pauseMatch)
+      if (screen == MatchScreen.PAUSED) {
+        BoardGamePauseModal(
+          title = "TIC TAC TOE",
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        BoardGameVictoryModal(
+          gameTitle = "TIC TAC TOE",
+          gameMode = settings.gameMode,
+          palette = settings.paletteId,
+          winnerIsP1 = snap.matchWinnerIsP1 != false,
+          scoreSummary = "P1 ${snap.p1Score}  —  ${snap.p2Score} ${if (settings.gameMode.name == "ONE_PLAYER_CPU") "CPU" else "P2"}",
+          onPlayAgain = vm::restartMatch,
+          onChangeMode = vm::returnToLobby,
+        )
+      }
+    }
+    if (howToPlay) {
+      BoardGameHowToPlayDialog(
+        title = "Tic Tac Toe",
+        bullets = listOf(
+          "Classic 3×3: Get 3 X's or O's in a row to claim the round.",
+          "Bolt-3 Infinite: Each player may only have 3 marks on the board — placing your 4th removes your oldest dimmed mark!",
+        ),
+        palette = settings.paletteId,
+        onDismiss = vm::closeHowToPlay,
+      )
+    }
+  }
+}
+
+@Composable
+fun DotsBoxesHost(vm: DotsBoxesViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      DotsBoxesLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      DotsBoxesArenaScreen(settings, snap, vm::onEdgeTap, vm::pauseMatch)
+      if (screen == MatchScreen.PAUSED) {
+        BoardGamePauseModal(
+          title = "DOTS & BOXES",
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        BoardGameVictoryModal(
+          gameTitle = "DOTS & BOXES",
+          gameMode = settings.gameMode,
+          palette = settings.paletteId,
+          winnerIsP1 = snap.matchWinnerIsP1 != false,
+          scoreSummary = "Rounds: P1 ${snap.p1Rounds}  —  ${snap.p2Rounds} ${if (settings.gameMode.name == "ONE_PLAYER_CPU") "CPU" else "P2"}",
+          onPlayAgain = vm::restartMatch,
+          onChangeMode = vm::returnToLobby,
+        )
+      }
+    }
+    if (howToPlay) {
+      BoardGameHowToPlayDialog(
+        title = "Dots & Boxes",
+        bullets = listOf(
+          "Tap between any two adjacent dots to draw a line.",
+          "Completing the 4th side of a box claims it and gives you a bonus turn!",
+          "Player with the most claimed boxes wins the round.",
+        ),
+        palette = settings.paletteId,
+        onDismiss = vm::closeHowToPlay,
+      )
+    }
+  }
+}
+
+@Composable
+fun DotLinkHost(vm: DotLinkViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      DotLinkLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      DotLinkArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onStartChain = vm::onStartChain,
+        onExtendChain = vm::onExtendChain,
+        onCommitChain = vm::onCommitChain,
+        onCancelChain = vm::onCancelChain,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        DotLinkPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        DotLinkVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) DotLinkHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun ScratchRaceHost(vm: ScratchRaceViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      ScratchRaceLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      ScratchRaceArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onScratchPoint = vm::onScratchPoint,
+        onNextTicket = vm::onNextTicket,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        ScratchRacePauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectDeck = vm::updateLiveDeck,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        ScratchRaceVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) ScratchRaceHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun FlickShuffleHost(vm: FlickShuffleViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      FlickShuffleLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      FlickShuffleArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onSlideReadyPuck = vm::onSlideReadyPuck,
+        onFlickReadyPuck = vm::onFlickReadyPuck,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        FlickShufflePauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        FlickShuffleVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) FlickShuffleHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun FlickSoccerHost(vm: FlickSoccerViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      FlickSoccerLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      FlickSoccerArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onFlickStriker = vm::onFlickStriker,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        FlickSoccerPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        FlickSoccerVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) FlickSoccerHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun SlingshotSiegeHost(vm: SlingshotSiegeViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      SlingshotSiegeLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      SlingshotSiegeArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onAimPull = vm::onAimPull,
+        onReleaseSlingshot = vm::onReleaseSlingshot,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        SlingshotSiegePauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        SlingshotSiegeVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) SlingshotSiegeHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun SlingPuckHost(vm: SlingPuckViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      SlingPuckLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      SlingPuckArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onGrabPuck = vm::onGrabPuck,
+        onDragPuck = vm::onDragPuck,
+        onReleasePuck = vm::onReleasePuck,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        SlingPuckPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        SlingPuckVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) SlingPuckHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun PlumberDashHost(vm: PlumberDashViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      PlumberDashLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      PlumberDashArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onJumpDown = vm::onJumpDown,
+        onJumpUp = vm::onJumpUp,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        PlumberDashPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        PlumberDashVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) PlumberDashHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun RedLightHost(vm: RedLightViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      RedLightLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      RedLightArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onHoldChanged = vm::onHoldChanged,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        RedLightPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        RedLightVictoryModal(settings.gameMode, settings.paletteId, snap, settings.targetRounds, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) RedLightHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun SimonBlitzHost(vm: SimonBlitzViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      SimonBlitzLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      SimonBlitzArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onTapPad = vm::onTapPad,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        SimonBlitzPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        SimonBlitzVictoryModal(settings.gameMode, settings.paletteId, snap, settings.targetRounds, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) SimonBlitzHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun CornholeHost(vm: CornholeViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      CornholeLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      CornholeArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onSlideReadyBag = vm::onSlideReadyBag,
+        onLaunchBag = vm::onLaunchBag,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        CornholePauseModal(
+          settings = settings,
+          onSelectControlMode = vm::updateLiveControlMode,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        CornholeVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) CornholeHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun GauntletHost(vm: GauntletViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      GauntletLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      GauntletArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onStickChange = vm::onStickChange,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        GauntletPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        GauntletVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) GauntletHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun InvadersHost(vm: InvadersViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      InvadersLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      InvadersArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onPilotInput = vm::onPilotInput,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        InvadersPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        InvadersVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) InvadersHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun SnapMatchHost(vm: SnapMatchViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      SnapMatchLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      SnapMatchArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onTapCard = vm::onTapCard,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        SnapMatchPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        SnapMatchVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) SnapMatchHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun WoodenMazeHost(vm: WoodenMazeViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      WoodenMazeLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      WoodenMazeArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onCompetitiveTilt = vm::onCompetitiveTilt,
+        onCoopAxisTilt = vm::onCoopAxisTilt,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        WoodenMazePauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectBoard = vm::updateLiveBoard,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        WoodenMazeVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) WoodenMazeHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun MotoCrossHost(vm: MotoCrossViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      MotoCrossLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      MotoCrossArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onShiftLane = vm::onShiftLane,
+        onControlsChanged = vm::onControlsChanged,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        MotoCrossPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        MotoCrossVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) MotoCrossHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun FoosKickHost(vm: FoosKickViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      FoosKickLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      FoosKickArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onPressRow = vm::onPressRow,
+        onPressCol = vm::onPressCol,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        FoosKickPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectBalls = vm::updateLiveBalls,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        FoosKickVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) FoosKickHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun MinesweeperHost(vm: MinesweeperViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val p1Flag by vm.p1FlagMode.collectAsStateWithLifecycle()
+  val p2Flag by vm.p2FlagMode.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      MinesweeperLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      MinesweeperArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        p1FlagMode = p1Flag,
+        p2FlagMode = p2Flag,
+        onToggleFlagMode = vm::toggleFlagMode,
+        onCellTap = vm::onCellTap,
+        onCellLongPress = vm::onCellLongPress,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        MinesweeperPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectSize = vm::updateLiveSize,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        MinesweeperVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) MinesweeperHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun GalleryHost(vm: GalleryViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val p1Reticle by vm.p1Reticle.collectAsStateWithLifecycle()
+  val p2Reticle by vm.p2Reticle.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      GalleryLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      GalleryArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        p1Reticle = p1Reticle,
+        p2Reticle = p2Reticle,
+        onMoveReticle = vm::onMoveReticle,
+        onFireAtReticle = vm::onFireAtReticle,
+        onFireShot = vm::onFireShot,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        GalleryPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectWinRule = vm::updateLiveWinRule,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        GalleryVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) GalleryHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}

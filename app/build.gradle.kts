@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.crossfireduel.kxrtqz"
     minSdk = 24
     targetSdk = 36
-    versionCode = 4
-    versionName = "1.3"
+    versionCode = 24
+    versionName = "1.23"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

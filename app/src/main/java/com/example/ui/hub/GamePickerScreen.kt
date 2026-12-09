@@ -1,0 +1,1269 @@
+package com.example.ui.hub
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.combat.CombatGeometry
+import com.example.combat.CombatMaps
+import com.example.model.ArcadeGame
+import com.example.model.BaseDefensePaletteId
+import com.example.model.BaseDefenseStats
+import com.example.model.BoardGameStats
+import com.example.model.BoardPaletteId
+import com.example.model.CombatMapId
+import com.example.model.CombatPaletteId
+import com.example.model.CombatStats
+import com.example.model.DotLinkStats
+import com.example.model.FlickShufflePaletteId
+import com.example.model.FlickShuffleStats
+import com.example.model.FlickSoccerPaletteId
+import com.example.model.FlickSoccerStats
+import com.example.model.HoldSteadyPaletteId
+import com.example.model.HoldSteadyStats
+import com.example.model.LifetimeStats
+import com.example.model.NascarPaletteId
+import com.example.model.NascarStats
+import com.example.model.NascarTrackId
+import com.example.model.RoadRunnerPaletteId
+import com.example.model.RoadRunnerStats
+import com.example.model.RobotBoxingPaletteId
+import com.example.model.RobotBoxingStats
+import com.example.model.SandDrainPaletteId
+import com.example.model.SandDrainStats
+import com.example.model.ScratchPaletteId
+import com.example.model.ScratchRaceStats
+import com.example.model.SlingPuckPaletteId
+import com.example.model.SlingPuckStats
+import com.example.model.SlingshotSiegePaletteId
+import com.example.model.SlingshotSiegeStats
+import com.example.model.SolitairePaletteId
+import com.example.model.SolitaireStats
+import com.example.model.CornholePaletteId
+import com.example.model.CornholeStats
+import com.example.model.GauntletPaletteId
+import com.example.model.GauntletStats
+import com.example.model.InvadersPaletteId
+import com.example.model.InvadersStats
+import com.example.model.MotoCrossPaletteId
+import com.example.model.MotoCrossStats
+import com.example.model.PlumberDashPaletteId
+import com.example.model.PlumberDashStats
+import com.example.model.RedLightPaletteId
+import com.example.model.RedLightStats
+import com.example.model.SimonBlitzPaletteId
+import com.example.model.SimonBlitzStats
+import com.example.model.SnapMatchPaletteId
+import com.example.model.SnapMatchStats
+import com.example.model.WoodenMazePaletteId
+import com.example.model.WoodenMazeStats
+import com.example.model.FoosKickPaletteId
+import com.example.model.FoosKickStats
+import com.example.model.GalleryPaletteId
+import com.example.model.GalleryStats
+import com.example.model.MinesweeperPaletteId
+import com.example.model.MinesweeperStats
+import com.example.nascar.NascarGeometry
+import com.example.nascar.NascarTrackRegistry
+import com.example.ui.theme.LocalArenaPalette
+import com.example.ui.theme.MonoTabularStyle
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+data class HubStatsBundle(
+  val crossfire: LifetimeStats,
+  val combat: CombatStats,
+  val nascar: NascarStats,
+  val baseDefense: BaseDefenseStats,
+  val holdSteady: HoldSteadyStats,
+  val roadRunner: RoadRunnerStats,
+  val robotBoxing: RobotBoxingStats,
+  val solitaire: SolitaireStats,
+  val sandDrain: SandDrainStats,
+  val connectFour: BoardGameStats,
+  val checkers: BoardGameStats,
+  val ticTacToe: BoardGameStats,
+  val dotsBoxes: BoardGameStats,
+  val dotLink: DotLinkStats,
+  val scratchRace: ScratchRaceStats,
+  val flickShuffle: FlickShuffleStats,
+  val flickSoccer: FlickSoccerStats,
+  val slingshotSiege: SlingshotSiegeStats,
+  val slingPuck: SlingPuckStats,
+  val plumberDash: PlumberDashStats,
+  val redLight: RedLightStats,
+  val simonBlitz: SimonBlitzStats,
+  val cornhole: CornholeStats,
+  val gauntlet: GauntletStats,
+  val invaders: InvadersStats,
+  val snapMatch: SnapMatchStats,
+  val woodenMaze: WoodenMazeStats,
+  val motoCross: MotoCrossStats,
+  val foosKick: FoosKickStats,
+  val minesweeper: MinesweeperStats,
+  val gallery: GalleryStats,
+)
+
+@Composable
+fun GamePickerScreen(
+  stats: HubStatsBundle,
+  onSelectGame: (ArcadeGame) -> Unit,
+) {
+  val palette = LocalArenaPalette.current
+
+  Box(
+    modifier =
+      Modifier
+        .fillMaxSize()
+        .background(Brush.verticalGradient(listOf(palette.background, palette.surface, palette.background)))
+        .windowInsetsPadding(WindowInsets.safeDrawing),
+    contentAlignment = Alignment.TopCenter,
+  ) {
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().widthIn(max = 600.dp),
+      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      item {
+        Column {
+          Text("ARCADE DUEL HUB", style = MaterialTheme.typography.displayMedium, color = palette.textPrimary)
+          Text(
+            "31 tabletop, foosball, minesweeper, gallery & split-screen duel games — 1P vs CPU or 2P local",
+            style = MaterialTheme.typography.bodyLarge,
+            color = palette.textSecondary,
+          )
+        }
+      }
+
+      // 1. Crossfire Duel
+      item {
+        ArcadeGameCard(
+          title = "CROSSFIRE DUEL",
+          description = "Blast steel ball bearings at 120Hz to drive Star & Triangle pucks into your rival's goal.",
+          leftStat = "MATCHES ${stats.crossfire.totalMatches}",
+          rightStat = "P1 ${stats.crossfire.p1Wins} · P2 ${stats.crossfire.p2Wins} · CPU ${stats.crossfire.cpuWins}",
+          buttonLabel = "PLAY CROSSFIRE DUEL",
+          testTag = "pick_crossfire_button",
+          bgTop = palette.surfaceElevated,
+          bgBottom = palette.surface,
+          accent = palette.p1Accent,
+          buttonTextColor = palette.background,
+          onClick = { onSelectGame(ArcadeGame.CROSSFIRE) },
+          badge = { CrossfirePreviewBadge(palette.p1Accent, palette.p2Accent, palette.starPuckFill, palette.background, Modifier.size(80.dp)) },
+        )
+      }
+
+      // 2. Atari Combat
+      item {
+        val c = CombatPaletteId.ATARI_CLASSIC
+        ArcadeGameCard(
+          title = "ATARI COMBAT",
+          description = "Classic 1977 arcade tank warfare! Navigate retro mazes with Tank-Pong ricochet shots and Stealth mode.",
+          leftStat = "MATCHES ${stats.combat.totalMatches}",
+          rightStat = "P1 ${stats.combat.p1Wins} · P2 ${stats.combat.p2Wins} · CPU ${stats.combat.cpuWins}",
+          buttonLabel = "PLAY ATARI COMBAT",
+          testTag = "pick_combat_button",
+          bgTop = c.hudBg,
+          bgBottom = Color(0xFF3E0A03),
+          accent = c.wallColor,
+          buttonTextColor = c.hudBg,
+          onClick = { onSelectGame(ArcadeGame.COMBAT) },
+          badge = { CombatPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 3. Stock Car 500
+      item {
+        val d = NascarPaletteId.DAYTONA_NIGHT
+        ArcadeGameCard(
+          title = "STOCK CAR 500",
+          description = "High-speed NASCAR oval racing! Draft in the 6-car pack, manage RICH vs ECO fuel, and time Pit Stops.",
+          leftStat = "RACES ${stats.nascar.totalRaces} · PITS ${stats.nascar.totalPitStops}",
+          rightStat = "P1 ${stats.nascar.p1Wins} · P2 ${stats.nascar.p2Wins} · CPU ${stats.nascar.cpuWins}",
+          buttonLabel = "RACE STOCK CAR 500",
+          testTag = "pick_nascar_button",
+          bgTop = d.stadiumBg,
+          bgBottom = d.asphaltColor,
+          accent = d.wallAccent,
+          buttonTextColor = d.stadiumBg,
+          onClick = { onSelectGame(ArcadeGame.NASCAR) },
+          badge = { NascarPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 4. Base Siege
+      item {
+        val b = BaseDefensePaletteId.ORBITAL_GRID
+        ArcadeGameCard(
+          title = "BASE SIEGE",
+          description = "Enemies emerge from the middle rift toward your base! Tap fast to zap them — longest survivor wins.",
+          leftStat = "BEST ${stats.baseDefense.bestSurvivalSec}s · MATCHES ${stats.baseDefense.totalMatches}",
+          rightStat = "P1 ${stats.baseDefense.p1Wins} · P2 ${stats.baseDefense.p2Wins} · CPU ${stats.baseDefense.cpuWins}",
+          buttonLabel = "PLAY BASE SIEGE",
+          testTag = "pick_base_defense_button",
+          bgTop = b.bgColor,
+          bgBottom = b.gridColor,
+          accent = b.riftColor,
+          buttonTextColor = b.bgColor,
+          onClick = { onSelectGame(ArcadeGame.BASE_DEFENSE) },
+          badge = { BaseDefensePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 5. Hold The Line
+      item {
+        val hv = HoldSteadyPaletteId.HIGH_VOLTAGE
+        ArcadeGameCard(
+          title = "HOLD THE LINE",
+          description = "Both players touch & hold their half of the screen at once — first person to let go or slip loses!",
+          leftStat = "BEST ${stats.holdSteady.longestHoldSec}s · MATCHES ${stats.holdSteady.totalMatches}",
+          rightStat = "P1 ${stats.holdSteady.p1Wins} · P2 ${stats.holdSteady.p2Wins} · CPU ${stats.holdSteady.cpuWins}",
+          buttonLabel = "PLAY HOLD THE LINE",
+          testTag = "pick_hold_steady_button",
+          bgTop = hv.bgColor,
+          bgBottom = Color(0xFF141B2D),
+          accent = hv.seamColor,
+          buttonTextColor = hv.bgColor,
+          onClick = { onSelectGame(ArcadeGame.HOLD_STEADY) },
+          badge = { HoldSteadyPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 6. Drift Road
+      item {
+        val rr = RoadRunnerPaletteId.MIDNIGHT_HIGHWAY
+        ArcadeGameCard(
+          title = "DRIFT ROAD",
+          description = "Plant your finger on the launch pad as the road scrolls beneath you! Dodge hazards & never lift.",
+          leftStat = "BEST ${stats.roadRunner.bestSurvivalSec}s · MATCHES ${stats.roadRunner.totalMatches}",
+          rightStat = "P1 ${stats.roadRunner.p1Wins} · P2 ${stats.roadRunner.p2Wins} · CPU ${stats.roadRunner.cpuWins}",
+          buttonLabel = "PLAY DRIFT ROAD",
+          testTag = "pick_road_runner_button",
+          bgTop = rr.shoulderColor,
+          bgBottom = rr.roadColor,
+          accent = rr.edgeStripeColor,
+          buttonTextColor = rr.shoulderColor,
+          onClick = { onSelectGame(ArcadeGame.ROAD_RUNNER) },
+          badge = { RoadRunnerPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 7. Knockout Bots
+      item {
+        val rb = RobotBoxingPaletteId.TOYBOX_CLASSIC
+        ArcadeGameCard(
+          title = "KNOCKOUT BOTS",
+          description = "Rock 'Em Sock 'Em robot boxing! Weave, raise your guard, and land chin uppercuts to pop your rival's head!",
+          leftStat = "KOs ${stats.robotBoxing.totalKnockouts} · MATCHES ${stats.robotBoxing.totalMatches}",
+          rightStat = "P1 ${stats.robotBoxing.p1Wins} · P2 ${stats.robotBoxing.p2Wins} · CPU ${stats.robotBoxing.cpuWins}",
+          buttonLabel = "FIGHT KNOCKOUT BOTS",
+          testTag = "pick_robot_boxing_button",
+          bgTop = rb.ringBg,
+          bgBottom = Color(0xFF1F2937),
+          accent = rb.p1BotColor,
+          buttonTextColor = Color.White,
+          onClick = { onSelectGame(ArcadeGame.ROBOT_BOXING) },
+          badge = { RobotBoxingPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 8. Solitaire Race
+      item {
+        val sol = SolitairePaletteId.CASINO_FELT
+        ArcadeGameCard(
+          title = "SOLITAIRE RACE",
+          description = "Both players receive the exact same Klondike Solitaire shuffle — first to clear all 52 cards wins!",
+          leftStat = "BEST ${stats.solitaire.fastestClearSec}s · MATCHES ${stats.solitaire.totalMatches}",
+          rightStat = "P1 ${stats.solitaire.p1Wins} · P2 ${stats.solitaire.p2Wins} · CPU ${stats.solitaire.cpuWins}",
+          buttonLabel = "PLAY SOLITAIRE RACE",
+          testTag = "pick_solitaire_button",
+          bgTop = sol.feltBg,
+          bgBottom = sol.boardSurface,
+          accent = sol.accentGold,
+          buttonTextColor = sol.feltBg,
+          onClick = { onSelectGame(ArcadeGame.SOLITAIRE_RACE) },
+          badge = { SolitairePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 9. Sand Sieve
+      item {
+        val sand = SandDrainPaletteId.TROPIC_SANDS
+        ArcadeGameCard(
+          title = "SAND SIEVE",
+          description = "Open color-matched bottom valves to drain the sand art grain by grain! First to empty their vessel wins.",
+          leftStat = "BEST ${stats.sandDrain.fastestClearSec}s · MATCHES ${stats.sandDrain.totalMatches}",
+          rightStat = "P1 ${stats.sandDrain.p1Wins} · P2 ${stats.sandDrain.p2Wins} · CPU ${stats.sandDrain.cpuWins}",
+          buttonLabel = "PLAY SAND SIEVE",
+          testTag = "pick_sand_drain_button",
+          bgTop = sand.frameBg,
+          bgBottom = sand.glassBg,
+          accent = sand.p1Accent,
+          buttonTextColor = sand.frameBg,
+          onClick = { onSelectGame(ArcadeGame.SAND_DRAIN) },
+          badge = { SandDrainPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 10. Scratch Dash
+      item {
+        val scr = ScratchPaletteId.FOIL_VAULT
+        ArcadeGameCard(
+          title = "SCRATCH DASH",
+          description = "Rub foil off 3×3 mystery cards to uncover matching arcade symbols — first to find a winning card wins!",
+          leftStat = "CARDS ${stats.scratchRace.totalTicketsScratched} · MATCHES ${stats.scratchRace.totalMatches}",
+          rightStat = "P1 ${stats.scratchRace.p1Wins} · P2 ${stats.scratchRace.p2Wins} · CPU ${stats.scratchRace.cpuWins}",
+          buttonLabel = "PLAY SCRATCH DASH",
+          testTag = "pick_scratch_race_button",
+          bgTop = scr.bgColor,
+          bgBottom = scr.cardColor,
+          accent = scr.accentGold,
+          buttonTextColor = scr.bgColor,
+          onClick = { onSelectGame(ArcadeGame.SCRATCH_RACE) },
+          badge = { ScratchPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 11. Competitive Dot Link
+      item {
+        val bp = BoardPaletteId.NEON_TABLE
+        ArcadeGameCard(
+          title = "COMPETITIVE DOT LINK",
+          description = "Speed-link matching colored dots & close loops to trigger Square Bombs in a split-screen race!",
+          leftStat = "BEST CHAIN ${stats.dotLink.bestChain} · MATCHES ${stats.dotLink.totalMatches}",
+          rightStat = "P1 ${stats.dotLink.p1Wins} · P2 ${stats.dotLink.p2Wins} · CPU ${stats.dotLink.cpuWins}",
+          buttonLabel = "PLAY DOT LINK",
+          testTag = "pick_dot_link_button",
+          bgTop = bp.bgColor,
+          bgBottom = bp.boardColor,
+          accent = bp.p1Color,
+          buttonTextColor = bp.bgColor,
+          onClick = { onSelectGame(ArcadeGame.DOT_LINK) },
+          badge = { DotLinkPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 12. Connect Four
+      item {
+        val bp = BoardPaletteId.ARCADE_CLASSIC
+        ArcadeGameCard(
+          title = "CONNECT FOUR",
+          description = "Drop colored discs into the 7×6 rack — first player to align 4 in any direction takes the win.",
+          leftStat = "MATCHES ${stats.connectFour.totalMatches}",
+          rightStat = "P1 ${stats.connectFour.p1Wins} · P2 ${stats.connectFour.p2Wins} · CPU ${stats.connectFour.cpuWins}",
+          buttonLabel = "PLAY CONNECT FOUR",
+          testTag = "pick_connect_four_button",
+          bgTop = bp.bgColor,
+          bgBottom = bp.boardColor,
+          accent = bp.p2Color,
+          buttonTextColor = bp.bgColor,
+          onClick = { onSelectGame(ArcadeGame.CONNECT_FOUR) },
+          badge = { ConnectFourPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 13. Checkers
+      item {
+        val bp = BoardPaletteId.WALNUT_CLUB
+        ArcadeGameCard(
+          title = "CHECKERS",
+          description = "8×8 draughts with mandatory jumps, multi-jump chains, crowned Kings, and 3-tier CPU strategy.",
+          leftStat = "MATCHES ${stats.checkers.totalMatches}",
+          rightStat = "P1 ${stats.checkers.p1Wins} · P2 ${stats.checkers.p2Wins} · CPU ${stats.checkers.cpuWins}",
+          buttonLabel = "PLAY CHECKERS",
+          testTag = "pick_checkers_button",
+          bgTop = bp.bgColor,
+          bgBottom = bp.boardColor,
+          accent = bp.lineColor,
+          buttonTextColor = bp.bgColor,
+          onClick = { onSelectGame(ArcadeGame.CHECKERS) },
+          badge = { CheckersPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 14. Tic Tac Toe
+      item {
+        val bp = BoardPaletteId.NEON_TABLE
+        ArcadeGameCard(
+          title = "TIC TAC TOE",
+          description = "Play Classic 3×3 or Bolt-3 Infinite where your oldest mark vanishes so every match has a winner!",
+          leftStat = "MATCHES ${stats.ticTacToe.totalMatches}",
+          rightStat = "P1 ${stats.ticTacToe.p1Wins} · P2 ${stats.ticTacToe.p2Wins} · CPU ${stats.ticTacToe.cpuWins}",
+          buttonLabel = "PLAY TIC TAC TOE",
+          testTag = "pick_tic_tac_toe_button",
+          bgTop = bp.bgColor,
+          bgBottom = Color(0xFF1A1030),
+          accent = bp.p2Color,
+          buttonTextColor = Color.White,
+          onClick = { onSelectGame(ArcadeGame.TIC_TAC_TOE) },
+          badge = { TicTacToePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 15. Dots & Boxes
+      item {
+        val bp = BoardPaletteId.EMERALD_LOUNGE
+        ArcadeGameCard(
+          title = "DOTS & BOXES",
+          description = "Draw lines between dots on 3×3, 4×4, or 5×5 grids — closing a box claims it & grants a bonus turn!",
+          leftStat = "MATCHES ${stats.dotsBoxes.totalMatches}",
+          rightStat = "P1 ${stats.dotsBoxes.p1Wins} · P2 ${stats.dotsBoxes.p2Wins} · CPU ${stats.dotsBoxes.cpuWins}",
+          buttonLabel = "PLAY DOTS & BOXES",
+          testTag = "pick_dots_boxes_button",
+          bgTop = bp.bgColor,
+          bgBottom = bp.boardColor,
+          accent = bp.lineColor,
+          buttonTextColor = bp.bgColor,
+          onClick = { onSelectGame(ArcadeGame.DOTS_BOXES) },
+          badge = { DotsBoxesPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 16. Flick Shuffleboard
+      item {
+        val fp = FlickShufflePaletteId.MAPLE_LOUNGE
+        ArcadeGameCard(
+          title = "FLICK SHUFFLEBOARD",
+          description = "Flick weighted pucks up the maple plank into concentric bullseye rings & knock rival pucks into the gutter!",
+          leftStat = "BULLSEYES ${stats.flickShuffle.bullseyesScored} · MATCHES ${stats.flickShuffle.totalMatches}",
+          rightStat = "P1 ${stats.flickShuffle.p1Wins} · P2 ${stats.flickShuffle.p2Wins} · CPU ${stats.flickShuffle.cpuWins}",
+          buttonLabel = "PLAY FLICK SHUFFLE",
+          testTag = "pick_flick_shuffle_button",
+          bgTop = fp.bgColor,
+          bgBottom = fp.gutterColor,
+          accent = fp.p1Color,
+          buttonTextColor = fp.bgColor,
+          onClick = { onSelectGame(ArcadeGame.FLICK_SHUFFLE) },
+          badge = { FlickShufflePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 17. Flick Soccer
+      item {
+        val sp = FlickSoccerPaletteId.STADIUM_TURF
+        ArcadeGameCard(
+          title = "FLICK SOCCER",
+          description = "Tabletop disc football! Flick striker caps into the ball for angled bank passes & screaming top-corner goals.",
+          leftStat = "GOALS ${stats.flickSoccer.totalGoals} · MATCHES ${stats.flickSoccer.totalMatches}",
+          rightStat = "P1 ${stats.flickSoccer.p1Wins} · P2 ${stats.flickSoccer.p2Wins} · CPU ${stats.flickSoccer.cpuWins}",
+          buttonLabel = "PLAY FLICK SOCCER",
+          testTag = "pick_flick_soccer_button",
+          bgTop = sp.bgColor,
+          bgBottom = sp.turfDark,
+          accent = sp.p1Color,
+          buttonTextColor = sp.bgColor,
+          onClick = { onSelectGame(ArcadeGame.FLICK_SOCCER) },
+          badge = { FlickSoccerPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 18. Slingshot Siege
+      item {
+        val sg = SlingshotSiegePaletteId.SUNSET_CANYON
+        ArcadeGameCard(
+          title = "SLINGSHOT SIEGE",
+          description = "Pull back the Y-slingshot, line up the gravity arc, and smash timber towers, glass & TNT kegs!",
+          leftStat = "CRUSHED ${stats.slingshotSiege.fortressesCrushed} · MATCHES ${stats.slingshotSiege.totalMatches}",
+          rightStat = "P1 ${stats.slingshotSiege.p1Wins} · P2 ${stats.slingshotSiege.p2Wins} · CPU ${stats.slingshotSiege.cpuWins}",
+          buttonLabel = "PLAY SLINGSHOT SIEGE",
+          testTag = "pick_slingshot_siege_button",
+          bgTop = sg.skyTop,
+          bgBottom = sg.skyBottom,
+          accent = sg.goldColor,
+          buttonTextColor = sg.skyTop,
+          onClick = { onSelectGame(ArcadeGame.SLINGSHOT_SIEGE) },
+          badge = { SlingshotSiegePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 19. Sling Puck
+      item {
+        val sl = SlingPuckPaletteId.WALNUT_STUDIO
+        ArcadeGameCard(
+          title = "SLING PUCK",
+          description = "Fast-track elastic band duel! Stretch the yellow cord and rocket every wooden puck through the center gate.",
+          leftStat = "SHOTS ${stats.slingPuck.totalShotsSlung} · MATCHES ${stats.slingPuck.totalMatches}",
+          rightStat = "P1 ${stats.slingPuck.p1Wins} · P2 ${stats.slingPuck.p2Wins} · CPU ${stats.slingPuck.cpuWins}",
+          buttonLabel = "PLAY SLING PUCK",
+          testTag = "pick_sling_puck_button",
+          bgTop = sl.frameBg,
+          bgBottom = sl.dividerColor,
+          accent = sl.bandColor,
+          buttonTextColor = sl.frameBg,
+          onClick = { onSelectGame(ArcadeGame.SLING_PUCK) },
+          badge = { SlingPuckPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 20. Plumber Dash
+      item {
+        val pb = PlumberDashPaletteId.MUSHROOM_KINGDOM
+        ArcadeGameCard(
+          title = "PLUMBER DASH",
+          description = "Auto-runner through randomized pipes, ?-blocks & stompable foes — first to clear 3 levels wins!",
+          leftStat = "CLEARS ${stats.plumberDash.totalLevelsCleared} · MATCHES ${stats.plumberDash.totalMatches}",
+          rightStat = "P1 ${stats.plumberDash.p1Wins} · P2 ${stats.plumberDash.p2Wins} · CPU ${stats.plumberDash.cpuWins}",
+          buttonLabel = "PLAY PLUMBER DASH",
+          testTag = "pick_plumber_button",
+          bgTop = pb.skyTop,
+          bgBottom = pb.skyBottom,
+          accent = pb.coinColor,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.PLUMBER_DASH) },
+          badge = { PlumberDashPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 21. Red Light, Green Light
+      item {
+        val rl = RedLightPaletteId.ARENA_NEON
+        ArcadeGameCard(
+          title = "RED LIGHT, GREEN LIGHT",
+          description = "Hold to sprint on Green, freeze before Red! Watch inertia or get caught by the laser Sentinel.",
+          leftStat = "ZAPPED ${stats.redLight.totalRedCaught} · MATCHES ${stats.redLight.totalMatches}",
+          rightStat = "P1 ${stats.redLight.p1Wins} · P2 ${stats.redLight.p2Wins} · CPU ${stats.redLight.cpuWins}",
+          buttonLabel = "PLAY RED LIGHT",
+          testTag = "pick_red_light_button",
+          bgTop = rl.arenaBg,
+          bgBottom = rl.trackBg,
+          accent = rl.greenColor,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.RED_LIGHT_GREEN_LIGHT) },
+          badge = { RedLightPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 22. Simon Blitz
+      item {
+        val sb = SimonBlitzPaletteId.ARCADE_ORIGINAL
+        ArcadeGameCard(
+          title = "SIMON BLITZ",
+          description = "Timed competitive memory duel! Watch the sequence and race to tap back every tone before time runs out.",
+          leftStat = "CHAIN ${stats.simonBlitz.bestChain} · MATCHES ${stats.simonBlitz.totalMatches}",
+          rightStat = "P1 ${stats.simonBlitz.p1Wins} · P2 ${stats.simonBlitz.p2Wins} · CPU ${stats.simonBlitz.cpuWins}",
+          buttonLabel = "PLAY SIMON BLITZ",
+          testTag = "pick_simon_button",
+          bgTop = sb.bgColor,
+          bgBottom = sb.consoleBg,
+          accent = sb.padYellow,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.SIMON_BLITZ) },
+          badge = { SimonBlitzPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 23. Cornhole Toss
+      item {
+        val ch = CornholePaletteId.BACKYARD_TURF
+        ArcadeGameCard(
+          title = "CORNHOLE TOSS",
+          description = "Backyard beanbag duel with Flick swipe OR Slingshot arc preview! Sink 3-pt holes & slide blockers.",
+          leftStat = "CORNHOLES ${stats.cornhole.totalCornholes} · MATCHES ${stats.cornhole.totalMatches}",
+          rightStat = "P1 ${stats.cornhole.p1Wins} · P2 ${stats.cornhole.p2Wins} · CPU ${stats.cornhole.cpuWins}",
+          buttonLabel = "PLAY CORNHOLE TOSS",
+          testTag = "pick_cornhole_button",
+          bgTop = ch.turfDark,
+          bgBottom = ch.turfLight,
+          accent = ch.accentGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.CORNHOLE_TOSS) },
+          badge = { CornholePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 24. Cliff Gauntlet
+      item {
+        val g = GauntletPaletteId.WATER_WIPEOUT
+        ArcadeGameCard(
+          title = "CLIFF GAUNTLET",
+          description = "Steer narrow bridges & dodge swinging hammers! Step off or get hit = back to start. First or furthest wins!",
+          leftStat = "RESETS ${stats.gauntlet.totalResets} · MATCHES ${stats.gauntlet.totalMatches}",
+          rightStat = "P1 ${stats.gauntlet.p1Wins} · P2 ${stats.gauntlet.p2Wins} · CPU ${stats.gauntlet.cpuWins}",
+          buttonLabel = "PLAY CLIFF GAUNTLET",
+          testTag = "pick_gauntlet_button",
+          bgTop = g.abyssBg,
+          bgBottom = g.pathColor.copy(alpha = 0.45f),
+          accent = g.finishColor,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.GAUNTLET_MAZE) },
+          badge = { GauntletPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 25. Galactic Invaders
+      item {
+        val iv = InvadersPaletteId.ARCADE_CRT
+        ArcadeGameCard(
+          title = "GALACTIC INVADERS",
+          description = "Competitive split-sector raids & Co-Op alien wave defense! Blast Mystery UFOs & protect Earth's bunkers.",
+          leftStat = "BEST ${stats.invaders.highScore} · CO-OP ${stats.invaders.coopVictories}",
+          rightStat = "P1 ${stats.invaders.p1Wins} · P2 ${stats.invaders.p2Wins} · CPU ${stats.invaders.cpuWins}",
+          buttonLabel = "PLAY GALACTIC INVADERS",
+          testTag = "pick_invaders_button",
+          bgTop = iv.spaceBg,
+          bgBottom = Color(0xFF0F172A),
+          accent = iv.shieldColor,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.SPACE_INVADERS) },
+          badge = { InvadersPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 26. Snap Match
+      item {
+        val sn = SnapMatchPaletteId.ARCADE_POP
+        ArcadeGameCard(
+          title = "SNAP MATCH",
+          description = "Lightning-fast visual reflex! Spot and tap the card matching the center emblem before your rival does.",
+          leftStat = "FASTEST ${if (stats.snapMatch.fastestSnapMs > 0) "${stats.snapMatch.fastestSnapMs}ms" else "--"} · MATCHES ${stats.snapMatch.totalMatches}",
+          rightStat = "P1 ${stats.snapMatch.p1Wins} · P2 ${stats.snapMatch.p2Wins} · CPU ${stats.snapMatch.cpuWins}",
+          buttonLabel = "PLAY SNAP MATCH",
+          testTag = "pick_snap_button",
+          bgTop = sn.bgColor,
+          bgBottom = sn.cardBg,
+          accent = sn.accentGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.SNAP_MATCH) },
+          badge = { SnapMatchPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 27. Wooden Labyrinth
+      item {
+        val wz = WoodenMazePaletteId.HERITAGE_BRIO
+        ArcadeGameCard(
+          title = "WOODEN LABYRINTH",
+          description = "Twin-knob wooden tilt maze! Roll chrome marbles past pitfall holes — Competitive twin trays OR Co-Op 2-Axis teamwork!",
+          leftStat = "CO-OP ${stats.woodenMaze.coopClears} · DROPS ${stats.woodenMaze.totalHoleDrops}",
+          rightStat = "P1 ${stats.woodenMaze.p1Wins} · P2 ${stats.woodenMaze.p2Wins} · CPU ${stats.woodenMaze.cpuWins}",
+          buttonLabel = "PLAY WOODEN LABYRINTH",
+          testTag = "pick_wooden_maze_button",
+          bgTop = wz.cabinetBg,
+          bgBottom = wz.wallWood,
+          accent = wz.goalGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.WOODEN_MAZE) },
+          badge = { WoodenMazePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 28. Nitro Moto
+      item {
+        val mt = MotoCrossPaletteId.NES_STADIUM
+        ArcadeGameCard(
+          title = "NITRO MOTO",
+          description = "Retro NES motocross with upright vertical split-screen POV! Hit ramps, land wheelies & blast over cooling strips.",
+          leftStat = "BEST ${if (stats.motoCross.bestTimeTenthsSec > 0) "${stats.motoCross.bestTimeTenthsSec / 10f}s" else "--"} · RACES ${stats.motoCross.totalRaces}",
+          rightStat = "P1 ${stats.motoCross.p1Wins} · P2 ${stats.motoCross.p2Wins} · CPU ${stats.motoCross.cpuWins}",
+          buttonLabel = "RACE NITRO MOTO",
+          testTag = "pick_moto_cross_button",
+          bgTop = mt.railColor,
+          bgBottom = mt.dirtDark,
+          accent = mt.rampStripe,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.MOTO_CROSS) },
+          badge = { MotoCrossPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 29. Pocket Kick Foosball
+      item {
+        val fk = FoosKickPaletteId.CLUB_WALNUT
+        ArcadeGameCard(
+          title = "POCKET KICK FOOSBALL",
+          description = "Contoured foosball pocket pitch! Balls always funnel into recessed holes — slam the matching Row or Column button first to blast toward goal!",
+          leftStat = "KICKS WON ${stats.foosKick.totalKicksWon} · MATCHES ${stats.foosKick.totalMatches}",
+          rightStat = "P1 ${stats.foosKick.p1Wins} · P2 ${stats.foosKick.p2Wins} · CPU ${stats.foosKick.cpuWins}",
+          buttonLabel = "PLAY POCKET KICK",
+          testTag = "pick_foos_kick_button",
+          bgTop = fk.cabinetBg,
+          bgBottom = fk.turfDark,
+          accent = fk.accentGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.FOOS_KICK) },
+          badge = { FoosKickPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 30. Mine Sweep Duel
+      item {
+        val ms = MinesweeperPaletteId.RETRO_WINDOWS
+        ArcadeGameCard(
+          title = "MINE SWEEP DUEL",
+          description = "Competitive split-screen Minesweeper! Identical minefields & safe openings — flag, smart-chord & sweep faster than your rival.",
+          leftStat = "CLEARED ${stats.minesweeper.totalBoardsCleared} · MATCHES ${stats.minesweeper.totalMatches}",
+          rightStat = "P1 ${stats.minesweeper.p1Wins} · P2 ${stats.minesweeper.p2Wins} · CPU ${stats.minesweeper.cpuWins}",
+          buttonLabel = "PLAY MINE SWEEP DUEL",
+          testTag = "pick_minesweeper_button",
+          bgTop = ms.bgColor,
+          bgBottom = ms.revealedTile,
+          accent = ms.flagColor,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.MINESWEEPER) },
+          badge = { MinesweeperPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 31. High Noon Gallery
+      item {
+        val gl = GalleryPaletteId.CARNIVAL_MIDWAY
+        ArcadeGameCard(
+          title = "HIGH NOON GALLERY",
+          description = "Carnival Alley & Wild West shooting gallery! Race the clock or finite ammo limit to hit ducks, bottles & 500-pt golden stars.",
+          leftStat = "HIGH ${stats.gallery.highScore} PTS · MATCHES ${stats.gallery.totalMatches}",
+          rightStat = "P1 ${stats.gallery.p1Wins} · P2 ${stats.gallery.p2Wins} · CPU ${stats.gallery.cpuWins}",
+          buttonLabel = "PLAY HIGH NOON GALLERY",
+          testTag = "pick_gallery_button",
+          bgTop = gl.backdropTop,
+          bgBottom = gl.backdropBot,
+          accent = gl.goldColor,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.GALLERY_SHOOT) },
+          badge = { GalleryPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun ArcadeGameCard(
+  title: String,
+  description: String,
+  leftStat: String,
+  rightStat: String,
+  buttonLabel: String,
+  testTag: String,
+  bgTop: Color,
+  bgBottom: Color,
+  accent: Color,
+  buttonTextColor: Color,
+  onClick: () -> Unit,
+  badge: @Composable () -> Unit,
+) {
+  Column(
+    modifier =
+      Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(22.dp))
+        .background(Brush.linearGradient(listOf(bgTop, bgBottom)))
+        .border(2.dp, accent.copy(alpha = 0.8f), RoundedCornerShape(22.dp))
+        .padding(16.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+      badge()
+      Spacer(Modifier.width(14.dp))
+      Column(modifier = Modifier.weight(1f)) {
+        Text(title, style = MaterialTheme.typography.headlineSmall, color = accent)
+        Spacer(Modifier.height(4.dp))
+        Text(description, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD6DEE8))
+      }
+    }
+    Row(
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(10.dp))
+          .background(Color.Black.copy(alpha = 0.45f))
+          .padding(horizontal = 12.dp, vertical = 8.dp),
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Text(leftStat, style = MonoTabularStyle.copy(fontSize = 11.sp), color = Color(0xFFBAC4D0))
+      Text(rightStat, style = MonoTabularStyle.copy(fontSize = 11.sp), color = accent)
+    }
+    Button(
+      onClick = onClick,
+      modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag(testTag),
+      colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = buttonTextColor),
+      shape = RoundedCornerShape(14.dp),
+    ) {
+      Icon(Icons.Filled.PlayArrow, contentDescription = null)
+      Spacer(Modifier.width(8.dp))
+      Text(buttonLabel, style = MaterialTheme.typography.labelLarge)
+    }
+  }
+}
+
+@Composable
+private fun CrossfirePreviewBadge(
+  p1Color: Color,
+  p2Color: Color,
+  starColor: Color,
+  bgColor: Color,
+  modifier: Modifier = Modifier,
+) {
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(bgColor).border(1.5.dp, p1Color, RoundedCornerShape(14.dp))) {
+    val c = Offset(size.width * 0.5f, size.height * 0.5f)
+    val r = size.minDimension * 0.28f
+    drawLine(p1Color.copy(alpha = 0.5f), Offset(c.x, size.height * 0.88f), c, strokeWidth = 2.5f)
+    drawLine(p2Color.copy(alpha = 0.5f), Offset(c.x, size.height * 0.12f), c, strokeWidth = 2.5f)
+    val star = Path().apply {
+      for (i in 0 until 12) {
+        val ang = (i * PI / 6.0).toFloat()
+        val rad = if (i % 2 == 0) r else r * 0.54f
+        val px = c.x + cos(ang) * rad
+        val py = c.y + sin(ang) * rad
+        if (i == 0) moveTo(px, py) else lineTo(px, py)
+      }
+      close()
+    }
+    drawPath(star, starColor)
+    drawCircle(Color.White, radius = size.minDimension * 0.06f, center = Offset(size.width * 0.28f, size.height * 0.66f))
+    drawCircle(Color.White, radius = size.minDimension * 0.06f, center = Offset(size.width * 0.72f, size.height * 0.34f))
+  }
+}
+
+@Composable
+private fun CombatPreviewBadge(modifier: Modifier = Modifier) {
+  val atari = CombatPaletteId.ATARI_CLASSIC
+  val walls = CombatMaps.wallsFor(CombatMapId.CLASSIC_MAZE)
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(atari.floorColor).border(1.5.dp, atari.wallColor, RoundedCornerShape(14.dp))) {
+    val unit = minOf(size.width / CombatGeometry.WIDTH, size.height / CombatGeometry.HEIGHT)
+    val ox = (size.width - CombatGeometry.WIDTH * unit) * 0.5f
+    val oy = (size.height - CombatGeometry.HEIGHT * unit) * 0.5f
+    for (w in walls) {
+      drawRect(atari.wallColor, Offset(ox + w.left * unit, oy + w.top * unit), Size((w.right - w.left) * unit, (w.bottom - w.top) * unit))
+    }
+    drawRect(atari.p1TankColor, Offset(ox + 0.44f * unit, oy + 1.12f * unit), Size(0.12f * unit, 0.10f * unit))
+    drawRect(atari.p2TankColor, Offset(ox + 0.44f * unit, oy + 0.06f * unit), Size(0.12f * unit, 0.10f * unit))
+  }
+}
+
+@Composable
+private fun NascarPreviewBadge(modifier: Modifier = Modifier) {
+  val daytona = NascarPaletteId.DAYTONA_NIGHT
+  val track = NascarTrackRegistry.get(NascarTrackId.DAYTONA_TRI_OVAL)
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(daytona.infieldColor).border(1.5.dp, daytona.wallAccent, RoundedCornerShape(14.dp))) {
+    val unit = minOf(size.width / NascarGeometry.WIDTH, size.height / NascarGeometry.HEIGHT)
+    val ox = (size.width - NascarGeometry.WIDTH * unit) * 0.5f
+    val oy = (size.height - NascarGeometry.HEIGHT * unit) * 0.5f
+    val path = Path()
+    for (i in track.samples.indices step 8) {
+      val s = track.samples[i]
+      if (i == 0) path.moveTo(ox + s.x * unit, oy + s.y * unit) else path.lineTo(ox + s.x * unit, oy + s.y * unit)
+    }
+    path.close()
+    drawPath(path, daytona.wallAccent, style = Stroke(0.22f * unit, join = StrokeJoin.Round))
+    drawPath(path, daytona.asphaltColor, style = Stroke(0.17f * unit, join = StrokeJoin.Round))
+  }
+}
+
+@Composable
+private fun BaseDefensePreviewBadge(modifier: Modifier = Modifier) {
+  val o = BaseDefensePaletteId.ORBITAL_GRID
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(o.bgColor).border(1.5.dp, o.riftColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawLine(o.p2BaseColor, Offset(w * 0.1f, h * 0.15f), Offset(w * 0.9f, h * 0.15f), 4f)
+    drawLine(o.riftColor, Offset(w * 0.1f, h * 0.5f), Offset(w * 0.9f, h * 0.5f), 3f)
+    drawLine(o.p1BaseColor, Offset(w * 0.1f, h * 0.85f), Offset(w * 0.9f, h * 0.85f), 4f)
+    drawCircle(o.p2BaseColor, w * 0.08f, Offset(w * 0.65f, h * 0.68f))
+    drawCircle(o.p1BaseColor, w * 0.08f, Offset(w * 0.35f, h * 0.32f))
+  }
+}
+
+@Composable
+private fun HoldSteadyPreviewBadge(modifier: Modifier = Modifier) {
+  val hv = HoldSteadyPaletteId.HIGH_VOLTAGE
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(hv.bgColor).border(1.5.dp, hv.seamColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawLine(hv.seamColor, Offset(0f, h * 0.5f), Offset(w, h * 0.5f), 3f)
+    drawCircle(hv.p2Color, w * 0.16f, Offset(w * 0.5f, h * 0.25f), style = Stroke(3f))
+    drawCircle(hv.p1Color, w * 0.16f, Offset(w * 0.5f, h * 0.75f), style = Stroke(3f))
+  }
+}
+
+@Composable
+private fun RoadRunnerPreviewBadge(modifier: Modifier = Modifier) {
+  val rr = RoadRunnerPaletteId.MIDNIGHT_HIGHWAY
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(rr.shoulderColor).border(1.5.dp, rr.edgeStripeColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    val path = Path().apply {
+      moveTo(w * 0.25f, h); lineTo(w * 0.32f, h * 0.5f); lineTo(w * 0.22f, 0f)
+      lineTo(w * 0.72f, 0f); lineTo(w * 0.82f, h * 0.5f); lineTo(w * 0.75f, h); close()
+    }
+    drawPath(path, rr.roadColor)
+    drawLine(rr.edgeStripeColor, Offset(w * 0.5f, h * 0.15f), Offset(w * 0.5f, h * 0.45f), 3f)
+    drawCircle(rr.p1Color, w * 0.08f, Offset(w * 0.48f, h * 0.75f))
+  }
+}
+
+@Composable
+private fun RobotBoxingPreviewBadge(modifier: Modifier = Modifier) {
+  val rb = RobotBoxingPaletteId.TOYBOX_CLASSIC
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(rb.ringBg).border(1.5.dp, rb.p1BotColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(rb.p2BotColor, Offset(w * 0.28f, h * 0.16f), Size(w * 0.44f, h * 0.24f))
+    drawRect(rb.p1BotColor, Offset(w * 0.28f, h * 0.60f), Size(w * 0.44f, h * 0.24f))
+    drawCircle(Color(0xFFFACC15), w * 0.09f, Offset(w * 0.65f, h * 0.48f))
+  }
+}
+
+@Composable
+private fun SolitairePreviewBadge(modifier: Modifier = Modifier) {
+  val sol = SolitairePaletteId.CASINO_FELT
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(sol.feltBg).border(1.5.dp, sol.accentGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(Color.White, Offset(w * 0.16f, h * 0.22f), Size(w * 0.30f, h * 0.45f))
+    drawRect(Color(0xFFEF4444), Offset(w * 0.36f, h * 0.30f), Size(w * 0.30f, h * 0.45f))
+    drawRect(sol.accentGold, Offset(w * 0.56f, h * 0.38f), Size(w * 0.30f, h * 0.45f))
+  }
+}
+
+@Composable
+private fun SandDrainPreviewBadge(modifier: Modifier = Modifier) {
+  val s = SandDrainPaletteId.TROPIC_SANDS
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(s.frameBg).border(1.5.dp, s.p1Accent, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(s.sandColors[0], Offset(w * 0.15f, h * 0.18f), Size(w * 0.7f, h * 0.18f))
+    drawRect(s.sandColors[1], Offset(w * 0.15f, h * 0.36f), Size(w * 0.7f, h * 0.18f))
+    drawRect(s.sandColors[2], Offset(w * 0.15f, h * 0.54f), Size(w * 0.7f, h * 0.18f))
+    drawCircle(s.sandColors[1], w * 0.04f, Offset(w * 0.5f, h * 0.82f))
+  }
+}
+
+@Composable
+private fun ScratchPreviewBadge(modifier: Modifier = Modifier) {
+  val sc = ScratchPaletteId.FOIL_VAULT
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(sc.cardColor).border(1.5.dp, sc.accentGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawCircle(sc.accentGold, w * 0.11f, Offset(w * 0.30f, h * 0.30f))
+    drawCircle(sc.p1Color, w * 0.11f, Offset(w * 0.70f, h * 0.30f))
+    drawRect(sc.foilLight, Offset(w * 0.20f, h * 0.56f), Size(w * 0.60f, h * 0.24f))
+  }
+}
+
+@Composable
+private fun DotLinkPreviewBadge(modifier: Modifier = Modifier) {
+  val bp = BoardPaletteId.NEON_TABLE
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(bp.boardColor).border(1.5.dp, bp.p1Color, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    val p1 = Offset(w * 0.28f, h * 0.28f); val p2 = Offset(w * 0.72f, h * 0.28f)
+    val p3 = Offset(w * 0.72f, h * 0.72f); val p4 = Offset(w * 0.28f, h * 0.72f)
+    drawLine(Color(0xFF38BDF8), p1, p2, 6f); drawLine(Color(0xFF38BDF8), p2, p3, 6f)
+    drawLine(Color(0xFF38BDF8), p3, p4, 6f); drawLine(Color(0xFF38BDF8), p4, p1, 6f)
+    listOf(p1, p2, p3, p4).forEach { drawCircle(Color(0xFF38BDF8), w * 0.10f, it) }
+  }
+}
+
+@Composable
+private fun ConnectFourPreviewBadge(modifier: Modifier = Modifier) {
+  val bp = BoardPaletteId.ARCADE_CLASSIC
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(bp.boardColor).border(1.5.dp, bp.p2Color, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    for (r in 0..2) {
+      for (c in 0..2) {
+        val col = when {
+          r == 2 && c < 2 -> bp.p1Color
+          r == 1 && c == 1 -> bp.p2Color
+          r == 2 && c == 2 -> bp.p2Color
+          else -> bp.bgColor
+        }
+        drawCircle(col, w * 0.10f, Offset(w * (0.24f + c * 0.26f), h * (0.24f + r * 0.26f)))
+      }
+    }
+  }
+}
+
+@Composable
+private fun CheckersPreviewBadge(modifier: Modifier = Modifier) {
+  val bp = BoardPaletteId.WALNUT_CLUB
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(bp.boardColor).border(1.5.dp, bp.lineColor, RoundedCornerShape(14.dp))) {
+    val cell = size.width / 3f
+    for (r in 0..2) for (c in 0..2) {
+      drawRect(if ((r + c) % 2 == 1) bp.boardColor else bp.cellAltColor, Offset(c * cell, r * cell), Size(cell, cell))
+    }
+    drawCircle(bp.p2Color, cell * 0.34f, Offset(cell * 1.5f, cell * 0.5f))
+    drawCircle(bp.p1Color, cell * 0.34f, Offset(cell * 1.5f, cell * 2.5f))
+  }
+}
+
+@Composable
+private fun TicTacToePreviewBadge(modifier: Modifier = Modifier) {
+  val bp = BoardPaletteId.NEON_TABLE
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(bp.bgColor).border(1.5.dp, bp.p2Color, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawLine(bp.lineColor, Offset(w * 0.35f, h * 0.14f), Offset(w * 0.35f, h * 0.86f), 3f)
+    drawLine(bp.lineColor, Offset(w * 0.65f, h * 0.14f), Offset(w * 0.65f, h * 0.86f), 3f)
+    drawLine(bp.lineColor, Offset(w * 0.14f, h * 0.35f), Offset(w * 0.86f, h * 0.35f), 3f)
+    drawLine(bp.lineColor, Offset(w * 0.14f, h * 0.65f), Offset(w * 0.86f, h * 0.65f), 3f)
+    drawCircle(bp.p2Color, w * 0.08f, Offset(w * 0.5f, h * 0.5f), style = Stroke(3.5f))
+    drawLine(bp.p1Color, Offset(w * 0.16f, h * 0.16f), Offset(w * 0.28f, h * 0.28f), 3.5f, StrokeCap.Round)
+    drawLine(bp.p1Color, Offset(w * 0.28f, h * 0.16f), Offset(w * 0.16f, h * 0.28f), 3.5f, StrokeCap.Round)
+  }
+}
+
+@Composable
+private fun DotsBoxesPreviewBadge(modifier: Modifier = Modifier) {
+  val bp = BoardPaletteId.EMERALD_LOUNGE
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(bp.boardColor).border(1.5.dp, bp.lineColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    val a = Offset(w * 0.25f, h * 0.25f); val b = Offset(w * 0.75f, h * 0.25f)
+    val c = Offset(w * 0.75f, h * 0.75f); val d = Offset(w * 0.25f, h * 0.75f)
+    drawRect(bp.p1Color.copy(alpha = 0.3f), a, Size(w * 0.5f, h * 0.5f))
+    drawLine(bp.p1Color, a, b, 4f); drawLine(bp.p1Color, b, c, 4f)
+    drawLine(bp.p1Color, c, d, 4f); drawLine(bp.p1Color, d, a, 4f)
+    listOf(a, b, c, d).forEach { drawCircle(Color.White, w * 0.07f, it) }
+  }
+}
+
+@Composable
+private fun FlickShufflePreviewBadge(modifier: Modifier = Modifier) {
+  val fp = FlickShufflePaletteId.MAPLE_LOUNGE
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(fp.deckLight).border(1.5.dp, fp.p1Color, RoundedCornerShape(14.dp))) {
+    val c = Offset(size.width * 0.5f, size.height * 0.5f)
+    drawCircle(fp.ringColor.copy(alpha = 0.6f), size.minDimension * 0.36f, c, style = Stroke(3f))
+    drawCircle(fp.p2Color.copy(alpha = 0.35f), size.minDimension * 0.22f, c)
+    drawCircle(fp.ringColor, size.minDimension * 0.10f, c)
+    drawCircle(fp.p1Color, size.minDimension * 0.10f, Offset(size.width * 0.42f, size.height * 0.72f))
+    drawCircle(fp.p2Color, size.minDimension * 0.10f, Offset(size.width * 0.65f, size.height * 0.32f))
+  }
+}
+
+@Composable
+private fun FlickSoccerPreviewBadge(modifier: Modifier = Modifier) {
+  val sp = FlickSoccerPaletteId.STADIUM_TURF
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(sp.turfLight).border(1.5.dp, sp.chalkColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawLine(sp.chalkColor.copy(alpha = 0.6f), Offset(0f, h * 0.5f), Offset(w, h * 0.5f), 2.5f)
+    drawCircle(sp.chalkColor.copy(alpha = 0.6f), w * 0.18f, Offset(w * 0.5f, h * 0.5f), style = Stroke(2.5f))
+    drawCircle(Color.White, w * 0.09f, Offset(w * 0.5f, h * 0.5f))
+    drawCircle(sp.p1Color, w * 0.11f, Offset(w * 0.34f, h * 0.74f))
+    drawCircle(sp.p2Color, w * 0.11f, Offset(w * 0.66f, h * 0.26f))
+  }
+}
+
+@Composable
+private fun SlingshotSiegePreviewBadge(modifier: Modifier = Modifier) {
+  val sg = SlingshotSiegePaletteId.SUNSET_CANYON
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(sg.skyBottom).border(1.5.dp, sg.goldColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(sg.groundColor, Offset(0f, h * 0.78f), Size(w, h * 0.22f))
+    drawLine(Color(0xFF92400E), Offset(w * 0.24f, h * 0.78f), Offset(w * 0.24f, h * 0.50f), 6f, StrokeCap.Round)
+    drawRect(Color(0xFFA16207), Offset(w * 0.62f, h * 0.44f), Size(w * 0.24f, h * 0.34f))
+    drawCircle(sg.goldColor, w * 0.09f, Offset(w * 0.74f, h * 0.34f))
+    drawCircle(sg.p1Color, w * 0.07f, Offset(w * 0.44f, h * 0.28f))
+  }
+}
+
+@Composable
+private fun SlingPuckPreviewBadge(modifier: Modifier = Modifier) {
+  val sl = SlingPuckPaletteId.WALNUT_STUDIO
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(sl.boardWood).border(1.5.dp, sl.bandColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(sl.dividerColor, Offset(0f, h * 0.45f), Size(w * 0.34f, h * 0.10f))
+    drawRect(sl.dividerColor, Offset(w * 0.66f, h * 0.45f), Size(w * 0.34f, h * 0.10f))
+    drawLine(sl.bandColor, Offset(w * 0.08f, h * 0.80f), Offset(w * 0.50f, h * 0.90f), 4f)
+    drawLine(sl.bandColor, Offset(w * 0.50f, h * 0.90f), Offset(w * 0.92f, h * 0.80f), 4f)
+    drawCircle(sl.p1Color, w * 0.10f, Offset(w * 0.50f, h * 0.76f))
+    drawCircle(sl.p2Color, w * 0.10f, Offset(w * 0.35f, h * 0.24f))
+  }
+}
+
+@Composable
+private fun PlumberDashPreviewBadge(modifier: Modifier = Modifier) {
+  val pb = PlumberDashPaletteId.MUSHROOM_KINGDOM
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(pb.skyTop).border(1.5.dp, pb.coinColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(pb.groundTop, Offset(0f, h * 0.76f), Size(w, h * 0.24f))
+    drawRect(pb.pipeColor, Offset(w * 0.58f, h * 0.50f), Size(w * 0.22f, h * 0.26f))
+    drawRect(pb.brickColor, Offset(w * 0.22f, h * 0.32f), Size(w * 0.20f, h * 0.16f))
+    drawCircle(pb.coinColor, w * 0.08f, Offset(w * 0.32f, h * 0.18f))
+    drawCircle(pb.p1Color, w * 0.10f, Offset(w * 0.24f, h * 0.65f))
+  }
+}
+
+@Composable
+private fun RedLightPreviewBadge(modifier: Modifier = Modifier) {
+  val rl = RedLightPaletteId.ARENA_NEON
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(rl.trackBg).border(1.5.dp, rl.greenColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawCircle(rl.redColor, w * 0.13f, Offset(w * 0.34f, h * 0.34f))
+    drawCircle(rl.greenColor, w * 0.13f, Offset(w * 0.66f, h * 0.34f))
+    drawLine(Color.White.copy(alpha = 0.6f), Offset(w * 0.15f, h * 0.68f), Offset(w * 0.85f, h * 0.68f), 3f)
+    drawCircle(rl.p1Color, w * 0.09f, Offset(w * 0.42f, h * 0.78f))
+  }
+}
+
+@Composable
+private fun SimonBlitzPreviewBadge(modifier: Modifier = Modifier) {
+  val sb = SimonBlitzPaletteId.ARCADE_ORIGINAL
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(sb.consoleBg).border(1.5.dp, sb.padYellow, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(sb.padGreen, Offset(w * 0.14f, h * 0.14f), Size(w * 0.34f, h * 0.34f))
+    drawRect(sb.padRed, Offset(w * 0.52f, h * 0.14f), Size(w * 0.34f, h * 0.34f))
+    drawRect(sb.padYellow, Offset(w * 0.14f, h * 0.52f), Size(w * 0.34f, h * 0.34f))
+    drawRect(sb.padBlue, Offset(w * 0.52f, h * 0.52f), Size(w * 0.34f, h * 0.34f))
+  }
+}
+
+@Composable
+private fun CornholePreviewBadge(modifier: Modifier = Modifier) {
+  val ch = CornholePaletteId.BACKYARD_TURF
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(ch.turfLight).border(1.5.dp, ch.accentGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(ch.woodColor, Offset(w * 0.24f, h * 0.16f), Size(w * 0.52f, h * 0.68f))
+    drawCircle(ch.holeColor, w * 0.11f, Offset(w * 0.50f, h * 0.32f))
+    drawRect(ch.p1Color, Offset(w * 0.36f, h * 0.56f), Size(w * 0.18f, h * 0.16f))
+    drawRect(ch.p2Color, Offset(w * 0.54f, h * 0.44f), Size(w * 0.16f, h * 0.16f))
+  }
+}
+
+@Composable
+private fun GauntletPreviewBadge(modifier: Modifier = Modifier) {
+  val g = GauntletPaletteId.WATER_WIPEOUT
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(g.abyssBg).border(1.5.dp, g.finishColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(g.pathColor, Offset(w * 0.16f, h * 0.62f), Size(w * 0.68f, h * 0.20f))
+    drawRect(g.pathColor, Offset(w * 0.16f, h * 0.18f), Size(w * 0.68f, h * 0.20f))
+    drawRect(g.pathColor, Offset(w * 0.64f, h * 0.26f), Size(w * 0.20f, h * 0.48f))
+    drawCircle(g.hazardColor, w * 0.10f, Offset(w * 0.46f, h * 0.72f))
+    drawCircle(g.p1Color, w * 0.09f, Offset(w * 0.26f, h * 0.28f))
+  }
+}
+
+@Composable
+private fun InvadersPreviewBadge(modifier: Modifier = Modifier) {
+  val iv = InvadersPaletteId.ARCADE_CRT
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(iv.spaceBg).border(1.5.dp, iv.shieldColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(iv.alienTop, Offset(w * 0.20f, h * 0.22f), Size(w * 0.16f, h * 0.14f))
+    drawRect(iv.alienMid, Offset(w * 0.44f, h * 0.22f), Size(w * 0.16f, h * 0.14f))
+    drawRect(iv.alienBot, Offset(w * 0.68f, h * 0.22f), Size(w * 0.16f, h * 0.14f))
+    drawRect(iv.shieldColor, Offset(w * 0.22f, h * 0.56f), Size(w * 0.22f, h * 0.10f))
+    drawRect(iv.shieldColor, Offset(w * 0.56f, h * 0.56f), Size(w * 0.22f, h * 0.10f))
+    drawRect(iv.p1Color, Offset(w * 0.42f, h * 0.78f), Size(w * 0.16f, h * 0.10f))
+  }
+}
+
+@Composable
+private fun SnapMatchPreviewBadge(modifier: Modifier = Modifier) {
+  val sn = SnapMatchPaletteId.ARCADE_POP
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(sn.bgColor).border(1.5.dp, sn.accentGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawCircle(sn.accentGold, w * 0.22f, Offset(w * 0.5f, h * 0.5f), style = Stroke(3.5f))
+    drawCircle(sn.p1Color, w * 0.11f, Offset(w * 0.5f, h * 0.5f))
+    drawCircle(sn.p2Color, w * 0.08f, Offset(w * 0.22f, h * 0.24f))
+    drawCircle(sn.p1Color, w * 0.08f, Offset(w * 0.78f, h * 0.76f))
+  }
+}
+
+@Composable
+private fun WoodenMazePreviewBadge(modifier: Modifier = Modifier) {
+  val wz = WoodenMazePaletteId.HERITAGE_BRIO
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(wz.deckLight).border(2.dp, wz.wallWood, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(wz.wallWood, Offset(w * 0.28f, h * 0.10f), Size(w * 0.08f, h * 0.55f))
+    drawRect(wz.wallWood, Offset(w * 0.62f, h * 0.35f), Size(w * 0.08f, h * 0.55f))
+    drawCircle(wz.holeColor, w * 0.10f, Offset(w * 0.48f, h * 0.52f))
+    drawCircle(wz.goalGold, w * 0.11f, Offset(w * 0.80f, h * 0.20f))
+    drawCircle(Color(0xFFE2E8F0), w * 0.09f, Offset(w * 0.16f, h * 0.78f))
+  }
+}
+
+@Composable
+private fun MotoCrossPreviewBadge(modifier: Modifier = Modifier) {
+  val mt = MotoCrossPaletteId.NES_STADIUM
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(mt.dirtLight).border(1.5.dp, mt.rampStripe, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(mt.dirtDark, Offset(w * 0.50f, 0f), Size(w * 0.50f, h))
+    drawLine(mt.rampStripe, Offset(w * 0.50f, 0f), Offset(w * 0.50f, h), 3.5f)
+    drawRect(mt.rampColor, Offset(w * 0.12f, h * 0.34f), Size(w * 0.26f, h * 0.16f))
+    drawRect(mt.coolColor, Offset(w * 0.62f, h * 0.30f), Size(w * 0.24f, h * 0.16f))
+    drawCircle(mt.p1Color, w * 0.09f, Offset(w * 0.25f, h * 0.74f))
+    drawCircle(mt.p2Color, w * 0.09f, Offset(w * 0.74f, h * 0.68f))
+  }
+}
+
+@Composable
+private fun FoosKickPreviewBadge(modifier: Modifier = Modifier) {
+  val fk = FoosKickPaletteId.CLUB_WALNUT
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(fk.turfLight).border(2.dp, fk.cabinetBg, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawLine(fk.lineColor.copy(alpha = 0.55f), Offset(0f, h * 0.5f), Offset(w, h * 0.5f), 2.5f)
+    for (r in 0..2) {
+      for (c in 0..2) {
+        val px = w * (0.24f + c * 0.26f)
+        val py = h * (0.22f + r * 0.28f)
+        drawCircle(fk.holeBg, w * 0.085f, Offset(px, py))
+        if (r == 1 && c == 1) {
+          drawCircle(fk.accentGold, w * 0.11f, Offset(px, py), style = Stroke(3f))
+          drawCircle(Color.White, w * 0.06f, Offset(px, py))
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun MinesweeperPreviewBadge(modifier: Modifier = Modifier) {
+  val ms = MinesweeperPaletteId.RETRO_WINDOWS
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(ms.revealedTile).border(1.5.dp, ms.flagColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    val cell = w / 3f
+    for (r in 0..2) {
+      for (c in 0..2) {
+        val covered = (r == 0 && c == 2) || (r == 2 && c == 0)
+        drawRect(if (covered) ms.hiddenTile else ms.revealedTile, Offset(c * cell + 2f, r * cell + 2f), Size(cell - 4f, cell - 4f))
+      }
+    }
+    drawCircle(ms.mineColor, w * 0.11f, Offset(cell * 2.5f, cell * 2.5f))
+    drawCircle(ms.flagColor, w * 0.09f, Offset(cell * 0.5f, cell * 2.5f))
+    drawCircle(ms.p1Color, w * 0.08f, Offset(cell * 1.5f, cell * 1.5f))
+  }
+}
+
+@Composable
+private fun GalleryPreviewBadge(modifier: Modifier = Modifier) {
+  val gl = GalleryPaletteId.CARNIVAL_MIDWAY
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(gl.backdropTop).border(1.5.dp, gl.goldColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(gl.curtainColor, Offset(0f, 0f), Size(w, h * 0.18f))
+    drawRect(gl.shelfWood, Offset(0f, h * 0.52f), Size(w, h * 0.08f))
+    drawRect(gl.shelfWood, Offset(0f, h * 0.84f), Size(w, h * 0.08f))
+    drawCircle(gl.goldColor, w * 0.12f, Offset(w * 0.30f, h * 0.42f))
+    drawCircle(gl.bullseyeRed, w * 0.12f, Offset(w * 0.70f, h * 0.72f))
+    drawCircle(Color.White, w * 0.05f, Offset(w * 0.70f, h * 0.72f))
+  }
+}
