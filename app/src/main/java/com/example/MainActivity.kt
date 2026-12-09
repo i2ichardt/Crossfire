@@ -49,6 +49,15 @@ import com.example.ui.WoodenMazeViewModel
 import com.example.ui.FoosKickViewModel
 import com.example.ui.GalleryViewModel
 import com.example.ui.MinesweeperViewModel
+import com.example.ui.BistroViewModel
+import com.example.ui.DerbyViewModel
+import com.example.ui.FroggerViewModel
+import com.example.ui.FruitSliceViewModel
+import com.example.ui.HarvestViewModel
+import com.example.ui.SlidePuzzleViewModel
+import com.example.ui.ZipperViewModel
+import com.example.ui.ColorNumberViewModel
+import com.example.ui.MirrorLaserViewModel
 import com.example.ui.arena.GameArenaScreen
 import com.example.ui.basedefense.BaseDefenseArenaScreen
 import com.example.ui.basedefense.BaseDefenseHowToPlayDialog
@@ -93,6 +102,15 @@ import com.example.ui.hub.WoodenMazeHost
 import com.example.ui.hub.FoosKickHost
 import com.example.ui.hub.GalleryHost
 import com.example.ui.hub.MinesweeperHost
+import com.example.ui.hub.BistroHost
+import com.example.ui.hub.DerbyHost
+import com.example.ui.hub.FroggerHost
+import com.example.ui.hub.FruitSliceHost
+import com.example.ui.hub.HarvestHost
+import com.example.ui.hub.SlidePuzzleHost
+import com.example.ui.hub.ZipperHost
+import com.example.ui.hub.ColorNumberHost
+import com.example.ui.hub.MirrorLaserHost
 import com.example.ui.lobby.LobbyScreen
 import com.example.ui.modals.HowToPlayDialog
 import com.example.ui.modals.PauseModalOverlay
@@ -203,6 +221,24 @@ class MainActivity : ComponentActivity() {
       val mineStats by mineVm.stats.collectAsStateWithLifecycle()
       val galVm: GalleryViewModel = viewModel()
       val galStats by galVm.stats.collectAsStateWithLifecycle()
+      val zipVm: ZipperViewModel = viewModel()
+      val zipStats by zipVm.stats.collectAsStateWithLifecycle()
+      val fruitVm: FruitSliceViewModel = viewModel()
+      val fruitStats by fruitVm.stats.collectAsStateWithLifecycle()
+      val derbyVm: DerbyViewModel = viewModel()
+      val derbyStats by derbyVm.stats.collectAsStateWithLifecycle()
+      val froggerVm: FroggerViewModel = viewModel()
+      val froggerStats by froggerVm.stats.collectAsStateWithLifecycle()
+      val bistroVm: BistroViewModel = viewModel()
+      val bistroStats by bistroVm.stats.collectAsStateWithLifecycle()
+      val harvestVm: HarvestViewModel = viewModel()
+      val harvestStats by harvestVm.stats.collectAsStateWithLifecycle()
+      val slideVm: SlidePuzzleViewModel = viewModel()
+      val slideStats by slideVm.stats.collectAsStateWithLifecycle()
+      val colorNumberVm: ColorNumberViewModel = viewModel()
+      val colorNumberStats by colorNumberVm.stats.collectAsStateWithLifecycle()
+      val mirrorVm: MirrorLaserViewModel = viewModel()
+      val mirrorStats by mirrorVm.stats.collectAsStateWithLifecycle()
 
       // Frame loops for first 5 core games
       LaunchedEffect(activeGame, crossfireScreen) {
@@ -310,6 +346,15 @@ class MainActivity : ComponentActivity() {
         foosVm.returnToLobby()
         mineVm.returnToLobby()
         galVm.returnToLobby()
+        zipVm.returnToLobby()
+        fruitVm.returnToLobby()
+        derbyVm.returnToLobby()
+        froggerVm.returnToLobby()
+        bistroVm.returnToLobby()
+        harvestVm.returnToLobby()
+        slideVm.returnToLobby()
+        colorNumberVm.returnToLobby()
+        mirrorVm.returnToLobby()
       }
 
       CrossfireDuelTheme(arenaTheme = crossfireSettings.arenaTheme) {
@@ -350,6 +395,15 @@ class MainActivity : ComponentActivity() {
                     foosKick = foosStats,
                     minesweeper = mineStats,
                     gallery = galStats,
+                    zipper = zipStats,
+                    fruitSlice = fruitStats,
+                    derby = derbyStats,
+                    frogger = froggerStats,
+                    bistro = bistroStats,
+                    harvest = harvestStats,
+                    slidePuzzle = slideStats,
+                    colorNumber = colorNumberStats,
+                    mirrorLaser = mirrorStats,
                   ),
                 onSelectGame = { target ->
                   resetAllToLobby()
@@ -618,6 +672,15 @@ class MainActivity : ComponentActivity() {
             ArcadeGame.FOOS_KICK -> FoosKickHost(foosVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.MINESWEEPER -> MinesweeperHost(mineVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.GALLERY_SHOOT -> GalleryHost(galVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.ZIPPER_BLITZ -> ZipperHost(zipVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.FRUIT_SLICE -> FruitSliceHost(fruitVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.DERBY_LOGIC -> DerbyHost(derbyVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.FROGGER_DUEL -> FroggerHost(froggerVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.BISTRO_COOP -> BistroHost(bistroVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.HARVEST_COOP -> HarvestHost(harvestVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.SLIDE_PUZZLE -> SlidePuzzleHost(slideVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.COLOR_BY_NUMBER -> ColorNumberHost(colorNumberVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.MIRROR_LASER -> MirrorLaserHost(mirrorVm) { activeGame = ArcadeGame.PICKER }
           }
         }
       }

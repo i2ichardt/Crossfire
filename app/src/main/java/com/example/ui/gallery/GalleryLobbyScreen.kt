@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.CpuDifficulty
+import com.example.model.GalleryControlMode
 import com.example.model.GalleryPaletteId
 import com.example.model.GallerySettings
 import com.example.model.GalleryStats
@@ -184,6 +185,23 @@ fun GalleryLobbyScreen(
             }
           }
           Text(settings.variant.subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFFCBD5E1))
+        }
+      }
+
+      item {
+        OptionSectionCard(title = "SHOOTING CONTROLS", borderColor = pal.p2Color) {
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GalleryControlMode.entries.forEach { ctrl ->
+              SelectablePill(
+                label = ctrl.displayName.uppercase(),
+                selected = settings.controlMode == ctrl,
+                accent = pal.goldColor,
+                onClick = { onUpdateSettings(settings.copy(controlMode = ctrl)) },
+                modifier = Modifier.weight(1f).testTag("gallery_ctrl_${ctrl.name.lowercase()}"),
+              )
+            }
+          }
+          Text(settings.controlMode.subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFFCBD5E1))
         }
       }
 

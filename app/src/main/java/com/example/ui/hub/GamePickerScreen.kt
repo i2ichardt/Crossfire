@@ -103,6 +103,24 @@ import com.example.model.GalleryPaletteId
 import com.example.model.GalleryStats
 import com.example.model.MinesweeperPaletteId
 import com.example.model.MinesweeperStats
+import com.example.model.BistroPaletteId
+import com.example.model.BistroStats
+import com.example.model.DerbyPaletteId
+import com.example.model.DerbyStats
+import com.example.model.FroggerPaletteId
+import com.example.model.FroggerStats
+import com.example.model.FruitSlicePaletteId
+import com.example.model.FruitSliceStats
+import com.example.model.HarvestPaletteId
+import com.example.model.HarvestStats
+import com.example.model.SlidePuzzlePaletteId
+import com.example.model.SlidePuzzleStats
+import com.example.model.ZipperPaletteId
+import com.example.model.ZipperStats
+import com.example.model.ColorNumberPaletteId
+import com.example.model.ColorNumberStats
+import com.example.model.MirrorLaserPaletteId
+import com.example.model.MirrorLaserStats
 import com.example.nascar.NascarGeometry
 import com.example.nascar.NascarTrackRegistry
 import com.example.ui.theme.LocalArenaPalette
@@ -143,6 +161,15 @@ data class HubStatsBundle(
   val foosKick: FoosKickStats,
   val minesweeper: MinesweeperStats,
   val gallery: GalleryStats,
+  val zipper: ZipperStats,
+  val fruitSlice: FruitSliceStats,
+  val derby: DerbyStats,
+  val frogger: FroggerStats,
+  val bistro: BistroStats,
+  val harvest: HarvestStats,
+  val slidePuzzle: SlidePuzzleStats,
+  val colorNumber: ColorNumberStats,
+  val mirrorLaser: MirrorLaserStats,
 )
 
 @Composable
@@ -169,7 +196,7 @@ fun GamePickerScreen(
         Column {
           Text("ARCADE DUEL HUB", style = MaterialTheme.typography.displayMedium, color = palette.textPrimary)
           Text(
-            "31 tabletop, foosball, minesweeper, gallery & split-screen duel games — 1P vs CPU or 2P local",
+            "40 tabletop, puzzle, co-op studio/farm & split-screen duel games — 1P vs CPU/AI or 2P local",
             style = MaterialTheme.typography.bodyLarge,
             color = palette.textSecondary,
           )
@@ -763,6 +790,177 @@ fun GamePickerScreen(
           badge = { GalleryPreviewBadge(Modifier.size(80.dp)) },
         )
       }
+
+      // 32. Zipper Blitz
+      item {
+        val zp = ZipperPaletteId.DENIM_GOLD
+        ArcadeGameCard(
+          title = "ZIPPER BLITZ",
+          description = "Identical zippers appear in the exact same order & positions on both sides — drag pull-tabs to unzip the most!",
+          leftStat = "UNZIPPED ${stats.zipper.totalUnzipped} · MATCHES ${stats.zipper.totalMatches}",
+          rightStat = "P1 ${stats.zipper.p1Wins} · P2 ${stats.zipper.p2Wins} · CPU ${stats.zipper.cpuWins}",
+          buttonLabel = "PLAY ZIPPER BLITZ",
+          testTag = "pick_zipper_button",
+          bgTop = zp.fabricDark,
+          bgBottom = zp.fabricLight,
+          accent = zp.pullTabGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.ZIPPER_BLITZ) },
+          badge = { ZipperPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 33. Fruit Slice Duel
+      item {
+        val fs = FruitSlicePaletteId.BAMBOO_DOJO
+        ArcadeGameCard(
+          title = "FRUIT SLICE DUEL",
+          description = "Competitive split-dojo OR shared multi-touch fruit slicing! Chain 3+ combos while dodging black bombs.",
+          leftStat = "HIGH ${stats.fruitSlice.highScore} PTS · MATCHES ${stats.fruitSlice.totalMatches}",
+          rightStat = "P1 ${stats.fruitSlice.p1Wins} · P2 ${stats.fruitSlice.p2Wins} · CPU ${stats.fruitSlice.cpuWins}",
+          buttonLabel = "PLAY FRUIT SLICE DUEL",
+          testTag = "pick_fruit_slice_button",
+          bgTop = fs.woodDark,
+          bgBottom = fs.woodPlank,
+          accent = fs.goldAccent,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.FRUIT_SLICE) },
+          badge = { FruitSlicePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 34. Derby Logic
+      item {
+        val db = DerbyPaletteId.CHURCHILL_TURF
+        ArcadeGameCard(
+          title = "DERBY LOGIC",
+          description = "Solve text-based logic puzzle clues during Study Time, lock your virtual points wager before Bet Time closes & cheer the race!",
+          leftStat = "BEST ${stats.derby.bestBankroll} PTS · CARDS ${stats.derby.totalMatches}",
+          rightStat = "P1 ${stats.derby.p1Wins} · P2 ${stats.derby.p2Wins} · CPU ${stats.derby.cpuWins}",
+          buttonLabel = "PLAY DERBY LOGIC",
+          testTag = "pick_derby_button",
+          bgTop = db.turfDark,
+          bgBottom = db.trackDirt,
+          accent = db.goldColor,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.DERBY_LOGIC) },
+          badge = { DerbyPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 35. Hop Rivals
+      item {
+        val fg = FroggerPaletteId.CLASSIC_POND
+        ArcadeGameCard(
+          title = "HOP RIVALS",
+          description = "Opposite-side competitive Frogger! Dodge traffic, surf logs across the river & claim every goal lily pad on your rival's bank first.",
+          leftStat = "CROSSINGS ${stats.frogger.totalCrossings} · MATCHES ${stats.frogger.totalMatches}",
+          rightStat = "P1 ${stats.frogger.p1Wins} · P2 ${stats.frogger.p2Wins} · CPU ${stats.frogger.cpuWins}",
+          buttonLabel = "PLAY HOP RIVALS",
+          testTag = "pick_frogger_button",
+          bgTop = fg.riverBlue,
+          bgBottom = fg.roadAsphalt,
+          accent = fg.padGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.FROGGER_DUEL) },
+          badge = { FroggerPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 36. Bistro Crew
+      item {
+        val bs = BistroPaletteId.WARM_DINER
+        ArcadeGameCard(
+          title = "BISTRO CREW",
+          description = "Cooperative 2-chef kitchen! Chop lettuce/tomato on one deck while grilling patties & grabbing buns on the other to serve orders.",
+          leftStat = "CLEARED ${stats.bistro.shiftsCleared} · SERVED ${stats.bistro.totalOrdersServed}",
+          rightStat = "HIGH ${stats.bistro.highScore} PTS · SHIFTS ${stats.bistro.totalMatches}",
+          buttonLabel = "COOK WITH BISTRO CREW",
+          testTag = "pick_bistro_button",
+          bgTop = bs.kitchenFloor,
+          bgBottom = bs.counterWood,
+          accent = bs.orderGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.BISTRO_COOP) },
+          badge = { BistroPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 37. Harvest Partners
+      item {
+        val hv = HarvestPaletteId.SUNNY_MEADOW
+        ArcadeGameCard(
+          title = "HARVEST PARTNERS",
+          description = "Cooperative farming quotas! Sow seeds & harvest ripe crops while watering soil, fertilizing & shooing crows together.",
+          leftStat = "QUOTAS ${stats.harvest.quotasCleared} · CROPS ${stats.harvest.totalCropsHarvested}",
+          rightStat = "HIGH ${stats.harvest.highScore} PTS · RUNS ${stats.harvest.totalMatches}",
+          buttonLabel = "FARM HARVEST PARTNERS",
+          testTag = "pick_harvest_button",
+          bgTop = hv.skyBg,
+          bgBottom = hv.soilDry,
+          accent = hv.sunGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.HARVEST_COOP) },
+          badge = { HarvestPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 38. Tile Sprint (Competitive Sliding Puzzle)
+      item {
+        val sl = SlidePuzzlePaletteId.WOODEN_NOOK
+        ArcadeGameCard(
+          title = "TILE SPRINT",
+          description = "Competitive sliding puzzle duel! Identical 3×3 or 4×4 scrambles — tap or swipe entire rows & columns into order first.",
+          leftStat = "SOLVED ${stats.slidePuzzle.totalPuzzlesSolved} · MATCHES ${stats.slidePuzzle.totalMatches}",
+          rightStat = "P1 ${stats.slidePuzzle.p1Wins} · P2 ${stats.slidePuzzle.p2Wins} · CPU ${stats.slidePuzzle.cpuWins}",
+          buttonLabel = "PLAY TILE SPRINT",
+          testTag = "pick_slide_puzzle_button",
+          bgTop = sl.bgColor,
+          bgBottom = sl.frameColor,
+          accent = sl.accentGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.SLIDE_PUZZLE) },
+          badge = { SlidePuzzlePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 39. Pixel Palette (Competitive & Co-Op Color By Number)
+      item {
+        val cn = ColorNumberPaletteId.STUDIO_CANVAS
+        ArcadeGameCard(
+          title = "PIXEL PALETTE",
+          description = "Competitive & co-op Color By Number! Race on identical 10×10 pixel canvases or team up on one shared studio mural.",
+          leftStat = "CELLS ${stats.colorNumber.totalCellsPainted} · CO-OP ${stats.colorNumber.coOpClears}",
+          rightStat = "P1 ${stats.colorNumber.p1Wins} · P2 ${stats.colorNumber.p2Wins} · CPU ${stats.colorNumber.cpuWins}",
+          buttonLabel = "PAINT PIXEL PALETTE",
+          testTag = "pick_color_number_button",
+          bgTop = cn.bgTop,
+          bgBottom = cn.bgBot,
+          accent = cn.goldAccent,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.COLOR_BY_NUMBER) },
+          badge = { ColorNumberPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 40. Prism Mirrors (Competitive Mirror-Laser Puzzle)
+      item {
+        val mr = MirrorLaserPaletteId.NEON_OPTICS
+        ArcadeGameCard(
+          title = "PRISM MIRRORS",
+          description = "Competitive optical laser puzzle! Rotate 45° mirrors across identical 5×5 or 6×6 grids to bounce the beam into the goal crystal first.",
+          leftStat = "BEAMS ${stats.mirrorLaser.totalBeamsSolved} · MATCHES ${stats.mirrorLaser.totalMatches}",
+          rightStat = "P1 ${stats.mirrorLaser.p1Wins} · P2 ${stats.mirrorLaser.p2Wins} · CPU ${stats.mirrorLaser.cpuWins}",
+          buttonLabel = "PLAY PRISM MIRRORS",
+          testTag = "pick_mirror_laser_button",
+          bgTop = mr.bgTop,
+          bgBottom = mr.bgBot,
+          accent = mr.p1Beam,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.MIRROR_LASER) },
+          badge = { MirrorLaserPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
     }
   }
 }
@@ -1265,5 +1463,123 @@ private fun GalleryPreviewBadge(modifier: Modifier = Modifier) {
     drawCircle(gl.goldColor, w * 0.12f, Offset(w * 0.30f, h * 0.42f))
     drawCircle(gl.bullseyeRed, w * 0.12f, Offset(w * 0.70f, h * 0.72f))
     drawCircle(Color.White, w * 0.05f, Offset(w * 0.70f, h * 0.72f))
+  }
+}
+
+@Composable
+private fun ZipperPreviewBadge(modifier: Modifier = Modifier) {
+  val zp = ZipperPaletteId.DENIM_GOLD
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(zp.fabricDark).border(1.5.dp, zp.pullTabGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawLine(zp.teethMetal, Offset(w * 0.50f, h * 0.14f), Offset(w * 0.50f, h * 0.86f), 4f)
+    drawRect(zp.pullTabGold, Offset(w * 0.36f, h * 0.42f), Size(w * 0.28f, h * 0.22f))
+    drawCircle(zp.p1Color, w * 0.09f, Offset(w * 0.24f, h * 0.24f))
+    drawCircle(zp.p2Color, w * 0.09f, Offset(w * 0.76f, h * 0.76f))
+  }
+}
+
+@Composable
+private fun FruitSlicePreviewBadge(modifier: Modifier = Modifier) {
+  val fs = FruitSlicePaletteId.BAMBOO_DOJO
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(fs.woodDark).border(1.5.dp, fs.goldAccent, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawCircle(Color(0xFFEF4444), w * 0.18f, Offset(w * 0.36f, h * 0.56f))
+    drawCircle(Color(0xFFFACC15), w * 0.15f, Offset(w * 0.68f, h * 0.36f))
+    drawLine(fs.p1Blade, Offset(w * 0.14f, h * 0.80f), Offset(w * 0.86f, h * 0.20f), 4.5f, StrokeCap.Round)
+  }
+}
+
+@Composable
+private fun DerbyPreviewBadge(modifier: Modifier = Modifier) {
+  val db = DerbyPaletteId.CHURCHILL_TURF
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(db.trackDirt).border(1.5.dp, db.goldColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawLine(Color.White.copy(alpha = 0.6f), Offset(0f, h * 0.35f), Offset(w, h * 0.35f), 2f)
+    drawLine(Color.White.copy(alpha = 0.6f), Offset(0f, h * 0.65f), Offset(w, h * 0.65f), 2f)
+    drawCircle(db.p1Color, w * 0.10f, Offset(w * 0.68f, h * 0.24f))
+    drawCircle(db.p2Color, w * 0.10f, Offset(w * 0.46f, h * 0.50f))
+    drawCircle(db.goldColor, w * 0.10f, Offset(w * 0.30f, h * 0.76f))
+  }
+}
+
+@Composable
+private fun FroggerPreviewBadge(modifier: Modifier = Modifier) {
+  val fg = FroggerPaletteId.CLASSIC_POND
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(fg.grassBg).border(1.5.dp, fg.padGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(fg.riverBlue, Offset(0f, h * 0.20f), Size(w, h * 0.30f))
+    drawRect(fg.roadAsphalt, Offset(0f, h * 0.50f), Size(w, h * 0.30f))
+    drawRect(fg.logWood, Offset(w * 0.18f, h * 0.28f), Size(w * 0.44f, h * 0.14f))
+    drawCircle(fg.p1Frog, w * 0.10f, Offset(w * 0.35f, h * 0.86f))
+    drawCircle(fg.p2Frog, w * 0.10f, Offset(w * 0.65f, h * 0.12f))
+  }
+}
+
+@Composable
+private fun BistroPreviewBadge(modifier: Modifier = Modifier) {
+  val bs = BistroPaletteId.WARM_DINER
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(bs.kitchenFloor).border(1.5.dp, bs.orderGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawCircle(Color(0xFFF8FAFC), w * 0.26f, Offset(w * 0.50f, h * 0.54f))
+    drawCircle(Color(0xFF92400E), w * 0.15f, Offset(w * 0.50f, h * 0.54f))
+    drawRect(bs.orderGold, Offset(w * 0.20f, h * 0.12f), Size(w * 0.60f, h * 0.14f))
+  }
+}
+
+@Composable
+private fun HarvestPreviewBadge(modifier: Modifier = Modifier) {
+  val hv = HarvestPaletteId.SUNNY_MEADOW
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(hv.skyBg).border(1.5.dp, hv.sunGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(hv.soilDry, Offset(w * 0.14f, h * 0.48f), Size(w * 0.72f, h * 0.38f))
+    drawCircle(hv.sunGold, w * 0.14f, Offset(w * 0.26f, h * 0.26f))
+    drawCircle(Color(0xFFEA580C), w * 0.14f, Offset(w * 0.40f, h * 0.66f))
+    drawCircle(Color(0xFFFACC15), w * 0.11f, Offset(w * 0.68f, h * 0.66f))
+  }
+}
+
+@Composable
+private fun SlidePuzzlePreviewBadge(modifier: Modifier = Modifier) {
+  val sl = SlidePuzzlePaletteId.WOODEN_NOOK
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(sl.frameColor).border(1.5.dp, sl.accentGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    val cell = w / 3f
+    for (r in 0..2) {
+      for (c in 0..2) {
+        if (r == 2 && c == 2) continue
+        val col = if (r == 0) sl.lockedColor else sl.tileColor
+        drawRect(col, Offset(c * cell + 3f, r * cell + 3f), Size(cell - 6f, cell - 6f))
+      }
+    }
+  }
+}
+
+@Composable
+private fun ColorNumberPreviewBadge(modifier: Modifier = Modifier) {
+  val cn = ColorNumberPaletteId.STUDIO_CANVAS
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(cn.boardPaper).border(1.5.dp, cn.goldAccent, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    val cell = w / 4f
+    val colors = listOf(Color(0xFF38BDF8), Color(0xFFFACC15), Color(0xFFDC2626), Color(0xFF1D4ED8))
+    for (r in 0..3) {
+      for (c in 0..3) {
+        val painted = !(r == 1 && c == 2) && !(r == 2 && c == 1)
+        val col = if (painted) colors[(r + c) % colors.size] else cn.gridLine.copy(alpha = 0.45f)
+        drawRect(col, Offset(c * cell + 2f, r * cell + 2f), Size(cell - 4f, cell - 4f))
+      }
+    }
+  }
+}
+
+@Composable
+private fun MirrorLaserPreviewBadge(modifier: Modifier = Modifier) {
+  val mr = MirrorLaserPaletteId.NEON_OPTICS
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(mr.bgTop).border(1.5.dp, mr.p1Beam, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawLine(mr.p1Beam, Offset(w * 0.16f, h * 0.25f), Offset(w * 0.72f, h * 0.25f), 4f, StrokeCap.Round)
+    drawLine(mr.p1Beam, Offset(w * 0.72f, h * 0.25f), Offset(w * 0.72f, h * 0.75f), 4f, StrokeCap.Round)
+    drawLine(mr.mirrorGlass, Offset(w * 0.60f, h * 0.16f), Offset(w * 0.84f, h * 0.34f), 4f, StrokeCap.Round)
+    drawCircle(mr.p1Beam, w * 0.08f, Offset(w * 0.16f, h * 0.25f))
+    drawCircle(mr.goalGold, w * 0.11f, Offset(w * 0.72f, h * 0.75f))
   }
 }

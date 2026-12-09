@@ -1,6 +1,7 @@
 package com.example.gallery
 
 import com.example.model.CpuDifficulty
+import com.example.model.GalleryControlMode
 import com.example.model.GallerySettings
 import com.example.model.GalleryVariant
 import com.example.model.GalleryWinRule
@@ -8,6 +9,7 @@ import com.example.model.GameMode
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.random.Random
 
 enum class GallerySoundEvent {
@@ -46,9 +48,17 @@ data class GalleryPopupSnapshot(
   val isPenalty: Boolean,
 )
 
+data class GalleryProjectileSnapshot(
+  val x: Float,
+  val y: Float,
+  val vy: Float,
+  val isP1: Boolean,
+)
+
 data class GalleryRangeSnapshot(
   val targets: List<GalleryTargetSnapshot>,
   val popups: List<GalleryPopupSnapshot>,
+  val projectiles: List<GalleryProjectileSnapshot>,
   val muzzleFlashX: Float?,
   val muzzleFlashY: Float?,
   val muzzleFlashTimer: Float,
@@ -57,6 +67,7 @@ data class GalleryRangeSnapshot(
 data class GallerySnapshot(
   val variant: GalleryVariant = GalleryVariant.CARNIVAL_DUCKS,
   val winRule: GalleryWinRule = GalleryWinRule.TIMED,
+  val controlMode: GalleryControlMode = GalleryControlMode.TAP_AIM,
   val p1Score: Int = 0,
   val p2Score: Int = 0,
   val p1ShotsLeft: Int = 20,
@@ -65,7 +76,7 @@ data class GallerySnapshot(
   val p2Streak: Int = 0,
   val timeLeftSec: Float = 45f,
   val timeMaxSec: Float = 45f,
-  val primaryRange: GalleryRangeSnapshot = GalleryRangeSnapshot(emptyList(), emptyList(), null, null, 0f),
+  val primaryRange: GalleryRangeSnapshot = GalleryRangeSnapshot(emptyList(), emptyList(), emptyList(), null, null, 0f),
   val rivalRange: GalleryRangeSnapshot? = null,
   val statusBanner: String = "AIM & TAP TARGETS TO SCORE!",
   val winnerIsP1: Boolean? = null,
@@ -94,11 +105,19 @@ private class MutablePopup(
   val isPenalty: Boolean,
 )
 
+private class MutableProjectile(
+  val x: Float,
+  var y: Float,
+  val vy: Float,
+  val isP1: Boolean,
+)
+
 private class MutableRange(
   private val rng: Random,
 ) {
   val targets = ArrayList<MutableTarget>(18)
   val popups = ArrayList<MutablePopup>(12)
+  val projectiles = ArrayList<MutableProjectile>(16)
   var nextTargetId = 1
   var flashX: Float? = null
   var flashY: Float? = null
@@ -107,6 +126,7 @@ private class MutableRange(
   fun populateInitialShelves() {
     targets.clear()
     popups.clear()
+    projectiles.clear()
     nextTargetId = 1
     flashX = null
     flashY = null
@@ -118,13 +138,13 @@ private class MutableRange(
       val count = 4
       for (i in 0 until count) {
         val x = 0.14f + i * 0.26f
-        val kind = rollTargetKind(row, i)
+        val kind = rollTargetKind()
         targets.add(MutableTarget(nextTargetId++, row, x, shelfYs[row], shelfSpeeds[row], kind))
       }
     }
   }
 
-  private fun rollTargetKind(row: Int, slot: Int): GalleryTargetKind {
+  private fun rollTargetKind(): GalleryTargetKind {
     val r = rng.nextInt(100)
     return when {
       r < 12 -> GalleryTargetKind.BOMB_PENALTY
@@ -134,7 +154,11 @@ private class MutableRange(
     }
   }
 
-  fun step(dt: Float) {
+  fun step(
+    dt: Float,
+    onProjectileHit: (MutableTarget, Boolean) -> Unit,
+    onProjectileMiss: (Boolean) -> Unit,
+  ) {
     flashTimer = max(0f, flashTimer - dt)
     if (flashTimer <= 0f) {
       flashX = null
@@ -174,6 +198,33 @@ private class MutableRange(
         }
       }
     }
+
+    val projIter = projectiles.iterator()
+    while (projIter.hasNext()) {
+      val proj = projIter.next()
+      val prevY = proj.y
+      proj.y += proj.vy * dt
+      val minY = min(prevY, proj.y)
+      val maxY = max(prevY, proj.y)
+
+      val hit =
+        targets
+          .filter { !it.knockedDown && it.x in 0.02f..0.98f }
+          .filter {
+            val rx = it.kind.radius * 1.15f
+            val ry = it.kind.radius * 1.05f
+            abs(it.x - proj.x) <= rx && it.y in (minY - ry)..(maxY + ry)
+          }
+          .minByOrNull { abs(it.y - prevY) }
+
+      if (hit != null) {
+        onProjectileHit(hit, proj.isP1)
+        projIter.remove()
+      } else if (proj.y < -0.05f || proj.y > 1.05f) {
+        onProjectileMiss(proj.isP1)
+        projIter.remove()
+      }
+    }
   }
 
   fun toSnapshot(): GalleryRangeSnapshot =
@@ -203,6 +254,15 @@ private class MutableRange(
             isPenalty = it.isPenalty,
           )
         },
+      projectiles =
+        projectiles.map {
+          GalleryProjectileSnapshot(
+            x = it.x,
+            y = it.y,
+            vy = it.vy,
+            isP1 = it.isP1,
+          )
+        },
       muzzleFlashX = flashX,
       muzzleFlashY = flashY,
       muzzleFlashTimer = flashTimer,
@@ -214,6 +274,12 @@ class GalleryEngine {
     const val FIXED_DT = 1f / 90f
     const val RANGE_W = 1.0f
     const val RANGE_H = 1.0f
+    const val PROJECTILE_SPEED = 1.65f
+    const val SPLIT_GUN_X = 0.50f
+    const val SHARED_P1_GUN_X = 0.34f
+    const val SHARED_P2_GUN_X = 0.66f
+    const val GUN_BOTTOM_Y = 0.92f
+    const val GUN_TOP_Y = 0.08f
     private const val FIRE_COOLDOWN_SEC = 0.16f
   }
 
@@ -233,6 +299,7 @@ class GalleryEngine {
   private var p2Streak = 0
   private var timeLeftSec = 45f
   private var cpuFireTimer = 0.7f
+  private var cpuWaitElapsed = 0f
   private var statusBanner = "SHOOT TARGETS — DODGE PENALTIES!"
   private var winnerIsP1: Boolean? = null
 
@@ -257,6 +324,7 @@ class GalleryEngine {
     timeLeftSec = newSettings.roundTimeSec.toFloat()
     winnerIsP1 = null
     cpuFireTimer = computeCpuDelay()
+    cpuWaitElapsed = 0f
 
     primary = MutableRange(Random(seed + 11L)).apply { populateInitialShelves() }
     rival =
@@ -268,22 +336,58 @@ class GalleryEngine {
       }
 
     statusBanner =
-      if (newSettings.winRule == GalleryWinRule.TIMED) {
-        "HIGH SCORE IN ${newSettings.roundTimeSec}s WINS!"
-      } else {
-        "HIGH SCORE IN ${newSettings.maxShots} SHOTS WINS!"
+      when {
+        newSettings.controlMode == GalleryControlMode.FIXED_CANNON && newSettings.winRule == GalleryWinRule.TIMED ->
+          "TIME PROJECTILES (${newSettings.roundTimeSec}s)!"
+        newSettings.controlMode == GalleryControlMode.FIXED_CANNON ->
+          "TIME PROJECTILES (${newSettings.maxShots} SHOTS)!"
+        newSettings.winRule == GalleryWinRule.TIMED ->
+          "HIGH SCORE IN ${newSettings.roundTimeSec}s WINS!"
+        else ->
+          "HIGH SCORE IN ${newSettings.maxShots} SHOTS WINS!"
       }
     snapshot = buildSnapshot()
   }
 
   fun updateLiveSettings(newSettings: GallerySettings) {
-    val variantChanged = newSettings.variant != settings.variant || newSettings.winRule != settings.winRule
+    val matchRuleChanged =
+      newSettings.variant != settings.variant ||
+        newSettings.winRule != settings.winRule ||
+        newSettings.controlMode != settings.controlMode
     settings = newSettings
-    if (variantChanged && winnerIsP1 == null) {
+    if (matchRuleChanged && winnerIsP1 == null) {
       resetMatch(newSettings)
     } else {
       snapshot = buildSnapshot()
     }
+  }
+
+  fun fireStraightShot(
+    isP1: Boolean,
+    outEvents: MutableList<GallerySoundEvent>,
+  ): Boolean {
+    if (!consumeAmmoAndCooldown(isP1, outEvents)) return false
+
+    val isShared = rival == null
+    val range = if (isP1) primary else (rival ?: primary)
+    val gunX =
+      when {
+        !isShared -> SPLIT_GUN_X
+        isP1 -> SHARED_P1_GUN_X
+        else -> SHARED_P2_GUN_X
+      }
+    val isTopGun = isShared && !isP1
+    val gunY = if (isTopGun) GUN_TOP_Y else GUN_BOTTOM_Y
+    val vy = if (isTopGun) PROJECTILE_SPEED else -PROJECTILE_SPEED
+
+    range.flashX = gunX
+    range.flashY = gunY
+    range.flashTimer = 0.14f
+    range.projectiles.add(MutableProjectile(x = gunX, y = gunY, vy = vy, isP1 = isP1))
+    outEvents.add(GallerySoundEvent.GUN_FIRE)
+
+    snapshot = buildSnapshot()
+    return true
   }
 
   fun fireShot(
@@ -292,25 +396,10 @@ class GalleryEngine {
     normY: Float,
     outEvents: MutableList<GallerySoundEvent>,
   ): Boolean {
-    if (winnerIsP1 != null) return false
-
-    if (isP1) {
-      if (p1Cooldown > 0f) return false
-      if (settings.winRule == GalleryWinRule.SHOT_LIMIT && p1ShotsLeft <= 0) {
-        outEvents.add(GallerySoundEvent.DRY_CLICK)
-        return false
-      }
-      p1Cooldown = FIRE_COOLDOWN_SEC
-      if (settings.winRule == GalleryWinRule.SHOT_LIMIT) p1ShotsLeft--
-    } else {
-      if (p2Cooldown > 0f) return false
-      if (settings.winRule == GalleryWinRule.SHOT_LIMIT && p2ShotsLeft <= 0) {
-        outEvents.add(GallerySoundEvent.DRY_CLICK)
-        return false
-      }
-      p2Cooldown = FIRE_COOLDOWN_SEC
-      if (settings.winRule == GalleryWinRule.SHOT_LIMIT) p2ShotsLeft--
+    if (settings.controlMode == GalleryControlMode.FIXED_CANNON) {
+      return fireStraightShot(isP1 = isP1, outEvents = outEvents)
     }
+    if (!consumeAmmoAndCooldown(isP1, outEvents)) return false
 
     val nx = normX.coerceIn(0f, 1f)
     val ny = normY.coerceIn(0f, 1f)
@@ -328,50 +417,92 @@ class GalleryEngine {
         .minByOrNull { hypot(it.x - nx, it.y - ny) }
 
     if (hit != null) {
-      hit.knockedDown = true
-      hit.flipTimer = 0f
-      hit.respawnDelay = 2.6f
-
-      if (hit.kind == GalleryTargetKind.BOMB_PENALTY) {
-        if (isP1) {
-          p1Streak = 0
-          p1Score = max(0, p1Score + hit.kind.points)
-        } else {
-          p2Streak = 0
-          p2Score = max(0, p2Score + hit.kind.points)
-        }
-        range.popups.add(MutablePopup(hit.x, hit.y, "${hit.kind.points}", 0.75f, 0.75f, isP1, isPenalty = true))
-        outEvents.add(GallerySoundEvent.PENALTY_HIT)
-      } else {
-        val streak =
-          if (isP1) {
-            p1Streak++
-            p1Streak
-          } else {
-            p2Streak++
-            p2Streak
-          }
-        val mult = when {
-          streak >= 5 -> 2.0f
-          streak >= 3 -> 1.5f
-          else -> 1.0f
-        }
-        val pts = (hit.kind.points * mult).toInt()
-        if (isP1) p1Score += pts else p2Score += pts
-        range.popups.add(MutablePopup(hit.x, hit.y, "+$pts", 0.75f, 0.75f, isP1, isPenalty = false))
-        outEvents.add(
-          if (hit.kind == GalleryTargetKind.GOLDEN_PRIZE) GallerySoundEvent.GOLDEN_HIT
-          else GallerySoundEvent.TARGET_HIT,
-        )
-      }
+      resolveTargetHit(range, hit, isP1, outEvents)
     } else {
       if (isP1) p1Streak = 0 else p2Streak = 0
     }
 
-    if (settings.winRule == GalleryWinRule.SHOT_LIMIT && p1ShotsLeft <= 0 && p2ShotsLeft <= 0) {
-      concludeByScore()
-    }
+    maybeConcludeShotLimit()
     snapshot = buildSnapshot()
+    return true
+  }
+
+  private fun consumeAmmoAndCooldown(
+    isP1: Boolean,
+    outEvents: MutableList<GallerySoundEvent>,
+  ): Boolean {
+    if (winnerIsP1 != null) return false
+    if (isP1) {
+      if (p1Cooldown > 0f) return false
+      if (settings.winRule == GalleryWinRule.SHOT_LIMIT && p1ShotsLeft <= 0) {
+        outEvents.add(GallerySoundEvent.DRY_CLICK)
+        return false
+      }
+      p1Cooldown = FIRE_COOLDOWN_SEC
+      if (settings.winRule == GalleryWinRule.SHOT_LIMIT) p1ShotsLeft--
+    } else {
+      if (p2Cooldown > 0f) return false
+      if (settings.winRule == GalleryWinRule.SHOT_LIMIT && p2ShotsLeft <= 0) {
+        outEvents.add(GallerySoundEvent.DRY_CLICK)
+        return false
+      }
+      p2Cooldown = FIRE_COOLDOWN_SEC
+      if (settings.winRule == GalleryWinRule.SHOT_LIMIT) p2ShotsLeft--
+    }
+    return true
+  }
+
+  private fun resolveTargetHit(
+    range: MutableRange,
+    hit: MutableTarget,
+    isP1: Boolean,
+    outEvents: MutableList<GallerySoundEvent>,
+  ) {
+    hit.knockedDown = true
+    hit.flipTimer = 0f
+    hit.respawnDelay = 2.6f
+
+    if (hit.kind == GalleryTargetKind.BOMB_PENALTY) {
+      if (isP1) {
+        p1Streak = 0
+        p1Score = max(0, p1Score + hit.kind.points)
+      } else {
+        p2Streak = 0
+        p2Score = max(0, p2Score + hit.kind.points)
+      }
+      range.popups.add(MutablePopup(hit.x, hit.y, "${hit.kind.points}", 0.75f, 0.75f, isP1, isPenalty = true))
+      outEvents.add(GallerySoundEvent.PENALTY_HIT)
+    } else {
+      val streak =
+        if (isP1) {
+          p1Streak++
+          p1Streak
+        } else {
+          p2Streak++
+          p2Streak
+        }
+      val mult =
+        when {
+          streak >= 5 -> 2.0f
+          streak >= 3 -> 1.5f
+          else -> 1.0f
+        }
+      val pts = (hit.kind.points * mult).toInt()
+      if (isP1) p1Score += pts else p2Score += pts
+      range.popups.add(MutablePopup(hit.x, hit.y, "+$pts", 0.75f, 0.75f, isP1, isPenalty = false))
+      outEvents.add(
+        if (hit.kind == GalleryTargetKind.GOLDEN_PRIZE) GallerySoundEvent.GOLDEN_HIT
+        else GallerySoundEvent.TARGET_HIT,
+      )
+    }
+  }
+
+  private fun maybeConcludeShotLimit(): Boolean {
+    if (settings.winRule != GalleryWinRule.SHOT_LIMIT) return false
+    if (p1ShotsLeft > 0 || p2ShotsLeft > 0) return false
+    val anyInFlight = primary.projectiles.isNotEmpty() || (rival?.projectiles?.isNotEmpty() == true)
+    if (anyInFlight) return false
+    concludeByScore()
     return true
   }
 
@@ -391,8 +522,23 @@ class GalleryEngine {
 
     p1Cooldown = max(0f, p1Cooldown - dt)
     p2Cooldown = max(0f, p2Cooldown - dt)
-    primary.step(dt)
-    rival?.step(dt)
+    primary.step(
+      dt = dt,
+      onProjectileHit = { hit, byP1 -> resolveTargetHit(primary, hit, byP1, outEvents) },
+      onProjectileMiss = { byP1 -> if (byP1) p1Streak = 0 else p2Streak = 0 },
+    )
+    rival?.let { r ->
+      r.step(
+        dt = dt,
+        onProjectileHit = { hit, byP1 -> resolveTargetHit(r, hit, byP1, outEvents) },
+        onProjectileMiss = { byP1 -> if (byP1) p1Streak = 0 else p2Streak = 0 },
+      )
+    }
+
+    if (maybeConcludeShotLimit()) {
+      snapshot = buildSnapshot()
+      return true
+    }
 
     if (settings.winRule == GalleryWinRule.TIMED) {
       timeLeftSec = max(0f, timeLeftSec - dt)
@@ -406,10 +552,18 @@ class GalleryEngine {
     if (settings.gameMode == GameMode.ONE_PLAYER_CPU) {
       val canShoot = settings.winRule != GalleryWinRule.SHOT_LIMIT || p2ShotsLeft > 0
       if (canShoot) {
-        cpuFireTimer -= dt
+        cpuFireTimer = max(0f, cpuFireTimer - dt)
         if (cpuFireTimer <= 0f) {
-          cpuFireTimer = computeCpuDelay()
-          performCpuShot(outEvents)
+          if (settings.controlMode == GalleryControlMode.FIXED_CANNON) {
+            cpuWaitElapsed += dt
+            if (tryCpuFixedCannonShot(outEvents)) {
+              cpuFireTimer = computeCpuDelay()
+              cpuWaitElapsed = 0f
+            }
+          } else {
+            cpuFireTimer = computeCpuDelay()
+            performCpuTapShot(outEvents)
+          }
         }
       }
     }
@@ -425,7 +579,7 @@ class GalleryEngine {
       CpuDifficulty.ACE -> 0.34f + rng.nextFloat() * 0.16f
     }
 
-  private fun performCpuShot(outEvents: MutableList<GallerySoundEvent>) {
+  private fun performCpuTapShot(outEvents: MutableList<GallerySoundEvent>) {
     val range = rival ?: primary
     val goodTargets =
       range.targets.filter {
@@ -450,10 +604,51 @@ class GalleryEngine {
     fireShot(isP1 = false, normX = sx, normY = sy, outEvents = outEvents)
   }
 
+  private fun tryCpuFixedCannonShot(outEvents: MutableList<GallerySoundEvent>): Boolean {
+    if (p2Cooldown > 0f) return false
+    val isShared = rival == null
+    val range = rival ?: primary
+    val gunX = if (isShared) SHARED_P2_GUN_X else SPLIT_GUN_X
+    val gunY = if (isShared) GUN_TOP_Y else GUN_BOTTOM_Y
+
+    val aimTol =
+      when (settings.cpuDifficulty) {
+        CpuDifficulty.ROOKIE -> 0.105f
+        CpuDifficulty.CHALLENGER -> 0.064f
+        CpuDifficulty.ACE -> 0.036f
+      }
+
+    // Check predicted intersections along straight vertical lane
+    val aligned =
+      range.targets
+        .filter { !it.knockedDown && it.x in 0.02f..0.98f }
+        .map { t ->
+          val travelTime = abs(t.y - gunY) / PROJECTILE_SPEED
+          val predX = t.x + t.vx * travelTime
+          Triple(t, abs(t.y - gunY), abs(predX - gunX))
+        }
+        .filter { (_, _, dx) -> dx <= aimTol }
+        .minByOrNull { (_, distY, _) -> distY }
+
+    if (aligned != null) {
+      val firstHit = aligned.first
+      // Avoid shooting bombs on Ace/Challenger unless impatient
+      if (firstHit.kind != GalleryTargetKind.BOMB_PENALTY ||
+        (settings.cpuDifficulty == CpuDifficulty.ROOKIE && cpuWaitElapsed > 1.2f)
+      ) {
+        return fireStraightShot(isP1 = false, outEvents = outEvents)
+      }
+    } else if (cpuWaitElapsed > 2.2f && settings.cpuDifficulty == CpuDifficulty.ROOKIE) {
+      return fireStraightShot(isP1 = false, outEvents = outEvents)
+    }
+    return false
+  }
+
   private fun buildSnapshot(): GallerySnapshot =
     GallerySnapshot(
       variant = settings.variant,
       winRule = settings.winRule,
+      controlMode = settings.controlMode,
       p1Score = p1Score,
       p2Score = p2Score,
       p1ShotsLeft = p1ShotsLeft,

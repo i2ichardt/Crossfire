@@ -13,6 +13,10 @@ import com.example.model.BaseDefenseMapId
 import com.example.model.BaseDefensePaletteId
 import com.example.model.BaseDefenseSettings
 import com.example.model.BaseDefenseStats
+import com.example.model.BistroPaletteId
+import com.example.model.BistroSettings
+import com.example.model.BistroStats
+import com.example.model.BistroVariant
 import com.example.model.BoardGameSettings
 import com.example.model.BoardGameStats
 import com.example.model.BoardPaletteId
@@ -20,12 +24,20 @@ import com.example.model.CombatMapId
 import com.example.model.CombatPaletteId
 import com.example.model.CombatSettings
 import com.example.model.CombatStats
+import com.example.model.ColorArtTemplate
+import com.example.model.ColorNumberPaletteId
+import com.example.model.ColorNumberSettings
+import com.example.model.ColorNumberStats
+import com.example.model.ColorNumberVariant
 import com.example.model.CornholeControlMode
 import com.example.model.CornholePaletteId
 import com.example.model.CornholeSettings
 import com.example.model.CornholeStats
 import com.example.model.CornholeVariant
 import com.example.model.CpuDifficulty
+import com.example.model.DerbyPaletteId
+import com.example.model.DerbySettings
+import com.example.model.DerbyStats
 import com.example.model.DotLinkSettings
 import com.example.model.DotLinkStats
 import com.example.model.DotsGridSize
@@ -41,6 +53,16 @@ import com.example.model.FoosKickPaletteId
 import com.example.model.FoosKickSettings
 import com.example.model.FoosKickStats
 import com.example.model.FoosKickVariant
+import com.example.model.FroggerPaletteId
+import com.example.model.FroggerSettings
+import com.example.model.FroggerStats
+import com.example.model.FroggerVariant
+import com.example.model.FruitSlicePaletteId
+import com.example.model.FruitSliceSettings
+import com.example.model.FruitSliceStats
+import com.example.model.FruitSliceVariant
+import com.example.model.FruitSliceWinRule
+import com.example.model.GalleryControlMode
 import com.example.model.GalleryPaletteId
 import com.example.model.GallerySettings
 import com.example.model.GalleryStats
@@ -52,6 +74,10 @@ import com.example.model.GauntletPaletteId
 import com.example.model.GauntletSettings
 import com.example.model.GauntletStats
 import com.example.model.GoalGuardWidth
+import com.example.model.HarvestPaletteId
+import com.example.model.HarvestSettings
+import com.example.model.HarvestStats
+import com.example.model.HarvestVariant
 import com.example.model.HoldSteadyPaletteId
 import com.example.model.HoldSteadySettings
 import com.example.model.HoldSteadyStats
@@ -60,6 +86,10 @@ import com.example.model.InvadersModeVariant
 import com.example.model.InvadersPaletteId
 import com.example.model.InvadersSettings
 import com.example.model.InvadersStats
+import com.example.model.ZipperPaletteId
+import com.example.model.ZipperSettings
+import com.example.model.ZipperStats
+import com.example.model.ZipperVariant
 import com.example.model.LifetimeStats
 import com.example.model.MatchSettings
 import com.example.model.MinesweeperGridSize
@@ -67,6 +97,11 @@ import com.example.model.MinesweeperPaletteId
 import com.example.model.MinesweeperSettings
 import com.example.model.MinesweeperStats
 import com.example.model.MinesweeperVariant
+import com.example.model.MirrorGridSize
+import com.example.model.MirrorLaserPaletteId
+import com.example.model.MirrorLaserSettings
+import com.example.model.MirrorLaserStats
+import com.example.model.MirrorLaserVariant
 import com.example.model.NascarFuelMode
 import com.example.model.NascarPaletteId
 import com.example.model.NascarSettings
@@ -107,6 +142,11 @@ import com.example.model.SlingPuckPaletteId
 import com.example.model.SlingPuckSettings
 import com.example.model.SlingPuckStats
 import com.example.model.SlingPuckVariant
+import com.example.model.SlideGridSize
+import com.example.model.SlidePuzzlePaletteId
+import com.example.model.SlidePuzzleSettings
+import com.example.model.SlidePuzzleStats
+import com.example.model.SlidePuzzleVariant
 import com.example.model.SlingshotSiegePaletteId
 import com.example.model.SlingshotSiegeSettings
 import com.example.model.SlingshotSiegeStats
@@ -521,6 +561,7 @@ class PreferencesRepository(private val context: Context) {
     val GAL_MODE = stringPreferencesKey("gal_mode")
     val GAL_RULE = stringPreferencesKey("gal_rule")
     val GAL_VAR = stringPreferencesKey("gal_var")
+    val GAL_CTRL = stringPreferencesKey("gal_ctrl")
     val GAL_PAL = stringPreferencesKey("gal_pal")
     val GAL_DIFF = stringPreferencesKey("gal_diff")
     val GAL_TIME = intPreferencesKey("gal_time")
@@ -532,6 +573,139 @@ class PreferencesRepository(private val context: Context) {
     val GAL_CPU = intPreferencesKey("gal_cpu")
     val GAL_TOT = intPreferencesKey("gal_tot")
     val GAL_HIGH = intPreferencesKey("gal_high")
+
+    // Zipper Blitz
+    val ZIP_MODE = stringPreferencesKey("zip_mode")
+    val ZIP_VAR = stringPreferencesKey("zip_var")
+    val ZIP_PAL = stringPreferencesKey("zip_pal")
+    val ZIP_DIFF = stringPreferencesKey("zip_diff")
+    val ZIP_TIME = intPreferencesKey("zip_time")
+    val ZIP_SOUND = booleanPreferencesKey("zip_sound")
+    val ZIP_HAPTICS = booleanPreferencesKey("zip_haptics")
+    val ZIP_P1 = intPreferencesKey("zip_p1")
+    val ZIP_P2 = intPreferencesKey("zip_p2")
+    val ZIP_CPU = intPreferencesKey("zip_cpu")
+    val ZIP_TOT = intPreferencesKey("zip_tot")
+    val ZIP_UNZIPPED = intPreferencesKey("zip_unzipped")
+
+    // Fruit Slice Duel
+    val FRUIT_MODE = stringPreferencesKey("fruit_mode")
+    val FRUIT_VAR = stringPreferencesKey("fruit_var")
+    val FRUIT_RULE = stringPreferencesKey("fruit_rule")
+    val FRUIT_PAL = stringPreferencesKey("fruit_pal")
+    val FRUIT_DIFF = stringPreferencesKey("fruit_diff")
+    val FRUIT_TIME = intPreferencesKey("fruit_time")
+    val FRUIT_SOUND = booleanPreferencesKey("fruit_sound")
+    val FRUIT_HAPTICS = booleanPreferencesKey("fruit_haptics")
+    val FRUIT_P1 = intPreferencesKey("fruit_p1")
+    val FRUIT_P2 = intPreferencesKey("fruit_p2")
+    val FRUIT_CPU = intPreferencesKey("fruit_cpu")
+    val FRUIT_TOT = intPreferencesKey("fruit_tot")
+    val FRUIT_HIGH = intPreferencesKey("fruit_high")
+
+    // Derby Logic
+    val DERBY_MODE = stringPreferencesKey("derby_mode")
+    val DERBY_PAL = stringPreferencesKey("derby_pal")
+    val DERBY_DIFF = stringPreferencesKey("derby_diff")
+    val DERBY_STUDY = intPreferencesKey("derby_study")
+    val DERBY_BET = intPreferencesKey("derby_bet")
+    val DERBY_RACES = intPreferencesKey("derby_races")
+    val DERBY_SOUND = booleanPreferencesKey("derby_sound")
+    val DERBY_HAPTICS = booleanPreferencesKey("derby_haptics")
+    val DERBY_P1 = intPreferencesKey("derby_p1")
+    val DERBY_P2 = intPreferencesKey("derby_p2")
+    val DERBY_CPU = intPreferencesKey("derby_cpu")
+    val DERBY_TOT = intPreferencesKey("derby_tot")
+    val DERBY_BEST = intPreferencesKey("derby_best")
+
+    // Hop Rivals (Frogger Duel)
+    val FROG_MODE = stringPreferencesKey("frog_mode")
+    val FROG_VAR = stringPreferencesKey("frog_var")
+    val FROG_PAL = stringPreferencesKey("frog_pal")
+    val FROG_DIFF = stringPreferencesKey("frog_diff")
+    val FROG_TARGET = intPreferencesKey("frog_target")
+    val FROG_SOUND = booleanPreferencesKey("frog_sound")
+    val FROG_HAPTICS = booleanPreferencesKey("frog_haptics")
+    val FROG_P1 = intPreferencesKey("frog_p1")
+    val FROG_P2 = intPreferencesKey("frog_p2")
+    val FROG_CPU = intPreferencesKey("frog_cpu")
+    val FROG_TOT = intPreferencesKey("frog_tot")
+    val FROG_CROSS = intPreferencesKey("frog_cross")
+
+    // Bistro Co-Op Kitchen
+    val BISTRO_MODE = stringPreferencesKey("bistro_mode")
+    val BISTRO_VAR = stringPreferencesKey("bistro_var")
+    val BISTRO_PAL = stringPreferencesKey("bistro_pal")
+    val BISTRO_DIFF = stringPreferencesKey("bistro_diff")
+    val BISTRO_TIME = intPreferencesKey("bistro_time")
+    val BISTRO_ORDERS = intPreferencesKey("bistro_orders")
+    val BISTRO_SOUND = booleanPreferencesKey("bistro_sound")
+    val BISTRO_HAPTICS = booleanPreferencesKey("bistro_haptics")
+    val BISTRO_CLEARED = intPreferencesKey("bistro_cleared")
+    val BISTRO_SERVED = intPreferencesKey("bistro_served")
+    val BISTRO_HIGH = intPreferencesKey("bistro_high")
+    val BISTRO_TOT = intPreferencesKey("bistro_tot")
+
+    // Harvest Partners Co-Op Farm
+    val HARV_MODE = stringPreferencesKey("harv_mode")
+    val HARV_VAR = stringPreferencesKey("harv_var")
+    val HARV_PAL = stringPreferencesKey("harv_pal")
+    val HARV_DIFF = stringPreferencesKey("harv_diff")
+    val HARV_TIME = intPreferencesKey("harv_time")
+    val HARV_SOUND = booleanPreferencesKey("harv_sound")
+    val HARV_HAPTICS = booleanPreferencesKey("harv_haptics")
+    val HARV_QUOTAS = intPreferencesKey("harv_quotas")
+    val HARV_CROPS = intPreferencesKey("harv_crops")
+    val HARV_HIGH = intPreferencesKey("harv_high")
+    val HARV_TOT = intPreferencesKey("harv_tot")
+
+    // Tile Sprint (Competitive Sliding Puzzle)
+    val SLIDE_MODE = stringPreferencesKey("slide_mode")
+    val SLIDE_VAR = stringPreferencesKey("slide_var")
+    val SLIDE_SIZE = stringPreferencesKey("slide_size")
+    val SLIDE_PAL = stringPreferencesKey("slide_pal")
+    val SLIDE_DIFF = stringPreferencesKey("slide_diff")
+    val SLIDE_ROUNDS = intPreferencesKey("slide_rounds")
+    val SLIDE_TIME = intPreferencesKey("slide_time")
+    val SLIDE_SOUND = booleanPreferencesKey("slide_sound")
+    val SLIDE_HAPTICS = booleanPreferencesKey("slide_haptics")
+    val SLIDE_P1 = intPreferencesKey("slide_p1")
+    val SLIDE_P2 = intPreferencesKey("slide_p2")
+    val SLIDE_CPU = intPreferencesKey("slide_cpu")
+    val SLIDE_TOT = intPreferencesKey("slide_tot")
+    val SLIDE_SOLVED = intPreferencesKey("slide_solved")
+
+    // Pixel Palette (Color By Number)
+    val CBN_MODE = stringPreferencesKey("cbn_mode")
+    val CBN_VAR = stringPreferencesKey("cbn_var")
+    val CBN_TPL = stringPreferencesKey("cbn_tpl")
+    val CBN_PAL = stringPreferencesKey("cbn_pal")
+    val CBN_DIFF = stringPreferencesKey("cbn_diff")
+    val CBN_TIME = intPreferencesKey("cbn_time")
+    val CBN_SOUND = booleanPreferencesKey("cbn_sound")
+    val CBN_HAPTICS = booleanPreferencesKey("cbn_haptics")
+    val CBN_P1 = intPreferencesKey("cbn_p1")
+    val CBN_P2 = intPreferencesKey("cbn_p2")
+    val CBN_CPU = intPreferencesKey("cbn_cpu")
+    val CBN_COOP = intPreferencesKey("cbn_coop")
+    val CBN_TOT = intPreferencesKey("cbn_tot")
+    val CBN_CELLS = intPreferencesKey("cbn_cells")
+
+    // Prism Mirrors (Laser Optics Duel)
+    val MIR_MODE = stringPreferencesKey("mir_mode")
+    val MIR_VAR = stringPreferencesKey("mir_var")
+    val MIR_SIZE = stringPreferencesKey("mir_size")
+    val MIR_PAL = stringPreferencesKey("mir_pal")
+    val MIR_DIFF = stringPreferencesKey("mir_diff")
+    val MIR_ROUNDS = intPreferencesKey("mir_rounds")
+    val MIR_TIME = intPreferencesKey("mir_time")
+    val MIR_SOUND = booleanPreferencesKey("mir_sound")
+    val MIR_HAPTICS = booleanPreferencesKey("mir_haptics")
+    val MIR_P1 = intPreferencesKey("mir_p1")
+    val MIR_P2 = intPreferencesKey("mir_p2")
+    val MIR_CPU = intPreferencesKey("mir_cpu")
+    val MIR_TOT = intPreferencesKey("mir_tot")
+    val MIR_SOLVED = intPreferencesKey("mir_solved")
   }
 
   val settingsFlow: Flow<MatchSettings> =
@@ -1179,6 +1353,7 @@ class PreferencesRepository(private val context: Context) {
         gameMode = enumValueOrDefault(prefs[Keys.GAL_MODE], GameMode.ONE_PLAYER_CPU),
         winRule = enumValueOrDefault(prefs[Keys.GAL_RULE], GalleryWinRule.TIMED),
         variant = enumValueOrDefault(prefs[Keys.GAL_VAR], GalleryVariant.CARNIVAL_DUCKS),
+        controlMode = enumValueOrDefault(prefs[Keys.GAL_CTRL], GalleryControlMode.TAP_AIM),
         paletteId = enumValueOrDefault(prefs[Keys.GAL_PAL], GalleryPaletteId.CARNIVAL_MIDWAY),
         cpuDifficulty = enumValueOrDefault(prefs[Keys.GAL_DIFF], CpuDifficulty.CHALLENGER),
         roundTimeSec = (prefs[Keys.GAL_TIME] ?: 45).takeIf { it in listOf(30, 45, 60) } ?: 45,
@@ -1196,6 +1371,229 @@ class PreferencesRepository(private val context: Context) {
         cpuWins = prefs[Keys.GAL_CPU] ?: 0,
         totalMatches = prefs[Keys.GAL_TOT] ?: 0,
         highScore = prefs[Keys.GAL_HIGH] ?: 0,
+      )
+    }
+
+  val zipperSettingsFlow: Flow<ZipperSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      ZipperSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.ZIP_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.ZIP_VAR], ZipperVariant.SYNCHRONIZED_WAVES),
+        paletteId = enumValueOrDefault(prefs[Keys.ZIP_PAL], ZipperPaletteId.DENIM_GOLD),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.ZIP_DIFF], CpuDifficulty.CHALLENGER),
+        roundTimeSec = (prefs[Keys.ZIP_TIME] ?: 45).takeIf { it in listOf(30, 45, 60) } ?: 45,
+        soundEnabled = prefs[Keys.ZIP_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.ZIP_HAPTICS] ?: true,
+      )
+    }
+
+  val zipperStatsFlow: Flow<ZipperStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      ZipperStats(
+        p1Wins = prefs[Keys.ZIP_P1] ?: 0,
+        p2Wins = prefs[Keys.ZIP_P2] ?: 0,
+        cpuWins = prefs[Keys.ZIP_CPU] ?: 0,
+        totalMatches = prefs[Keys.ZIP_TOT] ?: 0,
+        totalUnzipped = prefs[Keys.ZIP_UNZIPPED] ?: 0,
+      )
+    }
+
+  val fruitSliceSettingsFlow: Flow<FruitSliceSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      FruitSliceSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.FRUIT_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.FRUIT_VAR], FruitSliceVariant.SPLIT_DOJO),
+        winRule = enumValueOrDefault(prefs[Keys.FRUIT_RULE], FruitSliceWinRule.TIMED_RUSH),
+        paletteId = enumValueOrDefault(prefs[Keys.FRUIT_PAL], FruitSlicePaletteId.BAMBOO_DOJO),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.FRUIT_DIFF], CpuDifficulty.CHALLENGER),
+        roundTimeSec = (prefs[Keys.FRUIT_TIME] ?: 45).takeIf { it in listOf(30, 45, 60) } ?: 45,
+        soundEnabled = prefs[Keys.FRUIT_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.FRUIT_HAPTICS] ?: true,
+      )
+    }
+
+  val fruitSliceStatsFlow: Flow<FruitSliceStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      FruitSliceStats(
+        p1Wins = prefs[Keys.FRUIT_P1] ?: 0,
+        p2Wins = prefs[Keys.FRUIT_P2] ?: 0,
+        cpuWins = prefs[Keys.FRUIT_CPU] ?: 0,
+        totalMatches = prefs[Keys.FRUIT_TOT] ?: 0,
+        highScore = prefs[Keys.FRUIT_HIGH] ?: 0,
+      )
+    }
+
+  val derbySettingsFlow: Flow<DerbySettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      DerbySettings(
+        gameMode = enumValueOrDefault(prefs[Keys.DERBY_MODE], GameMode.ONE_PLAYER_CPU),
+        paletteId = enumValueOrDefault(prefs[Keys.DERBY_PAL], DerbyPaletteId.CHURCHILL_TURF),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.DERBY_DIFF], CpuDifficulty.CHALLENGER),
+        studyTimeSec = (prefs[Keys.DERBY_STUDY] ?: 15).takeIf { it in listOf(10, 15, 25) } ?: 15,
+        betTimeSec = (prefs[Keys.DERBY_BET] ?: 12).takeIf { it in listOf(8, 12, 18) } ?: 12,
+        targetRaces = (prefs[Keys.DERBY_RACES] ?: 3).takeIf { it in listOf(3, 5) } ?: 3,
+        soundEnabled = prefs[Keys.DERBY_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.DERBY_HAPTICS] ?: true,
+      )
+    }
+
+  val derbyStatsFlow: Flow<DerbyStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      DerbyStats(
+        p1Wins = prefs[Keys.DERBY_P1] ?: 0,
+        p2Wins = prefs[Keys.DERBY_P2] ?: 0,
+        cpuWins = prefs[Keys.DERBY_CPU] ?: 0,
+        totalMatches = prefs[Keys.DERBY_TOT] ?: 0,
+        bestBankroll = prefs[Keys.DERBY_BEST] ?: 0,
+      )
+    }
+
+  val froggerSettingsFlow: Flow<FroggerSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      FroggerSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.FROG_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.FROG_VAR], FroggerVariant.RIVER_AND_ROAD),
+        paletteId = enumValueOrDefault(prefs[Keys.FROG_PAL], FroggerPaletteId.CLASSIC_POND),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.FROG_DIFF], CpuDifficulty.CHALLENGER),
+        targetFrogs = (prefs[Keys.FROG_TARGET] ?: 3).takeIf { it in listOf(3, 5) } ?: 3,
+        soundEnabled = prefs[Keys.FROG_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.FROG_HAPTICS] ?: true,
+      )
+    }
+
+  val froggerStatsFlow: Flow<FroggerStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      FroggerStats(
+        p1Wins = prefs[Keys.FROG_P1] ?: 0,
+        p2Wins = prefs[Keys.FROG_P2] ?: 0,
+        cpuWins = prefs[Keys.FROG_CPU] ?: 0,
+        totalMatches = prefs[Keys.FROG_TOT] ?: 0,
+        totalCrossings = prefs[Keys.FROG_CROSS] ?: 0,
+      )
+    }
+
+  val bistroSettingsFlow: Flow<BistroSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      BistroSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.BISTRO_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.BISTRO_VAR], BistroVariant.DINNER_RUSH),
+        paletteId = enumValueOrDefault(prefs[Keys.BISTRO_PAL], BistroPaletteId.WARM_DINER),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.BISTRO_DIFF], CpuDifficulty.CHALLENGER),
+        shiftTimeSec = (prefs[Keys.BISTRO_TIME] ?: 90).takeIf { it in listOf(60, 90, 120) } ?: 90,
+        targetOrders = (prefs[Keys.BISTRO_ORDERS] ?: 8).takeIf { it in listOf(6, 8, 12) } ?: 8,
+        soundEnabled = prefs[Keys.BISTRO_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.BISTRO_HAPTICS] ?: true,
+      )
+    }
+
+  val bistroStatsFlow: Flow<BistroStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      BistroStats(
+        shiftsCleared = prefs[Keys.BISTRO_CLEARED] ?: 0,
+        totalOrdersServed = prefs[Keys.BISTRO_SERVED] ?: 0,
+        highScore = prefs[Keys.BISTRO_HIGH] ?: 0,
+        totalMatches = prefs[Keys.BISTRO_TOT] ?: 0,
+      )
+    }
+
+  val harvestSettingsFlow: Flow<HarvestSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      HarvestSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.HARV_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.HARV_VAR], HarvestVariant.SEASON_QUOTAS),
+        paletteId = enumValueOrDefault(prefs[Keys.HARV_PAL], HarvestPaletteId.SUNNY_MEADOW),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.HARV_DIFF], CpuDifficulty.CHALLENGER),
+        seasonTimeSec = (prefs[Keys.HARV_TIME] ?: 120).takeIf { it in listOf(90, 120, 150) } ?: 120,
+        soundEnabled = prefs[Keys.HARV_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.HARV_HAPTICS] ?: true,
+      )
+    }
+
+  val harvestStatsFlow: Flow<HarvestStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      HarvestStats(
+        quotasCleared = prefs[Keys.HARV_QUOTAS] ?: 0,
+        totalCropsHarvested = prefs[Keys.HARV_CROPS] ?: 0,
+        highScore = prefs[Keys.HARV_HIGH] ?: 0,
+        totalMatches = prefs[Keys.HARV_TOT] ?: 0,
+      )
+    }
+
+  val slidePuzzleSettingsFlow: Flow<SlidePuzzleSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      SlidePuzzleSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.SLIDE_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.SLIDE_VAR], SlidePuzzleVariant.SPEED_SOLVE),
+        gridSize = enumValueOrDefault(prefs[Keys.SLIDE_SIZE], SlideGridSize.MINI_3X3),
+        paletteId = enumValueOrDefault(prefs[Keys.SLIDE_PAL], SlidePuzzlePaletteId.WOODEN_NOOK),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.SLIDE_DIFF], CpuDifficulty.CHALLENGER),
+        targetRounds = (prefs[Keys.SLIDE_ROUNDS] ?: 3).takeIf { it in listOf(1, 3) } ?: 3,
+        rushTimeSec = (prefs[Keys.SLIDE_TIME] ?: 90).takeIf { it in listOf(60, 90, 120) } ?: 90,
+        soundEnabled = prefs[Keys.SLIDE_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.SLIDE_HAPTICS] ?: true,
+      )
+    }
+
+  val slidePuzzleStatsFlow: Flow<SlidePuzzleStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      SlidePuzzleStats(
+        p1Wins = prefs[Keys.SLIDE_P1] ?: 0,
+        p2Wins = prefs[Keys.SLIDE_P2] ?: 0,
+        cpuWins = prefs[Keys.SLIDE_CPU] ?: 0,
+        totalMatches = prefs[Keys.SLIDE_TOT] ?: 0,
+        totalPuzzlesSolved = prefs[Keys.SLIDE_SOLVED] ?: 0,
+      )
+    }
+
+  val colorNumberSettingsFlow: Flow<ColorNumberSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      ColorNumberSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.CBN_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.CBN_VAR], ColorNumberVariant.COMPETITIVE_RACE),
+        template = enumValueOrDefault(prefs[Keys.CBN_TPL], ColorArtTemplate.SAILBOAT),
+        paletteId = enumValueOrDefault(prefs[Keys.CBN_PAL], ColorNumberPaletteId.STUDIO_CANVAS),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.CBN_DIFF], CpuDifficulty.CHALLENGER),
+        coOpTimeSec = (prefs[Keys.CBN_TIME] ?: 75).takeIf { it in listOf(60, 75, 90) } ?: 75,
+        soundEnabled = prefs[Keys.CBN_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.CBN_HAPTICS] ?: true,
+      )
+    }
+
+  val colorNumberStatsFlow: Flow<ColorNumberStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      ColorNumberStats(
+        p1Wins = prefs[Keys.CBN_P1] ?: 0,
+        p2Wins = prefs[Keys.CBN_P2] ?: 0,
+        cpuWins = prefs[Keys.CBN_CPU] ?: 0,
+        coOpClears = prefs[Keys.CBN_COOP] ?: 0,
+        totalMatches = prefs[Keys.CBN_TOT] ?: 0,
+        totalCellsPainted = prefs[Keys.CBN_CELLS] ?: 0,
+      )
+    }
+
+  val mirrorLaserSettingsFlow: Flow<MirrorLaserSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      MirrorLaserSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.MIR_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.MIR_VAR], MirrorLaserVariant.OPTIC_SPRINT),
+        gridSize = enumValueOrDefault(prefs[Keys.MIR_SIZE], MirrorGridSize.LAB_5X5),
+        paletteId = enumValueOrDefault(prefs[Keys.MIR_PAL], MirrorLaserPaletteId.NEON_OPTICS),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.MIR_DIFF], CpuDifficulty.CHALLENGER),
+        targetRounds = (prefs[Keys.MIR_ROUNDS] ?: 3).takeIf { it in listOf(1, 3, 5) } ?: 3,
+        rushTimeSec = (prefs[Keys.MIR_TIME] ?: 75).takeIf { it in listOf(60, 75, 90) } ?: 75,
+        soundEnabled = prefs[Keys.MIR_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.MIR_HAPTICS] ?: true,
+      )
+    }
+
+  val mirrorLaserStatsFlow: Flow<MirrorLaserStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      MirrorLaserStats(
+        p1Wins = prefs[Keys.MIR_P1] ?: 0,
+        p2Wins = prefs[Keys.MIR_P2] ?: 0,
+        cpuWins = prefs[Keys.MIR_CPU] ?: 0,
+        totalMatches = prefs[Keys.MIR_TOT] ?: 0,
+        totalBeamsSolved = prefs[Keys.MIR_SOLVED] ?: 0,
       )
     }
 
@@ -2031,6 +2429,7 @@ class PreferencesRepository(private val context: Context) {
       prefs[Keys.GAL_MODE] = settings.gameMode.name
       prefs[Keys.GAL_RULE] = settings.winRule.name
       prefs[Keys.GAL_VAR] = settings.variant.name
+      prefs[Keys.GAL_CTRL] = settings.controlMode.name
       prefs[Keys.GAL_PAL] = settings.paletteId.name
       prefs[Keys.GAL_DIFF] = settings.cpuDifficulty.name
       prefs[Keys.GAL_TIME] = settings.roundTimeSec
@@ -2049,6 +2448,237 @@ class PreferencesRepository(private val context: Context) {
       else when (gameMode) {
         GameMode.ONE_PLAYER_CPU -> prefs[Keys.GAL_CPU] = (prefs[Keys.GAL_CPU] ?: 0) + 1
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.GAL_P2] = (prefs[Keys.GAL_P2] ?: 0) + 1
+      }
+    }
+  }
+
+  suspend fun saveZipperSettings(settings: ZipperSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.ZIP_MODE] = settings.gameMode.name
+      prefs[Keys.ZIP_VAR] = settings.variant.name
+      prefs[Keys.ZIP_PAL] = settings.paletteId.name
+      prefs[Keys.ZIP_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.ZIP_TIME] = settings.roundTimeSec
+      prefs[Keys.ZIP_SOUND] = settings.soundEnabled
+      prefs[Keys.ZIP_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordZipperResult(winnerIsP1: Boolean, gameMode: GameMode, totalUnzippedInMatch: Int) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.ZIP_TOT] = (prefs[Keys.ZIP_TOT] ?: 0) + 1
+      prefs[Keys.ZIP_UNZIPPED] = (prefs[Keys.ZIP_UNZIPPED] ?: 0) + totalUnzippedInMatch
+      if (winnerIsP1) prefs[Keys.ZIP_P1] = (prefs[Keys.ZIP_P1] ?: 0) + 1
+      else when (gameMode) {
+        GameMode.ONE_PLAYER_CPU -> prefs[Keys.ZIP_CPU] = (prefs[Keys.ZIP_CPU] ?: 0) + 1
+        GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.ZIP_P2] = (prefs[Keys.ZIP_P2] ?: 0) + 1
+      }
+    }
+  }
+
+  suspend fun saveFruitSliceSettings(settings: FruitSliceSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.FRUIT_MODE] = settings.gameMode.name
+      prefs[Keys.FRUIT_VAR] = settings.variant.name
+      prefs[Keys.FRUIT_RULE] = settings.winRule.name
+      prefs[Keys.FRUIT_PAL] = settings.paletteId.name
+      prefs[Keys.FRUIT_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.FRUIT_TIME] = settings.roundTimeSec
+      prefs[Keys.FRUIT_SOUND] = settings.soundEnabled
+      prefs[Keys.FRUIT_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordFruitSliceResult(winnerIsP1: Boolean, gameMode: GameMode, bestScoreInMatch: Int) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.FRUIT_TOT] = (prefs[Keys.FRUIT_TOT] ?: 0) + 1
+      val prevHigh = prefs[Keys.FRUIT_HIGH] ?: 0
+      if (bestScoreInMatch > prevHigh) prefs[Keys.FRUIT_HIGH] = bestScoreInMatch
+      if (winnerIsP1) prefs[Keys.FRUIT_P1] = (prefs[Keys.FRUIT_P1] ?: 0) + 1
+      else when (gameMode) {
+        GameMode.ONE_PLAYER_CPU -> prefs[Keys.FRUIT_CPU] = (prefs[Keys.FRUIT_CPU] ?: 0) + 1
+        GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.FRUIT_P2] = (prefs[Keys.FRUIT_P2] ?: 0) + 1
+      }
+    }
+  }
+
+  suspend fun saveDerbySettings(settings: DerbySettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.DERBY_MODE] = settings.gameMode.name
+      prefs[Keys.DERBY_PAL] = settings.paletteId.name
+      prefs[Keys.DERBY_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.DERBY_STUDY] = settings.studyTimeSec
+      prefs[Keys.DERBY_BET] = settings.betTimeSec
+      prefs[Keys.DERBY_RACES] = settings.targetRaces
+      prefs[Keys.DERBY_SOUND] = settings.soundEnabled
+      prefs[Keys.DERBY_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordDerbyResult(winnerIsP1: Boolean, gameMode: GameMode, bestBankroll: Int) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.DERBY_TOT] = (prefs[Keys.DERBY_TOT] ?: 0) + 1
+      val prevBest = prefs[Keys.DERBY_BEST] ?: 0
+      if (bestBankroll > prevBest) prefs[Keys.DERBY_BEST] = bestBankroll
+      if (winnerIsP1) prefs[Keys.DERBY_P1] = (prefs[Keys.DERBY_P1] ?: 0) + 1
+      else when (gameMode) {
+        GameMode.ONE_PLAYER_CPU -> prefs[Keys.DERBY_CPU] = (prefs[Keys.DERBY_CPU] ?: 0) + 1
+        GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.DERBY_P2] = (prefs[Keys.DERBY_P2] ?: 0) + 1
+      }
+    }
+  }
+
+  suspend fun saveFroggerSettings(settings: FroggerSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.FROG_MODE] = settings.gameMode.name
+      prefs[Keys.FROG_VAR] = settings.variant.name
+      prefs[Keys.FROG_PAL] = settings.paletteId.name
+      prefs[Keys.FROG_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.FROG_TARGET] = settings.targetFrogs
+      prefs[Keys.FROG_SOUND] = settings.soundEnabled
+      prefs[Keys.FROG_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordFroggerResult(winnerIsP1: Boolean, gameMode: GameMode, totalCrossingsInMatch: Int) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.FROG_TOT] = (prefs[Keys.FROG_TOT] ?: 0) + 1
+      prefs[Keys.FROG_CROSS] = (prefs[Keys.FROG_CROSS] ?: 0) + totalCrossingsInMatch
+      if (winnerIsP1) prefs[Keys.FROG_P1] = (prefs[Keys.FROG_P1] ?: 0) + 1
+      else when (gameMode) {
+        GameMode.ONE_PLAYER_CPU -> prefs[Keys.FROG_CPU] = (prefs[Keys.FROG_CPU] ?: 0) + 1
+        GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.FROG_P2] = (prefs[Keys.FROG_P2] ?: 0) + 1
+      }
+    }
+  }
+
+  suspend fun saveBistroSettings(settings: BistroSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.BISTRO_MODE] = settings.gameMode.name
+      prefs[Keys.BISTRO_VAR] = settings.variant.name
+      prefs[Keys.BISTRO_PAL] = settings.paletteId.name
+      prefs[Keys.BISTRO_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.BISTRO_TIME] = settings.shiftTimeSec
+      prefs[Keys.BISTRO_ORDERS] = settings.targetOrders
+      prefs[Keys.BISTRO_SOUND] = settings.soundEnabled
+      prefs[Keys.BISTRO_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordBistroResult(shiftCleared: Boolean, ordersServed: Int, score: Int) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.BISTRO_TOT] = (prefs[Keys.BISTRO_TOT] ?: 0) + 1
+      prefs[Keys.BISTRO_SERVED] = (prefs[Keys.BISTRO_SERVED] ?: 0) + ordersServed
+      val prevHigh = prefs[Keys.BISTRO_HIGH] ?: 0
+      if (score > prevHigh) prefs[Keys.BISTRO_HIGH] = score
+      if (shiftCleared) prefs[Keys.BISTRO_CLEARED] = (prefs[Keys.BISTRO_CLEARED] ?: 0) + 1
+    }
+  }
+
+  suspend fun saveHarvestSettings(settings: HarvestSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.HARV_MODE] = settings.gameMode.name
+      prefs[Keys.HARV_VAR] = settings.variant.name
+      prefs[Keys.HARV_PAL] = settings.paletteId.name
+      prefs[Keys.HARV_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.HARV_TIME] = settings.seasonTimeSec
+      prefs[Keys.HARV_SOUND] = settings.soundEnabled
+      prefs[Keys.HARV_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordHarvestResult(quotasClearedInMatch: Int, cropsHarvested: Int, score: Int) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.HARV_TOT] = (prefs[Keys.HARV_TOT] ?: 0) + 1
+      prefs[Keys.HARV_QUOTAS] = (prefs[Keys.HARV_QUOTAS] ?: 0) + quotasClearedInMatch
+      prefs[Keys.HARV_CROPS] = (prefs[Keys.HARV_CROPS] ?: 0) + cropsHarvested
+      val prevHigh = prefs[Keys.HARV_HIGH] ?: 0
+      if (score > prevHigh) prefs[Keys.HARV_HIGH] = score
+    }
+  }
+
+  suspend fun saveSlidePuzzleSettings(settings: SlidePuzzleSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.SLIDE_MODE] = settings.gameMode.name
+      prefs[Keys.SLIDE_VAR] = settings.variant.name
+      prefs[Keys.SLIDE_SIZE] = settings.gridSize.name
+      prefs[Keys.SLIDE_PAL] = settings.paletteId.name
+      prefs[Keys.SLIDE_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.SLIDE_ROUNDS] = settings.targetRounds
+      prefs[Keys.SLIDE_TIME] = settings.rushTimeSec
+      prefs[Keys.SLIDE_SOUND] = settings.soundEnabled
+      prefs[Keys.SLIDE_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordSlidePuzzleResult(winnerIsP1: Boolean, gameMode: GameMode, puzzlesSolvedInMatch: Int) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.SLIDE_TOT] = (prefs[Keys.SLIDE_TOT] ?: 0) + 1
+      prefs[Keys.SLIDE_SOLVED] = (prefs[Keys.SLIDE_SOLVED] ?: 0) + puzzlesSolvedInMatch
+      if (winnerIsP1) prefs[Keys.SLIDE_P1] = (prefs[Keys.SLIDE_P1] ?: 0) + 1
+      else when (gameMode) {
+        GameMode.ONE_PLAYER_CPU -> prefs[Keys.SLIDE_CPU] = (prefs[Keys.SLIDE_CPU] ?: 0) + 1
+        GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.SLIDE_P2] = (prefs[Keys.SLIDE_P2] ?: 0) + 1
+      }
+    }
+  }
+
+  suspend fun saveColorNumberSettings(settings: ColorNumberSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.CBN_MODE] = settings.gameMode.name
+      prefs[Keys.CBN_VAR] = settings.variant.name
+      prefs[Keys.CBN_TPL] = settings.template.name
+      prefs[Keys.CBN_PAL] = settings.paletteId.name
+      prefs[Keys.CBN_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.CBN_TIME] = settings.coOpTimeSec
+      prefs[Keys.CBN_SOUND] = settings.soundEnabled
+      prefs[Keys.CBN_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordColorNumberResult(
+    variant: ColorNumberVariant,
+    winnerIsP1: Boolean,
+    gameMode: GameMode,
+    cellsPaintedInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.CBN_TOT] = (prefs[Keys.CBN_TOT] ?: 0) + 1
+      prefs[Keys.CBN_CELLS] = (prefs[Keys.CBN_CELLS] ?: 0) + cellsPaintedInMatch
+      if (variant == ColorNumberVariant.COOP_MURAL) {
+        if (winnerIsP1) prefs[Keys.CBN_COOP] = (prefs[Keys.CBN_COOP] ?: 0) + 1
+      } else {
+        if (winnerIsP1) prefs[Keys.CBN_P1] = (prefs[Keys.CBN_P1] ?: 0) + 1
+        else when (gameMode) {
+          GameMode.ONE_PLAYER_CPU -> prefs[Keys.CBN_CPU] = (prefs[Keys.CBN_CPU] ?: 0) + 1
+          GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.CBN_P2] = (prefs[Keys.CBN_P2] ?: 0) + 1
+        }
+      }
+    }
+  }
+
+  suspend fun saveMirrorLaserSettings(settings: MirrorLaserSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.MIR_MODE] = settings.gameMode.name
+      prefs[Keys.MIR_VAR] = settings.variant.name
+      prefs[Keys.MIR_SIZE] = settings.gridSize.name
+      prefs[Keys.MIR_PAL] = settings.paletteId.name
+      prefs[Keys.MIR_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.MIR_ROUNDS] = settings.targetRounds
+      prefs[Keys.MIR_TIME] = settings.rushTimeSec
+      prefs[Keys.MIR_SOUND] = settings.soundEnabled
+      prefs[Keys.MIR_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordMirrorLaserResult(winnerIsP1: Boolean, gameMode: GameMode, beamsSolvedInMatch: Int) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.MIR_TOT] = (prefs[Keys.MIR_TOT] ?: 0) + 1
+      prefs[Keys.MIR_SOLVED] = (prefs[Keys.MIR_SOLVED] ?: 0) + beamsSolvedInMatch
+      if (winnerIsP1) prefs[Keys.MIR_P1] = (prefs[Keys.MIR_P1] ?: 0) + 1
+      else when (gameMode) {
+        GameMode.ONE_PLAYER_CPU -> prefs[Keys.MIR_CPU] = (prefs[Keys.MIR_CPU] ?: 0) + 1
+        GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.MIR_P2] = (prefs[Keys.MIR_P2] ?: 0) + 1
       }
     }
   }

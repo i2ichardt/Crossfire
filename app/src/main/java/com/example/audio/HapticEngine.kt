@@ -30,6 +30,11 @@ class HapticEngine(context: Context) {
     pulse(durationMs = 7L, amplitude = 42)
   }
 
+  fun paddleBounce(intensity: Float = 0.7f) {
+    val amp = (60 + intensity.coerceIn(0f, 1f) * 140).toInt().coerceIn(20, 255)
+    pulse(durationMs = 14L, amplitude = amp)
+  }
+
   fun heavyImpact() {
     pulse(durationMs = 22L, amplitude = 150)
   }

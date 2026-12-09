@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.gallery.GallerySnapshot
+import com.example.model.GalleryControlMode
 import com.example.model.GalleryPaletteId
 import com.example.model.GallerySettings
 import com.example.model.GalleryVariant
@@ -50,6 +51,7 @@ fun GalleryPauseModal(
   settings: GallerySettings,
   onSelectPalette: (GalleryPaletteId) -> Unit,
   onSelectVariant: (GalleryVariant) -> Unit,
+  onSelectControlMode: (GalleryControlMode) -> Unit,
   onSelectWinRule: (GalleryWinRule) -> Unit,
   onToggleSound: (Boolean) -> Unit,
   onResume: () -> Unit,
@@ -83,6 +85,19 @@ fun GalleryPauseModal(
             selected = settings.variant == v,
             accent = pal.goldColor,
             onClick = { onSelectVariant(v) },
+            modifier = Modifier.weight(1f),
+          )
+        }
+      }
+
+      Text("SHOOTING CONTROLS", style = MonoTabularStyle.copy(fontSize = 11.sp), color = Color(0xFF94A3B8))
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GalleryControlMode.entries.forEach { ctrl ->
+          SelectablePill(
+            label = ctrl.displayName.uppercase(),
+            selected = settings.controlMode == ctrl,
+            accent = pal.p2Color,
+            onClick = { onSelectControlMode(ctrl) },
             modifier = Modifier.weight(1f),
           )
         }
@@ -221,9 +236,9 @@ fun GalleryHowToPlayDialog(
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("1. Timed Rush or Shot Limit: Outscore your rival before the gallery clock runs out OR before every shot in your magazine is spent.", color = Color.White)
-        Text("2. Target Values: Ducks & Bottles = 100 pts, Bullseyes & Sheriff Stars = 250 pts, Golden Prizes = 500 pts. Chain 3+ hits for 1.5× and 5+ for 2.0× multipliers!", color = Color.White)
-        Text("3. Watch Your Fire: Hitting a Red Bomb or TNT Crate deducts 150 pts and resets your streak.", color = Color.White)
-        Text("4. Shared Range Mode: Both players shoot at the same central shelves using non-overlapping aim pads so you can race to steal golden targets!", color = Color.White)
+        Text("2. Tap & Aim vs Fixed Gun: Tap targets directly (or use Aim Pads in Shared Range), OR switch to Fixed Gun where a stationary barrel shoots straight and you time moving targets with the FIRE button!", color = Color.White)
+        Text("3. Target Values: Ducks & Bottles = 100 pts, Bullseyes & Sheriff Stars = 250 pts, Golden Prizes = 500 pts. Chain 3+ hits for 1.5× and 5+ for 2.0× multipliers!", color = Color.White)
+        Text("4. Watch Your Fire: Hitting a Red Bomb or TNT Crate deducts 150 pts and resets your streak.", color = Color.White)
       }
     },
     confirmButton = {

@@ -3,7 +3,6 @@ package com.example.ui.gallery
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -22,9 +21,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material3.Button
@@ -43,6 +42,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -56,10 +56,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.gallery.GalleryEngine
 import com.example.gallery.GalleryRangeSnapshot
 import com.example.gallery.GallerySnapshot
 import com.example.gallery.GalleryTargetKind
 import com.example.gallery.GalleryTargetSnapshot
+import com.example.model.GalleryControlMode
 import com.example.model.GalleryPaletteId
 import com.example.model.GallerySettings
 import com.example.model.GalleryVariant
@@ -73,6 +75,12 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 
+private data class GalleryGunVisual(
+  val normX: Float,
+  val atTop: Boolean,
+  val color: Color,
+)
+
 @Composable
 fun GalleryArenaScreen(
   settings: GallerySettings,
@@ -82,12 +90,14 @@ fun GalleryArenaScreen(
   onMoveReticle: (isP1: Boolean, normX: Float, normY: Float) -> Unit,
   onFireAtReticle: (isP1: Boolean) -> Unit,
   onFireShot: (isP1: Boolean, normX: Float, normY: Float) -> Unit,
+  onFireFixedGun: (isP1: Boolean) -> Unit,
   onPauseClick: () -> Unit,
 ) {
   val pal = settings.paletteId
   val oppLabel = if (settings.gameMode == GameMode.ONE_PLAYER_CPU) "CPU" else "P2"
   val isTwoPlayer = settings.gameMode == GameMode.TWO_PLAYER_LOCAL
   val isShared = snapshot.rivalRange == null
+  val isFixedGun = snapshot.controlMode == GalleryControlMode.FIXED_CANNON
 
   Box(
     modifier =
@@ -101,7 +111,8 @@ fun GalleryArenaScreen(
       modifier = Modifier.fillMaxSize().widthIn(max = 580.dp).padding(horizontal = 10.dp, vertical = 6.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-      if (!isShared && snapshot.rivalRange != null) {
+      val rivalRange = snapshot.rivalRange
+      if (rivalRange != null) {
         // SPLIT-SCREEN SYNCHRONIZED RANGES
         Column(
           modifier =
@@ -121,17 +132,30 @@ fun GalleryArenaScreen(
             gold = pal.goldColor,
           )
           GalleryStageCanvas(
-            range = snapshot.rivalRange,
+            range = rivalRange,
             variant = snapshot.variant,
+            controlMode = snapshot.controlMode,
             palette = pal,
             accent = pal.p2Color,
-            interactive = isTwoPlayer,
+            interactive = isTwoPlayer && !isFixedGun,
             p1Reticle = null,
             p2Reticle = null,
+            primaryGun = GalleryGunVisual(GalleryEngine.SPLIT_GUN_X, atTop = false, color = pal.p2Color),
+            secondaryGun = null,
             testTag = "gallery_p2_stage",
             onTapFire = { nx, ny -> onFireShot(false, nx, ny) },
             modifier = Modifier.weight(1f).fillMaxWidth(),
           )
+          if (isFixedGun && isTwoPlayer) {
+            GalleryFixedFireButton(
+              label = "SHOOT",
+              shotsLeft = snapshot.p2ShotsLeft,
+              winRule = snapshot.winRule,
+              accent = pal.p2Color,
+              testTag = "gallery_p2_shoot_btn",
+              onClick = { onFireFixedGun(false) },
+            )
+          }
         }
 
         GalleryCenterHud(
@@ -156,15 +180,28 @@ fun GalleryArenaScreen(
           GalleryStageCanvas(
             range = snapshot.primaryRange,
             variant = snapshot.variant,
+            controlMode = snapshot.controlMode,
             palette = pal,
             accent = pal.p1Color,
-            interactive = true,
+            interactive = !isFixedGun,
             p1Reticle = null,
             p2Reticle = null,
+            primaryGun = GalleryGunVisual(GalleryEngine.SPLIT_GUN_X, atTop = false, color = pal.p1Color),
+            secondaryGun = null,
             testTag = "gallery_p1_stage",
             onTapFire = { nx, ny -> onFireShot(true, nx, ny) },
             modifier = Modifier.weight(1f).fillMaxWidth(),
           )
+          if (isFixedGun) {
+            GalleryFixedFireButton(
+              label = "SHOOT",
+              shotsLeft = snapshot.p1ShotsLeft,
+              winRule = snapshot.winRule,
+              accent = pal.p1Color,
+              testTag = "gallery_p1_shoot_btn",
+              onClick = { onFireFixedGun(true) },
+            )
+          }
         }
       } else {
         // SHARED SHOWDOWN GALLERY (one big central stage)
@@ -185,15 +222,26 @@ fun GalleryArenaScreen(
             gold = pal.goldColor,
           )
           if (isTwoPlayer) {
-            GalleryAimDeck(
-              label = "P2 AIM PAD",
-              reticle = p2Reticle,
-              accent = pal.p2Color,
-              gold = pal.goldColor,
-              fireTag = "gallery_p2_fire_btn",
-              onMoveReticle = { nx, ny -> onMoveReticle(false, nx, ny) },
-              onFire = { onFireAtReticle(false) },
-            )
+            if (isFixedGun) {
+              GalleryFixedFireButton(
+                label = "SHOOT",
+                shotsLeft = snapshot.p2ShotsLeft,
+                winRule = snapshot.winRule,
+                accent = pal.p2Color,
+                testTag = "gallery_p2_shoot_btn",
+                onClick = { onFireFixedGun(false) },
+              )
+            } else {
+              GalleryAimDeck(
+                label = "P2 AIM PAD",
+                reticle = p2Reticle,
+                accent = pal.p2Color,
+                gold = pal.goldColor,
+                fireTag = "gallery_p2_fire_btn",
+                onMoveReticle = { nx, ny -> onMoveReticle(false, nx, ny) },
+                onFire = { onFireAtReticle(false) },
+              )
+            }
           }
         }
 
@@ -206,17 +254,29 @@ fun GalleryArenaScreen(
         GalleryStageCanvas(
           range = snapshot.primaryRange,
           variant = snapshot.variant,
+          controlMode = snapshot.controlMode,
           palette = pal,
           accent = pal.goldColor,
-          interactive = !isTwoPlayer, // Direct tap in 1P mode; 2P uses non-overlapping aim decks!
-          p1Reticle = if (isTwoPlayer) p1Reticle else null,
-          p2Reticle = if (isTwoPlayer) p2Reticle else null,
+          interactive = !isTwoPlayer && !isFixedGun, // Direct tap in 1P Tap&Aim; 2P uses Aim Pads; Fixed Gun uses Shoot button!
+          p1Reticle = if (isTwoPlayer && !isFixedGun) p1Reticle else null,
+          p2Reticle = if (isTwoPlayer && !isFixedGun) p2Reticle else null,
+          primaryGun = GalleryGunVisual(GalleryEngine.SHARED_P1_GUN_X, atTop = false, color = pal.p1Color),
+          secondaryGun = GalleryGunVisual(GalleryEngine.SHARED_P2_GUN_X, atTop = true, color = pal.p2Color),
           testTag = "gallery_shared_stage",
           onTapFire = { nx, ny -> onFireShot(true, nx, ny) },
           modifier = Modifier.weight(1f).fillMaxWidth(),
         )
 
-        if (isTwoPlayer) {
+        if (isFixedGun) {
+          GalleryFixedFireButton(
+            label = "SHOOT",
+            shotsLeft = snapshot.p1ShotsLeft,
+            winRule = snapshot.winRule,
+            accent = pal.p1Color,
+            testTag = "gallery_p1_shoot_btn",
+            onClick = { onFireFixedGun(true) },
+          )
+        } else if (isTwoPlayer) {
           GalleryAimDeck(
             label = "P1 AIM PAD",
             reticle = p1Reticle,
@@ -239,6 +299,46 @@ fun GalleryArenaScreen(
         )
       }
     }
+  }
+}
+
+@Composable
+private fun GalleryFixedFireButton(
+  label: String,
+  shotsLeft: Int,
+  winRule: GalleryWinRule,
+  accent: Color,
+  testTag: String,
+  onClick: () -> Unit,
+) {
+  val outOfAmmo = winRule == GalleryWinRule.SHOT_LIMIT && shotsLeft <= 0
+  Button(
+    onClick = onClick,
+    colors =
+      ButtonDefaults.buttonColors(
+        containerColor = if (outOfAmmo) Color(0xFF475569) else accent,
+        contentColor = Color.Black,
+      ),
+    shape = RoundedCornerShape(14.dp),
+    modifier =
+      Modifier
+        .fillMaxWidth()
+        .height(54.dp)
+        .minimumInteractiveComponentSize()
+        .testTag(testTag),
+  ) {
+    Icon(Icons.Filled.Bolt, contentDescription = null, modifier = Modifier.size(22.dp))
+    Spacer(Modifier.width(8.dp))
+    Text(
+      text =
+        if (winRule == GalleryWinRule.SHOT_LIMIT) {
+          if (outOfAmmo) "EMPTY" else "$label ($shotsLeft LEFT)"
+        } else {
+          "$label STRAIGHT"
+        },
+      fontWeight = FontWeight.Black,
+      fontSize = 16.sp,
+    )
   }
 }
 
@@ -410,17 +510,21 @@ private fun GalleryAimDeck(
 private fun GalleryStageCanvas(
   range: GalleryRangeSnapshot,
   variant: GalleryVariant,
+  controlMode: GalleryControlMode,
   palette: GalleryPaletteId,
   accent: Color,
   interactive: Boolean,
   p1Reticle: Pair<Float, Float>?,
   p2Reticle: Pair<Float, Float>?,
+  primaryGun: GalleryGunVisual,
+  secondaryGun: GalleryGunVisual?,
   testTag: String,
   onTapFire: (normX: Float, normY: Float) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val textMeasurer = rememberTextMeasurer()
   val isWestern = variant == GalleryVariant.WESTERN_SALOON
+  val isFixedGun = controlMode == GalleryControlMode.FIXED_CANNON
 
   Box(
     modifier =
@@ -459,6 +563,27 @@ private fun GalleryStageCanvas(
         drawCircle(col, sw * 0.5f, Offset((i + 0.5f) * sw, h * 0.08f))
       }
 
+      // Straight-line sight guide in Fixed Gun mode
+      if (isFixedGun) {
+        val dash = PathEffect.dashPathEffect(floatArrayOf(12f, 10f), 0f)
+        drawLine(
+          color = primaryGun.color.copy(alpha = 0.34f),
+          start = Offset(primaryGun.normX * w, h * 0.06f),
+          end = Offset(primaryGun.normX * w, h * 0.94f),
+          strokeWidth = 2.5f,
+          pathEffect = dash,
+        )
+        secondaryGun?.let { sg ->
+          drawLine(
+            color = sg.color.copy(alpha = 0.34f),
+            start = Offset(sg.normX * w, h * 0.06f),
+            end = Offset(sg.normX * w, h * 0.94f),
+            strokeWidth = 2.5f,
+            pathEffect = dash,
+          )
+        }
+      }
+
       // Three horizontal wooden shelves + groove tracks
       val shelfYs = floatArrayOf(0.24f, 0.50f, 0.76f)
       shelfYs.forEach { sy ->
@@ -486,6 +611,33 @@ private fun GalleryStageCanvas(
         drawGalleryTarget(t = t, isWestern = isWestern, palette = palette, textMeasurer = textMeasurer)
       }
 
+      // Flying projectiles in Fixed Gun mode
+      range.projectiles.forEach { proj ->
+        val col = if (proj.isP1) palette.p1Color else palette.p2Color
+        val px = proj.x * w
+        val py = proj.y * h
+        val trailDir = if (proj.vy < 0f) 1f else -1f
+        val r = (size.minDimension * 0.017f).coerceAtLeast(5f)
+        // Glowing tracer tail
+        drawLine(
+          color = col.copy(alpha = 0.65f),
+          start = Offset(px, py),
+          end = Offset(px, py + trailDir * r * 3.8f),
+          strokeWidth = r * 1.1f,
+          cap = StrokeCap.Round,
+        )
+        drawCircle(col, r * 1.35f, Offset(px, py))
+        drawCircle(Color.White, r * 0.72f, Offset(px, py))
+      }
+
+      // Stationary fixed gun barrel(s)
+      if (isFixedGun) {
+        drawStationaryGun(primaryGun.normX, primaryGun.atTop, primaryGun.color, palette.goldColor)
+        secondaryGun?.let { sg ->
+          drawStationaryGun(sg.normX, sg.atTop, sg.color, palette.goldColor)
+        }
+      }
+
       // Muzzle flash burst
       val fx = range.muzzleFlashX
       val fy = range.muzzleFlashY
@@ -497,7 +649,7 @@ private fun GalleryStageCanvas(
         drawCircle(Color.White.copy(alpha = alpha * 0.9f), flashR * 0.42f, center)
       }
 
-      // Reticles in Shared Showdown 2P mode
+      // Reticles in Shared Showdown 2P Tap&Aim mode
       p1Reticle?.let { (rx, ry) ->
         drawReticle(Offset(rx * w, ry * h), size.minDimension * 0.048f, palette.p1Color)
       }
@@ -529,6 +681,58 @@ private fun GalleryStageCanvas(
       }
     }
   }
+}
+
+private fun DrawScope.drawStationaryGun(
+  normX: Float,
+  atTop: Boolean,
+  accent: Color,
+  gold: Color,
+) {
+  val cx = normX * size.width
+  val edgeY = if (atTop) 0f else size.height
+  val dir = if (atTop) 1f else -1f
+  val unit = size.minDimension * 0.045f
+
+  // Mounting collar at border
+  val mountW = unit * 2.1f
+  val mountH = unit * 0.75f
+  val mountTop = if (atTop) edgeY else edgeY - mountH
+  drawRoundRect(
+    color = Color(0xFF1E293B),
+    topLeft = Offset(cx - mountW * 0.5f, mountTop),
+    size = Size(mountW, mountH),
+    cornerRadius = CornerRadius(unit * 0.25f, unit * 0.25f),
+  )
+  drawRoundRect(
+    color = accent,
+    topLeft = Offset(cx - mountW * 0.5f, mountTop),
+    size = Size(mountW, mountH),
+    cornerRadius = CornerRadius(unit * 0.25f, unit * 0.25f),
+    style = Stroke(2.2f),
+  )
+
+  // Barrel pointing straight into shelves
+  val barrelW = unit * 0.72f
+  val barrelLen = unit * 1.55f
+  val barrelTop = if (atTop) edgeY + mountH * 0.65f else edgeY - mountH * 0.65f - barrelLen
+  drawRoundRect(
+    color = Color(0xFFCBD5E1),
+    topLeft = Offset(cx - barrelW * 0.5f, barrelTop),
+    size = Size(barrelW, barrelLen),
+    cornerRadius = CornerRadius(unit * 0.18f, unit * 0.18f),
+  )
+  // Brass muzzle ring
+  val muzzleY = edgeY + dir * (mountH * 0.65f + barrelLen * 0.92f)
+  drawLine(
+    color = gold,
+    start = Offset(cx - barrelW * 0.62f, muzzleY),
+    end = Offset(cx + barrelW * 0.62f, muzzleY),
+    strokeWidth = unit * 0.22f,
+    cap = StrokeCap.Round,
+  )
+  // Glowing accent sight dot
+  drawCircle(accent, unit * 0.24f, Offset(cx, edgeY + dir * mountH * 0.55f))
 }
 
 private fun DrawScope.drawReticle(center: Offset, r: Float, color: Color) {

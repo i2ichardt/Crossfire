@@ -9,6 +9,7 @@ import com.example.data.PreferencesRepository
 import com.example.gallery.GalleryEngine
 import com.example.gallery.GallerySnapshot
 import com.example.gallery.GallerySoundEvent
+import com.example.model.GalleryControlMode
 import com.example.model.GalleryPaletteId
 import com.example.model.GallerySettings
 import com.example.model.GalleryStats
@@ -96,6 +97,12 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     startNewMatch(updated)
   }
 
+  fun updateLiveControlMode(controlMode: GalleryControlMode) {
+    val updated = settings.value.copy(controlMode = controlMode)
+    updateSettings(updated)
+    startNewMatch(updated)
+  }
+
   fun openHowToPlay() {
     _showHowToPlay.value = true
   }
@@ -152,6 +159,15 @@ class GalleryViewModel(application: Application) : AndroidViewModel(application)
     onMoveReticle(isP1, normX, normY)
     val ev = mutableListOf<GallerySoundEvent>()
     engine.fireShot(isP1 = isP1, normX = normX, normY = normY, outEvents = ev)
+    dispatchEvents(ev)
+    checkVictory()
+  }
+
+  fun onFireFixedGun(isP1: Boolean) {
+    if (_screenState.value != MatchScreen.PLAYING) return
+    if (!isP1 && settings.value.gameMode != GameMode.TWO_PLAYER_LOCAL) return
+    val ev = mutableListOf<GallerySoundEvent>()
+    engine.fireStraightShot(isP1 = isP1, outEvents = ev)
     dispatchEvents(ev)
     checkVictory()
   }

@@ -10,6 +10,20 @@ enum class GalleryWinRule(
   SHOT_LIMIT("Shot Limit", "Pure accuracy! Highest score after each player fires all shots wins."),
 }
 
+enum class GalleryControlMode(
+  val displayName: String,
+  val subtitle: String,
+) {
+  TAP_AIM(
+    "Tap & Aim",
+    "Tap targets directly (or use the Aim Pad in Shared Range) for instant hits!",
+  ),
+  FIXED_CANNON(
+    "Fixed Gun",
+    "Stationary straight-shooting gun! Time your shots with the button as targets cross your line of fire.",
+  ),
+}
+
 enum class GalleryVariant(
   val displayName: String,
   val subtitle: String,
@@ -89,6 +103,7 @@ data class GallerySettings(
   val gameMode: GameMode = GameMode.ONE_PLAYER_CPU,
   val winRule: GalleryWinRule = GalleryWinRule.TIMED,
   val variant: GalleryVariant = GalleryVariant.CARNIVAL_DUCKS,
+  val controlMode: GalleryControlMode = GalleryControlMode.TAP_AIM,
   val paletteId: GalleryPaletteId = GalleryPaletteId.CARNIVAL_MIDWAY,
   val cpuDifficulty: CpuDifficulty = CpuDifficulty.CHALLENGER,
   val roundTimeSec: Int = 45,

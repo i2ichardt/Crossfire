@@ -55,14 +55,60 @@ import com.example.minesweeper.MineSoundEvent
 import com.example.minesweeper.MinesweeperEngine
 import com.example.model.FoosKickSettings
 import com.example.model.FoosKickVariant
+import com.example.model.GalleryControlMode
 import com.example.model.GallerySettings
 import com.example.model.GalleryVariant
 import com.example.model.GalleryWinRule
 import com.example.model.MinesweeperGridSize
 import com.example.model.MinesweeperSettings
 import com.example.model.MinesweeperVariant
+import com.example.bistro.BistroEngine
+import com.example.bistro.BistroSoundEvent
+import com.example.bistro.KitchenItem
+import com.example.derby.DerbyEngine
+import com.example.derby.DerbyPhase
+import com.example.derby.DerbySoundEvent
+import com.example.frogger.FroggerEngine
+import com.example.frogger.FroggerLaneKind
+import com.example.frogger.FroggerSoundEvent
+import com.example.fruitslice.FruitSliceEngine
+import com.example.fruitslice.FruitSliceSoundEvent
+import com.example.harvest.CropKind
+import com.example.harvest.FarmTool
+import com.example.harvest.HarvestEngine
+import com.example.harvest.HarvestSoundEvent
+import com.example.model.BistroSettings
+import com.example.model.BistroVariant
+import com.example.model.DerbySettings
+import com.example.model.FroggerSettings
+import com.example.model.FroggerVariant
+import com.example.model.FruitSliceSettings
+import com.example.model.FruitSliceVariant
+import com.example.model.FruitSliceWinRule
+import com.example.model.HarvestSettings
+import com.example.model.HarvestVariant
+import com.example.model.SlideGridSize
+import com.example.model.SlidePuzzleSettings
+import com.example.model.SlidePuzzleVariant
+import com.example.model.ZipperSettings
+import com.example.model.ZipperVariant
+import com.example.slidepuzzle.SlidePuzzleEngine
+import com.example.slidepuzzle.SlideSoundEvent
+import com.example.zipper.ZipperEngine
+import com.example.zipper.ZipperSoundEvent
+import com.example.colornumber.ColorNumberEngine
+import com.example.colornumber.ColorNumberSoundEvent
+import com.example.mirrorlaser.MirrorLaserEngine
+import com.example.mirrorlaser.MirrorSoundEvent
+import com.example.model.ColorArtTemplate
+import com.example.model.ColorNumberSettings
+import com.example.model.ColorNumberVariant
+import com.example.model.MirrorGridSize
+import com.example.model.MirrorLaserSettings
+import com.example.model.MirrorLaserVariant
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -763,5 +809,645 @@ class NewGamesEnginesTest {
     val evTimed = mutableListOf<GallerySoundEvent>()
     repeat(120) { timed.step(GalleryEngine.FIXED_DT, evTimed) }
     assertNotNull(timed.snapshot.winnerIsP1)
+  }
+
+  @Test
+  fun gallery_fixedGunShootsStraightProjectilesAndWaitsForInFlightShots() {
+    val fixed = GalleryEngine()
+    fixed.resetMatch(
+      GallerySettings(
+        gameMode = GameMode.TWO_PLAYER_LOCAL,
+        winRule = GalleryWinRule.SHOT_LIMIT,
+        variant = GalleryVariant.CARNIVAL_DUCKS,
+        controlMode = GalleryControlMode.FIXED_CANNON,
+        maxShots = 1,
+      ),
+      seed = 42L,
+    )
+    val ev = mutableListOf<GallerySoundEvent>()
+
+    // Step until a non-bomb target is predicted to cross x = 0.50f when the projectile arrives
+    var alignedStep = 0
+    var firedAtTarget = false
+    while (alignedStep < 600 && !firedAtTarget) {
+      val readyTarget =
+        fixed.snapshot.primaryRange.targets.firstOrNull { t ->
+          if (t.knockedDown || t.kind == GalleryTargetKind.BOMB_PENALTY) return@firstOrNull false
+          val vx =
+            when (t.laneRow) {
+              0 -> 0.32f
+              1 -> -0.44f
+              else -> 0.56f
+            }
+          val travelTime = (GalleryEngine.GUN_BOTTOM_Y - t.y) / GalleryEngine.PROJECTILE_SPEED
+          val predX = t.x + vx * travelTime
+          abs(predX - GalleryEngine.SPLIT_GUN_X) < 0.025f
+        }
+      if (readyTarget != null) {
+        assertTrue(fixed.fireStraightShot(isP1 = true, outEvents = ev))
+        firedAtTarget = true
+      } else {
+        fixed.step(GalleryEngine.FIXED_DT, ev)
+        alignedStep++
+      }
+    }
+    assertTrue("Should align with a scoring target along x=0.50", firedAtTarget)
+    assertEquals(1, fixed.snapshot.primaryRange.projectiles.size)
+    assertEquals(GalleryEngine.SPLIT_GUN_X, fixed.snapshot.primaryRange.projectiles.first().x, 0.001f)
+
+    // P2 also fires their only shot; match should NOT end while P1's projectile is still in flight
+    assertTrue(fixed.fireStraightShot(isP1 = false, outEvents = ev))
+    assertEquals(null, fixed.snapshot.winnerIsP1)
+
+    // Step simulation until projectiles collide or exit; P1 must hit and then match concludes
+    var guard = 0
+    while (fixed.snapshot.winnerIsP1 == null && guard < 200) {
+      fixed.step(GalleryEngine.FIXED_DT, ev)
+      guard++
+    }
+    assertNotNull("Match should conclude once all in-flight projectiles resolve", fixed.snapshot.winnerIsP1)
+    assertTrue("Timed straight projectile should score on crossing target", fixed.snapshot.p1Score >= 100)
+  }
+
+  @Test
+  fun zipper_identicalOrderedBlueprintsAndDraggingUnzipsToWin() {
+    val engine = ZipperEngine()
+    engine.resetMatch(
+      ZipperSettings(
+        gameMode = GameMode.TWO_PLAYER_LOCAL,
+        variant = ZipperVariant.SHARED_QUEUE,
+        roundTimeSec = 10,
+      ),
+      seed = 303L,
+    )
+
+    // Both players start with identical zippers in identical order and coordinates
+    assertEquals(engine.snapshot.p1Field.zippers.size, engine.snapshot.p2Field.zippers.size)
+    assertEquals(
+      engine.snapshot.p1Field.zippers.map { listOf(it.orderIndex, it.startX, it.startY, it.endX, it.endY) },
+      engine.snapshot.p2Field.zippers.map { listOf(it.orderIndex, it.startX, it.startY, it.endX, it.endY) },
+    )
+
+    val ev = mutableListOf<ZipperSoundEvent>()
+    val first = engine.snapshot.p1Field.zippers.first()
+    engine.beginDrag(isP1 = true, normX = first.startX, normY = first.startY, outEvents = ev)
+    engine.dragMove(
+      isP1 = true,
+      normX = (first.startX + first.endX) * 0.5f,
+      normY = (first.startY + first.endY) * 0.5f,
+      outEvents = ev,
+    )
+    engine.dragMove(isP1 = true, normX = first.endX, normY = first.endY, outEvents = ev)
+    engine.endDrag(isP1 = true)
+
+    assertEquals(1, engine.snapshot.p1Field.unzippedCount)
+    assertEquals(0, engine.snapshot.p2Field.unzippedCount)
+    assertTrue(ev.contains(ZipperSoundEvent.ZIP_COMPLETE))
+
+    // In SHARED_QUEUE, finishing orderIndex=0 spawns orderIndex=2 matching shared blueprint 2
+    val bp2 = engine.getSharedBlueprint(2)
+    val p1New = engine.snapshot.p1Field.zippers.firstOrNull { it.orderIndex == 2 }
+    assertNotNull(p1New)
+    assertEquals(bp2.startX, p1New!!.startX, 0.0001f)
+    assertEquals(bp2.startY, p1New.startY, 0.0001f)
+
+    // Advance time until round finishes -> P1 wins 1-0
+    var guard = 0
+    while (engine.snapshot.winnerIsP1 == null && guard < 1200) {
+      engine.step(ZipperEngine.FIXED_DT, ev)
+      guard++
+    }
+    assertEquals(true, engine.snapshot.winnerIsP1)
+  }
+
+  @Test
+  fun fruitSlice_splitDojoSyncSlashScoresAndTimedFinishes() {
+    val engine = FruitSliceEngine()
+    engine.resetMatch(
+      FruitSliceSettings(
+        gameMode = GameMode.TWO_PLAYER_LOCAL,
+        variant = FruitSliceVariant.SPLIT_DOJO,
+        winRule = FruitSliceWinRule.TIMED_RUSH,
+        roundTimeSec = 10,
+      ),
+      seed = 404L,
+    )
+    val p1Fruits = engine.snapshot.primaryBoard.fruits
+    val p2Fruits = engine.snapshot.rivalBoard!!.fruits
+    assertEquals(p1Fruits.map { it.kind }, p2Fruits.map { it.kind })
+    assertEquals(p1Fruits.map { it.x }, p2Fruits.map { it.x })
+
+    val ev = mutableListOf<FruitSliceSoundEvent>()
+    var slashed = false
+    var guard = 0
+    while (!slashed && guard < 300) {
+      val fruit =
+        engine.snapshot.primaryBoard.fruits.firstOrNull {
+          !it.kind.isHazard && it.y in 0.25f..0.75f && it.x in 0.15f..0.85f
+        }
+      if (fruit != null) {
+        engine.sliceSegment(
+          isP1 = true,
+          x0 = fruit.x - 0.08f,
+          y0 = fruit.y - 0.06f,
+          x1 = fruit.x + 0.08f,
+          y1 = fruit.y + 0.06f,
+          outEvents = ev,
+        )
+        slashed = true
+      } else {
+        engine.step(FruitSliceEngine.FIXED_DT, ev)
+        guard++
+      }
+    }
+    assertTrue("Expected non-bomb fruit to enter slice zone", slashed)
+    assertTrue(engine.snapshot.p1Score > 0)
+    assertTrue(engine.snapshot.primaryBoard.halves.size >= 2)
+    assertTrue(
+      ev.contains(FruitSliceSoundEvent.FRUIT_SPLAT) ||
+        ev.contains(FruitSliceSoundEvent.COMBO_OR_GOLD_SPLAT),
+    )
+
+    var g2 = 0
+    while (engine.snapshot.winnerIsP1 == null && g2 < 1500) {
+      engine.step(FruitSliceEngine.FIXED_DT, ev)
+      g2++
+    }
+    assertEquals(true, engine.snapshot.winnerIsP1)
+  }
+
+  @Test
+  fun derby_logicPuzzleSolvesTimedPhasesAndConcludesMatch() {
+    val engine = DerbyEngine()
+    engine.resetMatch(
+      DerbySettings(
+        gameMode = GameMode.TWO_PLAYER_LOCAL,
+        studyTimeSec = 2,
+        betTimeSec = 2,
+        targetRaces = 1,
+      ),
+      seed = 505L,
+    )
+    assertEquals(DerbyPhase.STUDY, engine.snapshot.phase)
+    assertTrue("Expected at least 4 logic clues", engine.snapshot.clues.size >= 4)
+    assertEquals(4, engine.snapshot.horses.size)
+
+    val ev = mutableListOf<DerbySoundEvent>()
+    var guard = 0
+    while (engine.snapshot.phase == DerbyPhase.STUDY && guard < 400) {
+      engine.step(DerbyEngine.FIXED_DT, ev)
+      guard++
+    }
+    assertEquals(DerbyPhase.BETTING, engine.snapshot.phase)
+    assertTrue(ev.contains(DerbySoundEvent.GATE_BELL))
+
+    engine.selectHorse(isP1 = true, horseIndex = 0)
+    engine.selectWager(isP1 = true, amount = 200)
+    assertTrue(engine.lockBet(isP1 = true, outEvents = ev))
+
+    engine.selectHorse(isP1 = false, horseIndex = 1)
+    engine.selectWager(isP1 = false, amount = 100)
+    assertTrue(engine.lockBet(isP1 = false, outEvents = ev))
+
+    // Locking both bets transitions straight into RACING
+    assertEquals(DerbyPhase.RACING, engine.snapshot.phase)
+
+    var g2 = 0
+    while (engine.snapshot.winnerIsP1 == null && g2 < 1500) {
+      engine.step(DerbyEngine.FIXED_DT, ev)
+      g2++
+    }
+    assertNotNull(engine.snapshot.winnerIsP1)
+    assertNotNull(engine.snapshot.lastWinnerHorseIndex)
+    assertTrue(ev.contains(DerbySoundEvent.RACE_FINISH))
+  }
+
+  @Test
+  fun frogger_oppositeStartsAndFirstToCrossAllFrogsWins() {
+    val engine = FroggerEngine()
+    engine.resetMatch(
+      FroggerSettings(
+        gameMode = GameMode.TWO_PLAYER_LOCAL,
+        variant = FroggerVariant.RIVER_AND_ROAD,
+        targetFrogs = 3,
+      ),
+      seed = 606L,
+    )
+    assertEquals(11, engine.snapshot.p1Frog.row)
+    assertEquals(1, engine.snapshot.p2Frog.row)
+    assertTrue(engine.snapshot.p1Frog.facingUp)
+    assertFalse(engine.snapshot.p2Frog.facingUp)
+
+    val ev = mutableListOf<FroggerSoundEvent>()
+    var steps = 0
+    while (engine.snapshot.winnerIsP1 == null && steps < 8000) {
+      val frog = engine.snapshot.p1Frog
+      if (frog.aliveRespawnTimer <= 0f) {
+        val curCol = frog.x.roundToInt().coerceIn(0, FroggerEngine.COLS - 1)
+        val curRow = frog.row
+        if (curRow == 1) {
+          val emptyPads = engine.snapshot.p1GoalPads.filter { !it.filled }
+          val targetCol = emptyPads.first().col
+          if (abs(curCol - targetCol) <= 1) {
+            engine.hop(isP1 = true, dx = 0, dy = -1, outEvents = ev)
+          } else {
+            val dx = if (targetCol > curCol) 1 else -1
+            engine.hop(isP1 = true, dx = dx, dy = 0, outEvents = ev)
+          }
+        } else {
+          val nextRow = (curRow - 1).coerceAtLeast(1)
+          val cx = frog.x + 0.5f
+          val kind = FroggerEngine.ROW_KINDS[nextRow]
+          val safeAhead =
+            when (kind) {
+              FroggerLaneKind.HIGHWAY ->
+                engine.snapshot.movers.none { m ->
+                  m.row == nextRow &&
+                    (cx in (m.x - 0.45f)..(m.x + m.width + 0.45f) ||
+                      cx in (m.x + m.vx * 0.15f - 0.45f)..(m.x + m.vx * 0.15f + m.width + 0.45f))
+                }
+              FroggerLaneKind.RIVER_LOGS ->
+                engine.snapshot.movers.any { m ->
+                  val fx = m.x + m.vx * 0.10f
+                  m.row == nextRow && cx in (fx + 0.25f)..(fx + m.width - 0.25f)
+                }
+              else -> true
+            }
+          if (safeAhead) {
+            engine.hop(isP1 = true, dx = 0, dy = -1, outEvents = ev)
+          }
+        }
+      }
+      engine.step(FroggerEngine.FIXED_DT, ev)
+      steps++
+    }
+    assertEquals(true, engine.snapshot.winnerIsP1)
+    assertEquals(3, engine.snapshot.p1Scored)
+    assertTrue(ev.contains(FroggerSoundEvent.PAD_GOAL))
+  }
+
+  @Test
+  fun bistro_coopPrepAndServeFulfillOrderShift() {
+    val engine = BistroEngine()
+    engine.resetMatch(
+      BistroSettings(
+        gameMode = GameMode.TWO_PLAYER_LOCAL,
+        variant = BistroVariant.ORDER_SHIFT,
+        targetOrders = 1,
+      ),
+      seed = 707L,
+    )
+    val ticket = engine.snapshot.orders.first()
+    val ev = mutableListOf<BistroSoundEvent>()
+
+    for (ing in ticket.recipe.ingredients) {
+      when (ing) {
+        KitchenItem.BUN, KitchenItem.CHEESE -> {
+          engine.p2GrabItem(ing, ev)
+          engine.addToPlate(isP1 = false)
+        }
+        KitchenItem.COOKED_PATTY -> {
+          engine.p2InteractGrill(ev)
+          repeat(220) { engine.step(BistroEngine.FIXED_DT, ev) }
+          engine.p2InteractGrill(ev)
+          engine.addToPlate(isP1 = false)
+        }
+        KitchenItem.CHOPPED_LETTUCE -> {
+          engine.p1InteractChop(KitchenItem.LETTUCE, ev)
+          repeat(100) { engine.step(BistroEngine.FIXED_DT, ev) }
+          engine.p1InteractChop(KitchenItem.LETTUCE, ev)
+          engine.addToPlate(isP1 = true)
+        }
+        KitchenItem.CHOPPED_TOMATO -> {
+          engine.p1InteractChop(KitchenItem.TOMATO, ev)
+          repeat(100) { engine.step(BistroEngine.FIXED_DT, ev) }
+          engine.p1InteractChop(KitchenItem.TOMATO, ev)
+          engine.addToPlate(isP1 = true)
+        }
+        else -> Unit
+      }
+    }
+
+    assertEquals(ticket.id, engine.snapshot.matchingOrderId)
+    assertTrue(engine.servePlate(ev))
+    assertEquals(1, engine.snapshot.ordersServed)
+    assertEquals(true, engine.snapshot.shiftCleared)
+    assertTrue(engine.snapshot.score >= ticket.recipe.basePoints)
+    assertTrue(ev.contains(BistroSoundEvent.SERVE_BELL))
+  }
+
+  @Test
+  fun harvest_coopSowWaterAndHarvestClearsSeasonQuota() {
+    val engine = HarvestEngine()
+    engine.resetMatch(
+      HarvestSettings(
+        gameMode = GameMode.TWO_PLAYER_LOCAL,
+        variant = HarvestVariant.SEASON_QUOTAS,
+        seasonTimeSec = 120,
+      ),
+      seed = 808L,
+    )
+    val ev = mutableListOf<HarvestSoundEvent>()
+    assertEquals(1, engine.snapshot.season)
+
+    // Season 1 needs 3 Wheat + 2 Carrot; plant plots 0..2 Wheat and 3..4 Carrot, water all 5
+    engine.selectP1Seed(CropKind.WHEAT)
+    for (i in 0..2) {
+      assertTrue(engine.p1TapPlot(i, ev))
+      assertTrue(engine.p2TapPlot(i, ev))
+    }
+    engine.selectP1Seed(CropKind.CARROT)
+    for (i in 3..4) {
+      assertTrue(engine.p1TapPlot(i, ev))
+      assertTrue(engine.p2TapPlot(i, ev))
+    }
+
+    var guard = 0
+    while (engine.snapshot.quotasCleared == 0 && guard < 2000) {
+      engine.step(HarvestEngine.FIXED_DT, ev)
+      // Keep plots watered, shoo any crow, harvest when ripe
+      engine.snapshot.plots.take(5).forEach { p ->
+        if (p.hasCrow) engine.p1TapPlot(p.index, ev)
+        if (p.isRipe) {
+          engine.p1TapPlot(p.index, ev)
+        } else if (p.crop != null && p.moisture < 0.4f) {
+          if (engine.snapshot.waterTank == 0) engine.refillWaterTank(ev)
+          engine.selectP2Tool(FarmTool.WATER)
+          engine.p2TapPlot(p.index, ev)
+        }
+      }
+      guard++
+    }
+    assertEquals(1, engine.snapshot.quotasCleared)
+    assertEquals(2, engine.snapshot.season)
+    assertEquals(5, engine.snapshot.totalHarvested)
+    assertTrue(ev.contains(HarvestSoundEvent.QUOTA_CLEARED))
+  }
+
+  @Test
+  fun slidePuzzle_identicalScrambleMultiSlideAndAStarCpuSolves() {
+    val engine = SlidePuzzleEngine()
+    engine.resetMatch(
+      SlidePuzzleSettings(
+        gameMode = GameMode.ONE_PLAYER_CPU,
+        variant = SlidePuzzleVariant.SPEED_SOLVE,
+        gridSize = SlideGridSize.MINI_3X3,
+        cpuDifficulty = com.example.model.CpuDifficulty.ACE,
+        targetRounds = 1,
+      ),
+      seed = 909L,
+    )
+    assertEquals(engine.snapshot.p1Board.tiles, engine.snapshot.p2Board.tiles)
+    assertTrue(engine.snapshot.p1Board.correctCount < 8)
+
+    // P1 slides a tile on same row/col as blank
+    val blankIdx = engine.snapshot.p1Board.tiles.indexOf(0)
+    val br = blankIdx / 3
+    val bc = blankIdx % 3
+    val slideIdx = if (bc > 0) br * 3 else br * 3 + 2
+    val ev = mutableListOf<SlideSoundEvent>()
+    assertTrue(engine.tapCell(isP1 = true, cellIndex = slideIdx, outEvents = ev))
+    assertEquals(1, engine.snapshot.p1Board.moves)
+    assertTrue(ev.contains(SlideSoundEvent.TILE_SLIDE))
+
+    // Step until CPU A* solver finishes 3x3 board
+    var guard = 0
+    while (engine.snapshot.winnerIsP1 == null && guard < 4000) {
+      engine.step(SlidePuzzleEngine.FIXED_DT, ev)
+      guard++
+    }
+    assertEquals(false, engine.snapshot.winnerIsP1)
+    assertEquals(1, engine.snapshot.p2Board.roundsWon)
+    assertTrue(ev.contains(SlideSoundEvent.BOARD_SOLVED))
+
+    // Verify 4x4 board deals identically and CPU plans/moves without stalling
+    engine.resetMatch(
+      SlidePuzzleSettings(
+        gameMode = GameMode.ONE_PLAYER_CPU,
+        variant = SlidePuzzleVariant.SPEED_SOLVE,
+        gridSize = SlideGridSize.CLASSIC_4X4,
+        cpuDifficulty = com.example.model.CpuDifficulty.ACE,
+        targetRounds = 1,
+      ),
+      seed = 910L,
+    )
+    assertEquals(16, engine.snapshot.p1Board.tiles.size)
+    assertEquals(engine.snapshot.p1Board.tiles, engine.snapshot.p2Board.tiles)
+    val ev4 = mutableListOf<SlideSoundEvent>()
+    repeat(120) { engine.step(SlidePuzzleEngine.FIXED_DT, ev4) }
+    assertTrue("Expected 4x4 CPU solver to execute moves", engine.snapshot.p2Board.moves > 0)
+  }
+
+  @Test
+  fun colorNumber_competitiveAndCoopPaintingScoreAndComplete() {
+    // 1) Competitive mode: P1 & P2 have independent identical canvases; wrong tap breaks streak & deducts; painting 100% wins
+    val comp = ColorNumberEngine()
+    comp.resetMatch(
+      ColorNumberSettings(
+        gameMode = GameMode.TWO_PLAYER_LOCAL,
+        variant = ColorNumberVariant.COMPETITIVE_RACE,
+        template = ColorArtTemplate.SAILBOAT,
+      ),
+      seed = 1001L,
+    )
+    assertNotNull(comp.snapshot.rivalCanvas)
+    assertEquals(100, comp.snapshot.primaryCanvas.totalCells)
+    assertEquals(comp.snapshot.primaryCanvas.targetNumbers, comp.snapshot.rivalCanvas!!.targetNumbers)
+
+    val ev = mutableListOf<ColorNumberSoundEvent>()
+    // Tap a cell matching color 2 while color 1 is selected -> mistake & penalty
+    val c2Idx = comp.snapshot.primaryCanvas.targetNumbers.indexOfFirst { it == 2 }
+    assertTrue(c2Idx >= 0)
+    assertFalse(comp.paintCell(isP1 = true, cellIndex = c2Idx, isDragStroke = false, outEvents = ev))
+    assertEquals(1, comp.snapshot.p1Painter.mistakes)
+    assertTrue(ev.contains(ColorNumberSoundEvent.WRONG_TAP))
+
+    // Paint every cell on P1's canvas by selecting each target color -> P1 wins at 100%
+    for (idx in comp.snapshot.primaryCanvas.targetNumbers.indices) {
+      val num = comp.snapshot.primaryCanvas.targetNumbers[idx]
+      comp.selectColor(isP1 = true, colorNumber = num)
+      assertTrue(comp.paintCell(isP1 = true, cellIndex = idx, isDragStroke = false, outEvents = ev))
+    }
+    assertEquals(true, comp.snapshot.winnerIsP1)
+    assertEquals(100, comp.snapshot.primaryCanvas.progressPct)
+    assertTrue(ev.contains(ColorNumberSoundEvent.COLOR_COMPLETE))
+
+    // 2) Co-Op Mural mode: single shared canvas (rivalCanvas == null), Studio Bot paints alongside P1
+    val coop = ColorNumberEngine()
+    coop.resetMatch(
+      ColorNumberSettings(
+        gameMode = GameMode.ONE_PLAYER_CPU,
+        variant = ColorNumberVariant.COOP_MURAL,
+        template = ColorArtTemplate.ROCKET,
+        cpuDifficulty = CpuDifficulty.ACE,
+        coOpTimeSec = 75,
+      ),
+      seed = 1002L,
+    )
+    assertNull(coop.snapshot.rivalCanvas)
+    val evCoop = mutableListOf<ColorNumberSoundEvent>()
+    repeat(180) { coop.step(ColorNumberEngine.FIXED_DT, evCoop) }
+    assertTrue("Expected Studio Bot to paint cells in Co-Op", coop.snapshot.p2Painter.paintedCount > 0)
+
+    // P1 paints remaining unpainted cells to finish the shared mural before timer expires
+    for (idx in coop.snapshot.primaryCanvas.targetNumbers.indices) {
+      if (coop.snapshot.winnerIsP1 != null) break
+      if (coop.snapshot.primaryCanvas.paintedByPlayer[idx] == 0) {
+        val num = coop.snapshot.primaryCanvas.targetNumbers[idx]
+        coop.selectColor(isP1 = true, colorNumber = num)
+        coop.paintCell(isP1 = true, cellIndex = idx, isDragStroke = false, outEvents = evCoop)
+      }
+    }
+    assertEquals(true, coop.snapshot.winnerIsP1)
+    assertEquals(100, coop.snapshot.primaryCanvas.progressPct)
+  }
+
+  @Test
+  fun mirrorLaser_beamReflectsSolvesAndStartsUnsolved() {
+    val engine = MirrorLaserEngine()
+    engine.resetMatch(
+      MirrorLaserSettings(
+        gameMode = GameMode.ONE_PLAYER_CPU,
+        variant = MirrorLaserVariant.OPTIC_SPRINT,
+        gridSize = MirrorGridSize.LAB_5X5,
+        cpuDifficulty = CpuDifficulty.ACE,
+        targetRounds = 1,
+      ),
+      seed = 1101L,
+    )
+    assertFalse("Initial dealt puzzle must start unsolved", engine.snapshot.p1Board.hitsGoal)
+    assertEquals(engine.snapshot.p1Board.cells, engine.snapshot.p2Board.cells)
+    assertEquals(engine.snapshot.p1Board.emitterDir, engine.snapshot.p2Board.emitterDir)
+    assertTrue("Emitter should cast a multi-point beam immediately", engine.snapshot.p1Board.beamPath.size >= 2)
+
+    val ev = mutableListOf<MirrorSoundEvent>()
+    var guard = 0
+    while (engine.snapshot.winnerIsP1 == null && guard < 3000) {
+      engine.step(MirrorLaserEngine.FIXED_DT, ev)
+      guard++
+    }
+    assertEquals(false, engine.snapshot.winnerIsP1)
+    assertEquals(1, engine.snapshot.p2Board.roundsWon)
+    assertTrue(ev.contains(MirrorSoundEvent.MIRROR_FLIP))
+    assertTrue(ev.contains(MirrorSoundEvent.BEAM_GOAL))
+
+    // Also verify 6x6 Photon Rush deals validly and completes when timer expires
+    val rush = MirrorLaserEngine()
+    rush.resetMatch(
+      MirrorLaserSettings(
+        gameMode = GameMode.ONE_PLAYER_CPU,
+        variant = MirrorLaserVariant.PHOTON_RUSH,
+        gridSize = MirrorGridSize.PRISM_6X6,
+        cpuDifficulty = CpuDifficulty.ACE,
+        rushTimeSec = 2,
+      ),
+      seed = 1102L,
+    )
+    assertEquals(6, rush.snapshot.p1Board.dim)
+    assertFalse(rush.snapshot.p1Board.hitsGoal)
+    val evRush = mutableListOf<MirrorSoundEvent>()
+    var g2 = 0
+    while (rush.snapshot.winnerIsP1 == null && g2 < 600) {
+      rush.step(MirrorLaserEngine.FIXED_DT, evRush)
+      g2++
+    }
+    assertNotNull(rush.snapshot.winnerIsP1)
+  }
+
+  @Test
+  fun bistro_singlePlayerFullKitchenAndClearActions() {
+    val engine = BistroEngine()
+    engine.resetMatch(
+      BistroSettings(
+        gameMode = GameMode.ONE_PLAYER_CPU,
+        variant = BistroVariant.ORDER_SHIFT,
+        cpuDifficulty = CpuDifficulty.ROOKIE,
+        targetOrders = 1,
+      ),
+      seed = 711L,
+    )
+    assertEquals(GameMode.ONE_PLAYER_CPU, engine.snapshot.gameMode)
+    assertTrue(engine.snapshot.sousChefStatus.isNotBlank())
+
+    val ev = mutableListOf<BistroSoundEvent>()
+    // 1P can grab Bun directly and clear hand with clearHeldOnly
+    engine.p1GrabItem(KitchenItem.BUN)
+    assertEquals(KitchenItem.BUN, engine.snapshot.p1Held)
+    engine.clearHeldOnly(isP1 = true)
+    assertNull(engine.snapshot.p1Held)
+
+    // Grab Bun again, plate it, then clearPlateOnly without affecting held item
+    engine.p1GrabItem(KitchenItem.BUN)
+    engine.addToPlate(isP1 = true)
+    assertEquals(listOf(KitchenItem.BUN), engine.snapshot.plateItems)
+    engine.p1GrabItem(KitchenItem.CHEESE)
+    engine.clearPlateOnly()
+    assertTrue(engine.snapshot.plateItems.isEmpty())
+    assertEquals(KitchenItem.CHEESE, engine.snapshot.p1Held)
+    engine.clearHeldOnly(isP1 = true)
+
+    // Verify 1P can operate the grill directly when grill finishes cooking
+    engine.p1InteractGrill(ev)
+    var gWait = 0
+    while (!engine.snapshot.grill.ready && gWait < 220) {
+      engine.step(BistroEngine.FIXED_DT, ev)
+      gWait++
+    }
+    assertTrue(engine.snapshot.grill.ready)
+    engine.p1InteractGrill(ev)
+    assertEquals(KitchenItem.COOKED_PATTY, engine.snapshot.p1Held)
+    engine.clearHeldOnly(isP1 = true)
+    engine.clearPlateOnly()
+
+    // Complete first order from P1 side in 1P mode (skipping items already plated by Sous Chef)
+    val ticket = engine.snapshot.orders.first()
+    for (ing in ticket.recipe.ingredients) {
+      if (engine.snapshot.plateItems.contains(ing)) continue
+      when (ing) {
+        KitchenItem.BUN, KitchenItem.CHEESE -> {
+          engine.p1GrabItem(ing)
+          engine.addToPlate(isP1 = true)
+        }
+        KitchenItem.COOKED_PATTY -> {
+          if (!engine.snapshot.grill.ready && engine.snapshot.grill.activeItem == null) {
+            engine.p1InteractGrill(ev)
+          }
+          var pGuard = 0
+          while (!engine.snapshot.grill.ready && !engine.snapshot.plateItems.contains(KitchenItem.COOKED_PATTY) && pGuard < 220) {
+            engine.step(BistroEngine.FIXED_DT, ev)
+            pGuard++
+          }
+          if (!engine.snapshot.plateItems.contains(KitchenItem.COOKED_PATTY) && engine.snapshot.grill.ready) {
+            engine.p1InteractGrill(ev)
+            engine.addToPlate(isP1 = true)
+          }
+        }
+        KitchenItem.CHOPPED_LETTUCE -> {
+          engine.p1InteractChop(KitchenItem.LETTUCE, ev)
+          var cGuard = 0
+          while (!engine.snapshot.chopBoard.ready && cGuard < 110) {
+            engine.step(BistroEngine.FIXED_DT, ev)
+            cGuard++
+          }
+          engine.p1InteractChop(KitchenItem.LETTUCE, ev)
+          engine.addToPlate(isP1 = true)
+        }
+        KitchenItem.CHOPPED_TOMATO -> {
+          engine.p1InteractChop(KitchenItem.TOMATO, ev)
+          var cGuard = 0
+          while (!engine.snapshot.chopBoard.ready && cGuard < 110) {
+            engine.step(BistroEngine.FIXED_DT, ev)
+            cGuard++
+          }
+          engine.p1InteractChop(KitchenItem.TOMATO, ev)
+          engine.addToPlate(isP1 = true)
+        }
+        else -> Unit
+      }
+    }
+    assertEquals(ticket.id, engine.snapshot.matchingOrderId)
+    assertTrue(engine.servePlate(ev))
+    assertEquals(1, engine.snapshot.ordersServed)
+    assertEquals(true, engine.snapshot.shiftCleared)
   }
 }
