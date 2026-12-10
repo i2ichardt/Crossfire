@@ -407,27 +407,12 @@ class GauntletEngine(initialSettings: GauntletSettings = GauntletSettings()) {
     val lookX = p2.x + (if (d > 0.001f) dx / d else 1f) * 0.075f
     val lookY = p2.y + (if (d > 0.001f) dy / d else 0f) * 0.075f
     val dangerAhead = hitsAnyHazard(lookX, lookY)
-    val cautionRate =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.45f
-        CpuDifficulty.CHALLENGER -> 0.80f
-        CpuDifficulty.ACE -> 0.98f
-      }
+    val cautionRate = settings.cpuDifficulty.lerp(0.28f, 0.98f)
     val shouldPause = dangerAhead && rng.nextFloat() < cautionRate
 
     p2.cpuJitter += dt * 4.5f
-    val jitterAmt =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.24f
-        CpuDifficulty.CHALLENGER -> 0.10f
-        CpuDifficulty.ACE -> 0.03f
-      }
-    val speedScale =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.72f
-        CpuDifficulty.CHALLENGER -> 0.86f
-        CpuDifficulty.ACE -> 0.98f
-      }
+    val jitterAmt = settings.cpuDifficulty.lerp(0.30f, 0.03f)
+    val speedScale = settings.cpuDifficulty.lerp(0.62f, 0.98f)
 
     if (shouldPause || d < 0.005f) {
       p2.stickX = 0f

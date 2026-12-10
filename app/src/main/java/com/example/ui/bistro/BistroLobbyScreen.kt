@@ -49,10 +49,10 @@ import com.example.model.BistroPaletteId
 import com.example.model.BistroSettings
 import com.example.model.BistroStats
 import com.example.model.BistroVariant
-import com.example.model.CpuDifficulty
 import com.example.model.GameMode
 import com.example.ui.boardgames.OptionSectionCard
 import com.example.ui.boardgames.SelectablePill
+import com.example.ui.components.CpuDifficultySlider
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 
@@ -205,17 +205,13 @@ fun BistroLobbyScreen(
 
       item {
         OptionSectionCard(title = "SOUS-CHEF AI SKILL", borderColor = pal.p2Apron) {
-          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CpuDifficulty.entries.forEach { diff ->
-              SelectablePill(
-                label = diff.displayName.uppercase(),
-                selected = settings.cpuDifficulty == diff,
-                accent = pal.p2Apron,
-                onClick = { onUpdateSettings(settings.copy(cpuDifficulty = diff)) },
-                modifier = Modifier.weight(1f),
-              )
-            }
-          }
+          CpuDifficultySlider(
+            difficulty = settings.cpuDifficulty,
+            onSelectDifficulty = { onUpdateSettings(settings.copy(cpuDifficulty = it)) },
+            accentColor = pal.p2Apron,
+            title = "SKILL LEVEL",
+            testTagPrefix = "bistro",
+          )
         }
       }
 

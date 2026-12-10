@@ -59,10 +59,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.model.CpuDifficulty
 import com.example.model.GameMode
 import com.example.model.NascarFuelMode
 import com.example.model.NascarPaletteId
+import com.example.ui.components.CpuDifficultySlider
 import com.example.model.NascarSettings
 import com.example.model.NascarStats
 import com.example.model.NascarTrackId
@@ -212,39 +212,14 @@ fun NascarLobbyScreen(
             }
 
             Spacer(Modifier.height(10.dp))
-            Text("PACK DIFFICULTY", style = MaterialTheme.typography.labelSmall, color = Color(0xFFBAC4D0))
-            Spacer(Modifier.height(6.dp))
-
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              CpuDifficulty.entries.forEach { diff ->
-                val active = settings.cpuDifficulty == diff
-                Box(
-                  modifier =
-                    Modifier
-                      .weight(1f)
-                      .minimumInteractiveComponentSize()
-                      .clip(RoundedCornerShape(10.dp))
-                      .background(if (active) palette.p1CarColor.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.45f))
-                      .border(
-                        width = if (active) 1.6.dp else 1.dp,
-                        color = if (active) palette.p1CarColor else palette.wallAccent.copy(alpha = 0.35f),
-                        shape = RoundedCornerShape(10.dp),
-                      )
-                      .clickable { onUpdateSettings(settings.copy(cpuDifficulty = diff)) }
-                      .padding(vertical = 8.dp),
-                  contentAlignment = Alignment.Center,
-                ) {
-                  Text(
-                    text = diff.displayName.uppercase(),
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp),
-                    color = if (active) palette.p1CarColor else Color(0xFFBAC4D0),
-                  )
-                }
-              }
-            }
+            CpuDifficultySlider(
+              difficulty = settings.cpuDifficulty,
+              onSelectDifficulty = { onUpdateSettings(settings.copy(cpuDifficulty = it)) },
+              accentColor = palette.p1CarColor,
+              title = "PACK DIFFICULTY",
+              labelColor = Color(0xFFBAC4D0),
+              testTagPrefix = "nascar",
+            )
 
             Spacer(Modifier.height(12.dp))
 

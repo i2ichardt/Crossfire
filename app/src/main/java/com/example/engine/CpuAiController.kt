@@ -111,19 +111,16 @@ class CpuAiController {
     val minAmmoToFire =
       when {
         urgentDefense -> 1
-        difficulty == CpuDifficulty.ROOKIE -> 4
-        difficulty == CpuDifficulty.CHALLENGER -> 3
+        difficulty.level <= 3 -> 4
+        difficulty.level <= 7 -> 3
         else -> 2
       }
 
     if (aligned && cpuAmmo >= minAmmoToFire && burstCooldownSec <= 0f) {
       if (engine.tryFire(isP1 = false, events = events)) {
         val jitterDelay =
-          when (difficulty) {
-            CpuDifficulty.ROOKIE -> 0.12f + Random.nextFloat() * 0.18f
-            CpuDifficulty.CHALLENGER -> 0.04f + Random.nextFloat() * 0.08f
-            CpuDifficulty.ACE -> if (urgentDefense) 0f else 0.02f
-          }
+          if (difficulty == CpuDifficulty.ACE && urgentDefense) 0f
+          else difficulty.lerp(0.24f, 0.02f) + Random.nextFloat() * difficulty.lerp(0.24f, 0.02f)
         burstCooldownSec = max(difficulty.minFireIntervalSec, ArenaGeometry.FIRE_COOLDOWN_SEC + jitterDelay)
       }
     }

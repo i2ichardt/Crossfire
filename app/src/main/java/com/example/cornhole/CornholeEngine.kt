@@ -466,18 +466,8 @@ class CornholeEngine(initialSettings: CornholeSettings = CornholeSettings()) {
   }
 
   private fun performCpuThrow(events: MutableList<CornholeSoundEvent>) {
-    val aimSpreadX =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.11f
-        CpuDifficulty.CHALLENGER -> 0.055f
-        CpuDifficulty.ACE -> 0.022f
-      }
-    val speedSpread =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.18f
-        CpuDifficulty.CHALLENGER -> 0.09f
-        CpuDifficulty.ACE -> 0.04f
-      }
+    val aimSpreadX = settings.cpuDifficulty.lerp(0.16f, 0.022f)
+    val speedSpread = settings.cpuDifficulty.lerp(0.26f, 0.04f)
 
     // Target either the hole or slightly short of the hole so it slides in
     val targetX = boardX + (rng.nextFloat() * 2f - 1f) * aimSpreadX

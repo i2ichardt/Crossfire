@@ -208,11 +208,20 @@ class CheckersEngine {
     if (legal.isEmpty()) return null
     if (legal.size == 1) return legal.first()
 
-    return when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> legal.random()
-      CpuDifficulty.CHALLENGER -> bestMoveMinimax(depth = 2)
-      CpuDifficulty.ACE -> bestMoveMinimax(depth = 4)
+    val level = settings.cpuDifficulty.level
+    if (level <= 3) {
+      return if (level == 3 && kotlin.random.Random.nextFloat() < 0.35f) bestMoveMinimax(depth = 1) else legal.random()
     }
+    if (level == 4 && kotlin.random.Random.nextFloat() < 0.45f) {
+      return legal.random()
+    }
+    val depth =
+      when {
+        level <= 5 -> 2
+        level <= 8 -> 3
+        else -> 4
+      }
+    return bestMoveMinimax(depth = depth)
   }
 
   private fun bestMoveMinimax(depth: Int): CheckersMove {

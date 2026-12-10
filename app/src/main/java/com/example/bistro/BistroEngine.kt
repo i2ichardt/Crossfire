@@ -427,11 +427,7 @@ class BistroEngine {
   }
 
   private fun computeCpuDelay(): Float =
-    when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> 1.15f
-      CpuDifficulty.CHALLENGER -> 0.72f
-      CpuDifficulty.ACE -> 0.42f
-    }
+    settings.cpuDifficulty.lerp(1.45f, 0.42f)
 
   private fun stepSousChefCpu(outEvents: MutableList<BistroSoundEvent>) {
     val active = orders.firstOrNull() ?: return
@@ -468,8 +464,8 @@ class BistroEngine {
       return
     }
 
-    // If plate already matches an order and P1 hasn't rung bell, Sous-Chef rings serve bell on Challenger/Ace!
-    if (findMatchingTicket() != null && settings.cpuDifficulty != CpuDifficulty.ROOKIE) {
+    // If plate already matches an order and P1 hasn't rung bell, Sous-Chef rings serve bell at Lv 5+
+    if (findMatchingTicket() != null && settings.cpuDifficulty.level >= 5) {
       servePlate(outEvents)
       sousChefStatus = "Served Dish!"
       return

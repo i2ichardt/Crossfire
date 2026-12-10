@@ -339,11 +339,7 @@ class SlidePuzzleEngine {
   }
 
   private fun computeCpuDelay(): Float =
-    when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> 0.85f
-      CpuDifficulty.CHALLENGER -> 0.50f
-      CpuDifficulty.ACE -> 0.28f
-    }
+    settings.cpuDifficulty.lerp(1.45f, 0.28f)
 
   private fun stepCpuSlide(outEvents: MutableList<SlideSoundEvent>) {
     if (cpuPlannedPath.isEmpty()) {

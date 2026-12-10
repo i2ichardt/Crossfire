@@ -475,12 +475,7 @@ class SolitaireEngine(initialSettings: SolitaireSettings = SolitaireSettings()) 
 
     // Step CPU solver in 1P mode
     if (winnerIsP1 == null && settings.gameMode == GameMode.ONE_PLAYER_CPU && !p2.autoFinishing) {
-      val interval =
-        when (settings.cpuDifficulty) {
-          CpuDifficulty.ROOKIE -> 1.55f
-          CpuDifficulty.CHALLENGER -> 0.88f
-          CpuDifficulty.ACE -> 0.44f
-        }
+      val interval = settings.cpuDifficulty.lerp(2.45f, 0.44f)
       cpuTimer -= dt
       if (cpuTimer <= 0f) {
         cpuTimer = interval

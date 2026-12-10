@@ -222,12 +222,7 @@ class DotLinkEngine {
     }
   }
 
-  private fun cpuInterval(): Float =
-    when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> 2.1f
-      CpuDifficulty.CHALLENGER -> 1.35f
-      CpuDifficulty.ACE -> 0.85f
-    }
+  private fun cpuInterval(): Float = settings.cpuDifficulty.lerp(3.2f, 0.85f)
 
   private fun findBestCpuChain(grid: IntArray): Pair<List<Int>, Boolean> {
     // Find all 4-cell square loops first
@@ -244,21 +239,17 @@ class DotLinkEngine {
         }
       }
     }
-    if (loopCandidates.isNotEmpty() && settings.cpuDifficulty != CpuDifficulty.ROOKIE) {
+    if (loopCandidates.isNotEmpty() && settings.cpuDifficulty.level >= 5 && rng.nextFloat() < settings.cpuDifficulty.lerp(0.25f, 1.0f)) {
       return loopCandidates.first() to true
     }
 
-    // Greedy DFS from random cells for longest matching chain
+    // Greedy DFS from sample cells for longest matching chain
     var bestChain: List<Int> = emptyList()
-    val tries =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 5
-        CpuDifficulty.CHALLENGER -> 14
-        CpuDifficulty.ACE -> 36
-      }
+    val tries = settings.cpuDifficulty.lerp(3f, 36f).toInt().coerceAtLeast(3)
+    val maxLen = settings.cpuDifficulty.lerp(3f, 10f).toInt().coerceIn(3, 10)
     for (i in 0 until tries) {
-      val start = if (settings.cpuDifficulty == CpuDifficulty.ACE) i % (SIZE * SIZE) else rng.nextInt(SIZE * SIZE)
-      val built = greedyWalk(grid, start, maxLen = if (settings.cpuDifficulty == CpuDifficulty.ROOKIE) 4 else 10)
+      val start = if (settings.cpuDifficulty.level >= 9) i % (SIZE * SIZE) else rng.nextInt(SIZE * SIZE)
+      val built = greedyWalk(grid, start, maxLen = maxLen)
       if (built.size > bestChain.size) {
         bestChain = built
       }

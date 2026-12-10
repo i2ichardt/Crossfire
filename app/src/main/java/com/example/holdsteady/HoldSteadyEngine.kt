@@ -57,12 +57,9 @@ class HoldSteadyEngine(initialSettings: HoldSteadySettings = HoldSteadySettings(
   }
 
   private fun rollCpuStamina() {
-    cpuReleaseAtSec =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 5.0f + Random.nextFloat() * 6.0f
-        CpuDifficulty.CHALLENGER -> 9.0f + Random.nextFloat() * 9.0f
-        CpuDifficulty.ACE -> 14.0f + Random.nextFloat() * 14.0f
-      }
+    val minSec = settings.cpuDifficulty.lerp(3.0f, 14.0f)
+    val spanSec = settings.cpuDifficulty.lerp(4.0f, 14.0f)
+    cpuReleaseAtSec = minSec + Random.nextFloat() * spanSec
   }
 
   fun setPlayerTouch(

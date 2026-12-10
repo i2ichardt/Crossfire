@@ -44,6 +44,11 @@ enum class ArcadeGame {
   SLIDE_PUZZLE,
   COLOR_BY_NUMBER,
   MIRROR_LASER,
+  MINI_GOLF,
+  BOWLING,
+  MEMORY_MATCH,
+  KING_GUARD,
+  FIVE_CARD_MONTY,
 }
 
 enum class CombatMapId(

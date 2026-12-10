@@ -399,12 +399,7 @@ class PlumberDashEngine(initialSettings: PlumberDashSettings = PlumberDashSettin
 
     val px = p2.playerX
     val right = px + PLAYER_W
-    val lookDist =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.24f
-        CpuDifficulty.CHALLENGER -> 0.31f
-        CpuDifficulty.ACE -> 0.36f
-      }
+    val lookDist = settings.cpuDifficulty.lerp(0.20f, 0.36f)
 
     // Check if there is a pit ahead (no ground segment covers right + 0.14f)
     val groundAheadX = right + 0.13f
@@ -421,9 +416,9 @@ class PlumberDashEngine(initialSettings: PlumberDashSettings = PlumberDashSettin
           it.alive && it.x > px && it.x < right + lookDist && abs(it.y - p2.playerY) < 0.20f
         }
 
-    // Ace CPU also jumps up to hit nearby ?-blocks overhead
+    // High-level CPU also jumps up to hit nearby ?-blocks overhead
     val qBlockAbove =
-      settings.cpuDifficulty == CpuDifficulty.ACE &&
+      settings.cpuDifficulty.level >= 8 &&
         p2.isGrounded &&
         p2.platforms.any {
           it.kind == PlatformKind.QUESTION_BLOCK &&
@@ -431,22 +426,12 @@ class PlumberDashEngine(initialSettings: PlumberDashSettings = PlumberDashSettin
             it.y < p2.playerY
         }
 
-    val skipChance =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.18f
-        CpuDifficulty.CHALLENGER -> 0.05f
-        CpuDifficulty.ACE -> 0f
-      }
+    val skipChance = settings.cpuDifficulty.lerp(0.30f, 0f)
 
     if ((!hasGroundAhead && p2.isGrounded) || hazardAhead || qBlockAbove) {
       if (rng.nextFloat() >= skipChance) {
         tryTriggerJump(p2, events)
-        cpuReactionCooldown =
-          when (settings.cpuDifficulty) {
-            CpuDifficulty.ROOKIE -> 0.30f
-            CpuDifficulty.CHALLENGER -> 0.18f
-            CpuDifficulty.ACE -> 0.10f
-          }
+        cpuReactionCooldown = settings.cpuDifficulty.lerp(0.45f, 0.10f)
       }
     }
   }

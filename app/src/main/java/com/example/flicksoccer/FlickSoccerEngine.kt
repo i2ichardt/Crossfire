@@ -266,22 +266,12 @@ class FlickSoccerEngine(initialSettings: FlickSoccerSettings = FlickSoccerSettin
     val dx = aimPointX - chosen.x
     val dy = aimPointY - chosen.y
     val dist = hypot(dx, dy).coerceAtLeast(0.05f)
-    val jitter =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.24f
-        CpuDifficulty.CHALLENGER -> 0.10f
-        CpuDifficulty.ACE -> 0.03f
-      }
+    val jitter = settings.cpuDifficulty.lerp(0.35f, 0.03f)
     val ang = atan2(dy, dx) + (rng.nextFloat() - 0.5f) * jitter * 2f
     val speed = ((dist * 3.1f) + 0.85f).coerceIn(1.05f, MAX_FLICK_SPEED)
 
     flickStriker(isP1 = false, strikerIndex = chosen.index, vx = cos(ang) * speed, vy = sin(ang) * speed, events = events)
-    cpuCooldown =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 1.15f
-        CpuDifficulty.CHALLENGER -> 0.72f
-        CpuDifficulty.ACE -> 0.48f
-      }
+    cpuCooldown = settings.cpuDifficulty.lerp(1.65f, 0.48f)
   }
 
   private fun stepPhysics(dt: Float, events: MutableList<FlickSoccerSoundEvent>) {

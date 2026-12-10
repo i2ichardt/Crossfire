@@ -132,8 +132,8 @@ class CombatCpuAi {
       }
     }
 
-    // Dodge incoming enemy shells on Challenger & Ace only if dodge direction is open
-    if (difficulty != CpuDifficulty.ROOKIE && unstickTimerSec <= 0f) {
+    // Dodge incoming enemy shells starting from level 4+ only if dodge direction is open
+    if (difficulty.level >= 4 && unstickTimerSec <= 0f) {
       val incoming =
         engine.shells.firstOrNull { s ->
           s.ownerIsP1 && hypot(s.x - cpu.x, s.y - cpu.y) < 0.26f
@@ -154,34 +154,24 @@ class CombatCpuAi {
     // Convert desired world direction into P2's rotated local stick vector (local = -world)
     val wx = sin(desiredAngle)
     val wy = -cos(desiredAngle)
-    engine.setStickInput(isP1 = false, localX = -wx, localY = -wy, mag = driveMag)
+    engine.setStickInput(isP1 = false, localX = -wx, localY = -wy, mag = driveMag * difficulty.lerp(0.76f, 1.0f))
 
     // Decide whether to fire
     val angleErr = abs(normalizeAngle(directAngle - cpu.angleRad))
-    val fireThreshold =
-      when (difficulty) {
-        CpuDifficulty.ROOKIE -> 0.35f
-        CpuDifficulty.CHALLENGER -> 0.22f
-        CpuDifficulty.ACE -> 0.14f
-      }
+    val fireThreshold = difficulty.lerp(0.45f, 0.14f)
 
     val forwardShotClear = rayWallDistance(cpu.x, cpu.y, cpu.angleRad, engine.walls)
     val shouldFireDirect = hasClearLos && angleErr < fireThreshold
     val shouldFireBank =
       ricochetEnabled &&
-        difficulty == CpuDifficulty.ACE &&
+        difficulty.level >= 8 &&
         !hasClearLos &&
         angleErr < 0.55f &&
         forwardShotClear > 0.16f
 
     if ((shouldFireDirect || shouldFireBank) && fireDelaySec <= 0f) {
       if (engine.tryFire(isP1 = false, events = events)) {
-        fireDelaySec =
-          when (difficulty) {
-            CpuDifficulty.ROOKIE -> 0.65f + Random.nextFloat() * 0.45f
-            CpuDifficulty.CHALLENGER -> 0.36f + Random.nextFloat() * 0.22f
-            CpuDifficulty.ACE -> 0.28f
-          }
+        fireDelaySec = difficulty.lerp(0.95f, 0.28f) + Random.nextFloat() * difficulty.lerp(0.55f, 0.0f)
       }
     }
   }

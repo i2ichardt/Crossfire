@@ -168,18 +168,8 @@ class SimonBlitzEngine(initialSettings: SimonBlitzSettings = SimonBlitzSettings(
       } else {
         "RACE THE CLOCK — ECHO NOW!"
       }
-    cpuStepTimer =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.54f
-        CpuDifficulty.CHALLENGER -> 0.36f
-        CpuDifficulty.ACE -> 0.24f
-      }
-    val errChance =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.28f
-        CpuDifficulty.CHALLENGER -> 0.14f
-        CpuDifficulty.ACE -> 0.04f
-      }
+    cpuStepTimer = settings.cpuDifficulty.lerp(0.76f, 0.24f)
+    val errChance = settings.cpuDifficulty.lerp(0.36f, 0.04f)
     cpuWillBlunderAtStep =
       if (rng.nextFloat() < errChance) rng.nextInt(expectedSequence.size) else -1
   }
@@ -318,12 +308,7 @@ class SimonBlitzEngine(initialSettings: SimonBlitzSettings = SimonBlitzSettings(
         if (settings.gameMode == GameMode.ONE_PLAYER_CPU && !p2Failed && p2Step < expectedSequence.size) {
           cpuStepTimer -= dt
           if (cpuStepTimer <= 0f) {
-            val baseInterval =
-              when (settings.cpuDifficulty) {
-                CpuDifficulty.ROOKIE -> 0.56f
-                CpuDifficulty.CHALLENGER -> 0.36f
-                CpuDifficulty.ACE -> 0.24f
-              }
+            val baseInterval = settings.cpuDifficulty.lerp(0.76f, 0.24f)
             cpuStepTimer = (baseInterval * (0.85f + rng.nextFloat() * 0.35f)).coerceAtLeast(0.16f)
             val intended = expectedSequence[p2Step]
             val chosen =

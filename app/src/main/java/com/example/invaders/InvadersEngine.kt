@@ -294,18 +294,13 @@ class InvadersEngine(initialSettings: InvadersSettings = InvadersSettings()) {
         .filter { it.isEnemy && it.y > 0.45f && abs(it.x - sector.p2X) < 0.08f }
         .minByOrNull { SHIP_Y - it.y }
 
-    val speedSkill =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.65f
-        CpuDifficulty.CHALLENGER -> 0.85f
-        CpuDifficulty.ACE -> 1.0f
-      }
+    val speedSkill = settings.cpuDifficulty.lerp(0.50f, 1.0f)
 
     val desiredX: Float =
-      if (incoming != null && settings.cpuDifficulty != CpuDifficulty.ROOKIE) {
+      if (incoming != null && settings.cpuDifficulty.level >= 5) {
         if (incoming.x < sector.p2X) (sector.p2X + 0.14f).coerceAtMost(0.92f)
         else (sector.p2X - 0.14f).coerceAtLeast(0.08f)
-      } else if (sector.ufoX != null && settings.cpuDifficulty != CpuDifficulty.ROOKIE) {
+      } else if (sector.ufoX != null && settings.cpuDifficulty.level >= 4) {
         sector.ufoX!!
       } else {
         val targetAlien =
@@ -323,12 +318,7 @@ class InvadersEngine(initialSettings: InvadersSettings = InvadersSettings()) {
       sector.p2X = (sector.p2X + step).coerceIn(0.06f, 0.94f)
     }
 
-    val fireChance =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.45f
-        CpuDifficulty.CHALLENGER -> 0.78f
-        CpuDifficulty.ACE -> 0.98f
-      }
+    val fireChance = settings.cpuDifficulty.lerp(0.28f, 0.98f)
     sector.p2Firing = (sector.aliens.isNotEmpty() || sector.ufoX != null) && rng.nextFloat() < fireChance
   }
 

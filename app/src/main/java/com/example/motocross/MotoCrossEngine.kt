@@ -373,12 +373,7 @@ class MotoCrossEngine {
 
     // Determine desired lane based on upcoming feature
     if (cpu.aiDecisionTimer <= 0f) {
-      cpu.aiDecisionTimer =
-        when (settings.cpuDifficulty) {
-          CpuDifficulty.ROOKIE -> 0.36f
-          CpuDifficulty.CHALLENGER -> 0.22f
-          CpuDifficulty.ACE -> 0.12f
-        }
+      cpu.aiDecisionTimer = settings.cpuDifficulty.lerp(0.55f, 0.12f)
 
       val upcoming =
         features.filter { f ->
@@ -411,12 +406,7 @@ class MotoCrossEngine {
     }
 
     cpu.gasHeld = true
-    val heatCap =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.58f
-        CpuDifficulty.CHALLENGER -> 0.78f
-        CpuDifficulty.ACE -> 0.90f
-      }
+    val heatCap = settings.cpuDifficulty.lerp(0.44f, 0.90f)
     cpu.turboHeld = cpu.overheatedTimer <= 0f && cpu.heat < heatCap
 
     // Mid-air attitude leveling

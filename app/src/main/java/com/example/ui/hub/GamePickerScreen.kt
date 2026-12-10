@@ -121,6 +121,16 @@ import com.example.model.ColorNumberPaletteId
 import com.example.model.ColorNumberStats
 import com.example.model.MirrorLaserPaletteId
 import com.example.model.MirrorLaserStats
+import com.example.model.MiniGolfPaletteId
+import com.example.model.MiniGolfStats
+import com.example.model.BowlingPaletteId
+import com.example.model.BowlingStats
+import com.example.model.MemoryMatchStats
+import com.example.model.MemoryPaletteId
+import com.example.model.KingGuardPaletteId
+import com.example.model.KingGuardStats
+import com.example.model.FiveCardMontyStats
+import com.example.model.MontyPaletteId
 import com.example.nascar.NascarGeometry
 import com.example.nascar.NascarTrackRegistry
 import com.example.ui.theme.LocalArenaPalette
@@ -170,6 +180,11 @@ data class HubStatsBundle(
   val slidePuzzle: SlidePuzzleStats,
   val colorNumber: ColorNumberStats,
   val mirrorLaser: MirrorLaserStats,
+  val miniGolf: MiniGolfStats,
+  val bowling: BowlingStats,
+  val memoryMatch: MemoryMatchStats,
+  val kingGuard: KingGuardStats,
+  val fiveCardMonty: FiveCardMontyStats,
 )
 
 @Composable
@@ -196,7 +211,7 @@ fun GamePickerScreen(
         Column {
           Text("ARCADE DUEL HUB", style = MaterialTheme.typography.displayMedium, color = palette.textPrimary)
           Text(
-            "40 tabletop, puzzle, co-op studio/farm & split-screen duel games — 1P vs CPU/AI or 2P local",
+            "45 tabletop, puzzle, co-op, survival & split-screen duel games — 1P vs CPU/AI or 2P local",
             style = MaterialTheme.typography.bodyLarge,
             color = palette.textSecondary,
           )
@@ -961,6 +976,101 @@ fun GamePickerScreen(
           badge = { MirrorLaserPreviewBadge(Modifier.size(80.dp)) },
         )
       }
+
+      // 41. Putt Rivals (Mini Golf)
+      item {
+        val mg = MiniGolfPaletteId.AUGUSTA_GARDEN
+        ArcadeGameCard(
+          title = "PUTT RIVALS GOLF",
+          description = "Competitive slingshot Mini Golf across 9 obstacle holes! Switch anytime between Pass & Play or 180° Rotate-to-Face turns.",
+          leftStat = "ACES ${stats.miniGolf.holesInOne} · ROUNDS ${stats.miniGolf.totalMatches}",
+          rightStat = "P1 ${stats.miniGolf.p1Wins} · P2 ${stats.miniGolf.p2Wins} · CPU ${stats.miniGolf.cpuWins}",
+          buttonLabel = "TEE OFF PUTT RIVALS",
+          testTag = "pick_mini_golf_button",
+          bgTop = mg.roughBg,
+          bgBottom = mg.fairwayGreen,
+          accent = mg.flagGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.MINI_GOLF) },
+          badge = { MiniGolfPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 42. Strike Duel (Bowling)
+      item {
+        val bw = BowlingPaletteId.COSMIC_LANES
+        ArcadeGameCard(
+          title = "STRIKE DUEL BOWLING",
+          description = "10-pin physics bowling with lane aim, hook spin, strikes/spares & Bumper Rails! Includes Pass & Play or 180° Rotate-to-Face.",
+          leftStat = "HIGH ${stats.bowling.highScore} · STRIKES ${stats.bowling.totalStrikes}",
+          rightStat = "P1 ${stats.bowling.p1Wins} · P2 ${stats.bowling.p2Wins} · CPU ${stats.bowling.cpuWins}",
+          buttonLabel = "BOWL STRIKE DUEL",
+          testTag = "pick_bowling_button",
+          bgTop = bw.venueBg,
+          bgBottom = bw.laneWood,
+          accent = bw.strikeGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.BOWLING) },
+          badge = { BowlingPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 43. Flip Memory
+      item {
+        val mm = MemoryPaletteId.STORYBOOK_WOOD
+        ArcadeGameCard(
+          title = "FLIP MEMORY",
+          description = "Memory match scaling from Kids 3×2 icons up to Master 4×6 adult grids with rapid flashes & lookalike twin symbols!",
+          leftStat = "PAIRS ${stats.memoryMatch.totalPairsFound} · MATCHES ${stats.memoryMatch.totalMatches}",
+          rightStat = "P1 ${stats.memoryMatch.p1Wins} · P2 ${stats.memoryMatch.p2Wins} · CPU ${stats.memoryMatch.cpuWins}",
+          buttonLabel = "PLAY FLIP MEMORY",
+          testTag = "pick_memory_match_button",
+          bgTop = mm.bgTop,
+          bgBottom = mm.bgBot,
+          accent = mm.goldAccent,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.MEMORY_MATCH) },
+          badge = { MemoryMatchPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 44. King's Vanguard (Co-op Auto-Attack Horde Defense)
+      item {
+        val kg = KingGuardPaletteId.ROYAL_CITADEL
+        ArcadeGameCard(
+          title = "KING'S VANGUARD",
+          description = "Co-op auto-attack horde defense! Shield the King in his central keep and pick 1 of 3 mighty upgrades at every kill milestone.",
+          leftStat = "BEST WAVE ${stats.kingGuard.bestWave} · KILLS ${stats.kingGuard.totalKills}",
+          rightStat = "VICTORIES ${stats.kingGuard.victories} / ${stats.kingGuard.totalRuns}",
+          buttonLabel = "DEFEND THE KING",
+          testTag = "pick_king_guard_button",
+          bgTop = kg.courtyardBg,
+          bgBottom = kg.wallStone,
+          accent = kg.kingGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.KING_GUARD) },
+          badge = { KingGuardPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 45. 5-Card Monty (Last One Standing)
+      item {
+        val mt = MontyPaletteId.EMERALD_PARLOR
+        ArcadeGameCard(
+          title = "5-CARD MONTY",
+          description = "High-stakes sleight-of-hand survival! Track the Royal Queen Shield & Skull Traps through rapid swaps — last player standing wins!",
+          leftStat = "ELIMS ${stats.fiveCardMonty.totalEliminations} · MATCHES ${stats.fiveCardMonty.totalMatches}",
+          rightStat = "P1 ${stats.fiveCardMonty.p1Wins} · P2 ${stats.fiveCardMonty.p2Wins} · CPU ${stats.fiveCardMonty.cpuWins}",
+          buttonLabel = "PLAY 5-CARD MONTY",
+          testTag = "pick_five_card_monty_button",
+          bgTop = mt.feltTop,
+          bgBottom = mt.feltBot,
+          accent = mt.goldAccent,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.FIVE_CARD_MONTY) },
+          badge = { FiveCardMontyPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
     }
   }
 }
@@ -1581,5 +1691,145 @@ private fun MirrorLaserPreviewBadge(modifier: Modifier = Modifier) {
     drawLine(mr.mirrorGlass, Offset(w * 0.60f, h * 0.16f), Offset(w * 0.84f, h * 0.34f), 4f, StrokeCap.Round)
     drawCircle(mr.p1Beam, w * 0.08f, Offset(w * 0.16f, h * 0.25f))
     drawCircle(mr.goalGold, w * 0.11f, Offset(w * 0.72f, h * 0.75f))
+  }
+}
+
+@Composable
+private fun MiniGolfPreviewBadge(modifier: Modifier = Modifier) {
+  val mg = MiniGolfPaletteId.AUGUSTA_GARDEN
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(mg.fairwayGreen).border(1.5.dp, mg.flagGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawCircle(mg.sandColor, w * 0.16f, Offset(w * 0.25f, h * 0.45f))
+    drawCircle(Color(0xFF0F172A), w * 0.11f, Offset(w * 0.72f, h * 0.25f))
+    drawLine(Color.White, Offset(w * 0.72f, h * 0.25f), Offset(w * 0.72f, h * 0.06f), 2.5f)
+    drawLine(mg.flagGold, Offset(w * 0.72f, h * 0.06f), Offset(w * 0.88f, h * 0.13f), 5f)
+    drawCircle(mg.p1Ball, w * 0.09f, Offset(w * 0.34f, h * 0.78f))
+    drawCircle(mg.p2Ball, w * 0.08f, Offset(w * 0.56f, h * 0.72f))
+  }
+}
+
+@Composable
+private fun BowlingPreviewBadge(modifier: Modifier = Modifier) {
+  val bw = BowlingPaletteId.COSMIC_LANES
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(bw.laneWood).border(1.5.dp, bw.strikeGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(bw.gutterColor, Offset(0f, 0f), Size(w * 0.14f, h))
+    drawRect(bw.gutterColor, Offset(w * 0.86f, 0f), Size(w * 0.14f, h))
+    drawCircle(Color.White, w * 0.07f, Offset(w * 0.50f, h * 0.36f))
+    drawCircle(Color.White, w * 0.07f, Offset(w * 0.36f, h * 0.22f))
+    drawCircle(Color.White, w * 0.07f, Offset(w * 0.64f, h * 0.22f))
+    drawCircle(bw.p1Ball, w * 0.17f, Offset(w * 0.50f, h * 0.72f))
+  }
+}
+
+@Composable
+private fun MemoryMatchPreviewBadge(modifier: Modifier = Modifier) {
+  val mm = MemoryPaletteId.STORYBOOK_WOOD
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(mm.bgTop).border(1.5.dp, mm.goldAccent, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(mm.cardFace, Offset(w * 0.14f, h * 0.18f), Size(w * 0.30f, h * 0.28f))
+    drawRect(mm.cardBack, Offset(w * 0.56f, h * 0.18f), Size(w * 0.30f, h * 0.28f))
+    drawRect(mm.cardBack, Offset(w * 0.14f, h * 0.54f), Size(w * 0.30f, h * 0.28f))
+    drawRect(mm.cardFace, Offset(w * 0.56f, h * 0.54f), Size(w * 0.30f, h * 0.28f))
+    drawCircle(mm.goldAccent, w * 0.09f, Offset(w * 0.29f, h * 0.32f))
+    drawCircle(mm.goldAccent, w * 0.09f, Offset(w * 0.71f, h * 0.68f))
+  }
+}
+
+@Composable
+private fun KingGuardPreviewBadge(modifier: Modifier = Modifier) {
+  val kg = KingGuardPaletteId.ROYAL_CITADEL
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(kg.courtyardBg).border(1.5.dp, kg.kingGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(kg.keepColor, Offset(w * 0.34f, h * 0.34f), Size(w * 0.32f, h * 0.32f))
+    drawCircle(kg.kingGold, w * 0.11f, Offset(w * 0.50f, h * 0.50f))
+    drawCircle(kg.p1Hero, w * 0.09f, Offset(w * 0.50f, h * 0.78f))
+    drawCircle(kg.p2Hero, w * 0.09f, Offset(w * 0.50f, h * 0.22f))
+    drawCircle(kg.enemyRed, w * 0.08f, Offset(w * 0.16f, h * 0.36f))
+    drawCircle(kg.enemyRed, w * 0.08f, Offset(w * 0.84f, h * 0.64f))
+  }
+}
+
+@Composable
+private fun FiveCardMontyPreviewBadge(modifier: Modifier = Modifier) {
+  val mt = MontyPaletteId.EMERALD_PARLOR
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(mt.feltTop).border(1.5.dp, mt.goldAccent, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    for (i in 0..4) {
+      val cx = w * (0.12f + i * 0.16f)
+      val col = if (i == 2) Color(0xFFFFFBEB) else mt.cardBack
+      drawRect(col, Offset(cx, h * 0.28f), Size(w * 0.13f, h * 0.44f))
+    }
+    drawCircle(mt.goldAccent, w * 0.06f, Offset(w * 0.505f, h * 0.50f))
+  }
+}
+
+@Composable
+private fun MiniGolfPreviewBadge(modifier: Modifier = Modifier) {
+  val mg = MiniGolfPaletteId.AUGUSTA_GARDEN
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(mg.fairwayGreen).border(1.5.dp, mg.flagGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawCircle(mg.sandColor, w * 0.16f, Offset(w * 0.25f, h * 0.45f))
+    drawCircle(Color(0xFF0F172A), w * 0.11f, Offset(w * 0.72f, h * 0.25f))
+    drawLine(Color.White, Offset(w * 0.72f, h * 0.25f), Offset(w * 0.72f, h * 0.06f), 2.5f)
+    drawLine(mg.flagGold, Offset(w * 0.72f, h * 0.06f), Offset(w * 0.88f, h * 0.13f), 5f)
+    drawCircle(mg.p1Ball, w * 0.09f, Offset(w * 0.34f, h * 0.78f))
+    drawCircle(mg.p2Ball, w * 0.08f, Offset(w * 0.56f, h * 0.72f))
+  }
+}
+
+@Composable
+private fun BowlingPreviewBadge(modifier: Modifier = Modifier) {
+  val bw = BowlingPaletteId.COSMIC_LANES
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(bw.laneWood).border(1.5.dp, bw.strikeGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(bw.gutterColor, Offset(0f, 0f), Size(w * 0.14f, h))
+    drawRect(bw.gutterColor, Offset(w * 0.86f, 0f), Size(w * 0.14f, h))
+    drawCircle(Color.White, w * 0.07f, Offset(w * 0.50f, h * 0.36f))
+    drawCircle(Color.White, w * 0.07f, Offset(w * 0.36f, h * 0.22f))
+    drawCircle(Color.White, w * 0.07f, Offset(w * 0.64f, h * 0.22f))
+    drawCircle(bw.p1Ball, w * 0.17f, Offset(w * 0.50f, h * 0.72f))
+  }
+}
+
+@Composable
+private fun MemoryMatchPreviewBadge(modifier: Modifier = Modifier) {
+  val mm = MemoryPaletteId.STORYBOOK_WOOD
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(mm.bgTop).border(1.5.dp, mm.goldAccent, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(mm.cardFace, Offset(w * 0.14f, h * 0.18f), Size(w * 0.30f, h * 0.28f))
+    drawRect(mm.cardBack, Offset(w * 0.56f, h * 0.18f), Size(w * 0.30f, h * 0.28f))
+    drawRect(mm.cardBack, Offset(w * 0.14f, h * 0.54f), Size(w * 0.30f, h * 0.28f))
+    drawRect(mm.cardFace, Offset(w * 0.56f, h * 0.54f), Size(w * 0.30f, h * 0.28f))
+    drawCircle(mm.goldAccent, w * 0.09f, Offset(w * 0.29f, h * 0.32f))
+    drawCircle(mm.goldAccent, w * 0.09f, Offset(w * 0.71f, h * 0.68f))
+  }
+}
+
+@Composable
+private fun KingGuardPreviewBadge(modifier: Modifier = Modifier) {
+  val kg = KingGuardPaletteId.ROYAL_CITADEL
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(kg.courtyardBg).border(1.5.dp, kg.kingGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(kg.keepColor, Offset(w * 0.34f, h * 0.34f), Size(w * 0.32f, h * 0.32f))
+    drawCircle(kg.kingGold, w * 0.11f, Offset(w * 0.50f, h * 0.50f))
+    drawCircle(kg.p1Hero, w * 0.09f, Offset(w * 0.50f, h * 0.78f))
+    drawCircle(kg.p2Hero, w * 0.09f, Offset(w * 0.50f, h * 0.22f))
+    drawCircle(kg.enemyRed, w * 0.08f, Offset(w * 0.16f, h * 0.36f))
+    drawCircle(kg.enemyRed, w * 0.08f, Offset(w * 0.84f, h * 0.64f))
+  }
+}
+
+@Composable
+private fun FiveCardMontyPreviewBadge(modifier: Modifier = Modifier) {
+  val mt = MontyPaletteId.EMERALD_PARLOR
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(mt.feltTop).border(1.5.dp, mt.goldAccent, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    for (i in 0..4) {
+      val cx = w * (0.12f + i * 0.16f)
+      val col = if (i == 2) Color(0xFFFFFBEB) else mt.cardBack
+      drawRect(col, Offset(cx, h * 0.28f), Size(w * 0.13f, h * 0.44f))
+    }
+    drawCircle(mt.goldAccent, w * 0.06f, Offset(w * 0.505f, h * 0.50f))
   }
 }

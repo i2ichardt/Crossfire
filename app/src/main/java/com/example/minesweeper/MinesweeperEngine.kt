@@ -396,21 +396,12 @@ class MinesweeperEngine {
   }
 
   private fun computeCpuThinkInterval(): Float =
-    when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> 0.85f
-      CpuDifficulty.CHALLENGER -> 0.50f
-      CpuDifficulty.ACE -> 0.28f
-    }
+    settings.cpuDifficulty.lerp(1.45f, 0.28f)
 
   private fun performCpuMove(outEvents: MutableList<MineSoundEvent>) {
     val b = p2Board
     // 1. Flag guaranteed mines and dig guaranteed safe neighbors around revealed numbers
-    val blunderChance =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.14f
-        CpuDifficulty.CHALLENGER -> 0.04f
-        CpuDifficulty.ACE -> 0.0f
-      }
+    val blunderChance = settings.cpuDifficulty.lerp(0.24f, 0.0f)
     if (rng.nextFloat() < blunderChance) {
       val hidden = b.cells.filter { !it.revealed && !it.flagged }
       if (hidden.isNotEmpty()) {
@@ -441,7 +432,7 @@ class MinesweeperEngine {
     val safeHidden = b.cells.filter { !it.revealed && !it.flagged && !it.isMine }
     val allHidden = b.cells.filter { !it.revealed && !it.flagged }
     val pick =
-      if (settings.cpuDifficulty == CpuDifficulty.ACE && safeHidden.isNotEmpty()) {
+      if (settings.cpuDifficulty.level >= 8 && safeHidden.isNotEmpty()) {
         safeHidden[rng.nextInt(safeHidden.size)]
       } else if (allHidden.isNotEmpty()) {
         allHidden[rng.nextInt(allHidden.size)]

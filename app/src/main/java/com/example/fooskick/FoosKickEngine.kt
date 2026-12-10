@@ -619,13 +619,8 @@ class FoosKickEngine {
   }
 
   private fun computeCpuDelaySec(row: Int): Float {
-    val base =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.56f
-        CpuDifficulty.CHALLENGER -> 0.35f
-        CpuDifficulty.ACE -> 0.21f
-      }
-    val jitter = rng.nextFloat() * (if (settings.cpuDifficulty == CpuDifficulty.ACE) 0.11f else 0.22f)
+    val base = settings.cpuDifficulty.lerp(0.82f, 0.21f)
+    val jitter = rng.nextFloat() * settings.cpuDifficulty.lerp(0.30f, 0.11f)
     // CPU reacts slightly faster on pockets closer to its own defense
     val rowMod = if (row == 0) -0.04f else 0f
     return (base + jitter + rowMod).coerceAtLeast(0.16f)

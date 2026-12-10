@@ -522,12 +522,9 @@ class WoodenMazeEngine {
       return
     }
     val (tx, ty) = advanceWaypointTarget(b)
-    val (kp, kd, cap) =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> Triple(4.2f, 0.9f, 0.42f)
-        CpuDifficulty.CHALLENGER -> Triple(6.4f, 1.3f, 0.65f)
-        CpuDifficulty.ACE -> Triple(8.8f, 1.7f, 0.88f)
-      }
+    val kp = settings.cpuDifficulty.lerp(3.2f, 8.8f)
+    val kd = settings.cpuDifficulty.lerp(0.7f, 1.7f)
+    val cap = settings.cpuDifficulty.lerp(0.32f, 0.88f)
 
     var ax = (tx - b.ballX) * kp - b.ballVx * kd
     var ay = (ty - b.ballY) * kp - b.ballVy * kd
@@ -556,12 +553,9 @@ class WoodenMazeEngine {
       return
     }
     val (_, ty) = advanceWaypointTarget(b)
-    val (kp, kd, cap) =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> Triple(5.5f, 1.1f, 0.55f)
-        CpuDifficulty.CHALLENGER -> Triple(7.5f, 1.4f, 0.78f)
-        CpuDifficulty.ACE -> Triple(9.5f, 1.75f, 0.92f)
-      }
+    val kp = settings.cpuDifficulty.lerp(4.6f, 9.5f)
+    val kd = settings.cpuDifficulty.lerp(0.95f, 1.75f)
+    val cap = settings.cpuDifficulty.lerp(0.46f, 0.92f)
     var ay = (ty - b.ballY) * kp - b.ballVy * kd
     // Repel vertically away from dangerous pitfall holes close in X
     for (hole in b.layout.holes) {

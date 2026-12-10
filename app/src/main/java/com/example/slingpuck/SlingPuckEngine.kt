@@ -263,12 +263,7 @@ class SlingPuckEngine(initialSettings: SlingPuckSettings = SlingPuckSettings()) 
       if (cpuPullTimer <= 0f) {
         releaseGrabbedPuck(isP1 = false, puckId = heldId, events = events)
         cpuHoldingPuckId = null
-        cpuWaitTimer =
-          when (settings.cpuDifficulty) {
-            CpuDifficulty.ROOKIE -> 0.90f
-            CpuDifficulty.CHALLENGER -> 0.45f
-            CpuDifficulty.ACE -> 0.22f
-          }
+        cpuWaitTimer = settings.cpuDifficulty.lerp(1.25f, 0.22f)
       }
       return
     }
@@ -287,19 +282,9 @@ class SlingPuckEngine(initialSettings: SlingPuckSettings = SlingPuckSettings()) 
         } else {
           if (rng.nextBoolean()) 0.24f else 0.76f
         }
-      val jitter =
-        when (settings.cpuDifficulty) {
-          CpuDifficulty.ROOKIE -> 0.11f
-          CpuDifficulty.CHALLENGER -> 0.045f
-          CpuDifficulty.ACE -> 0.015f
-        }
+      val jitter = settings.cpuDifficulty.lerp(0.16f, 0.015f)
       cpuAimTargetX = gateTarget + (rng.nextFloat() - 0.5f) * jitter * 2f
-      cpuPullTimer =
-        when (settings.cpuDifficulty) {
-          CpuDifficulty.ROOKIE -> 0.55f
-          CpuDifficulty.CHALLENGER -> 0.36f
-          CpuDifficulty.ACE -> 0.22f
-        }
+      cpuPullTimer = settings.cpuDifficulty.lerp(0.85f, 0.22f)
     }
   }
 

@@ -92,6 +92,24 @@ import com.example.model.ZipperStats
 import com.example.model.ZipperVariant
 import com.example.model.LifetimeStats
 import com.example.model.MatchSettings
+import com.example.model.MemoryGridTier
+import com.example.model.MemoryMatchSettings
+import com.example.model.MemoryMatchStats
+import com.example.model.MemoryMatchVariant
+import com.example.model.MemoryPaletteId
+import com.example.model.MemoryTurnMode
+import com.example.model.MiniGolfCoursePack
+import com.example.model.MiniGolfPaletteId
+import com.example.model.MiniGolfScoringRule
+import com.example.model.MiniGolfSettings
+import com.example.model.MiniGolfStats
+import com.example.model.GolfTurnMode
+import com.example.model.BowlingFrameCount
+import com.example.model.BowlingPaletteId
+import com.example.model.BowlingSettings
+import com.example.model.BowlingStats
+import com.example.model.BowlingTurnMode
+import com.example.model.BowlingVariant
 import com.example.model.MinesweeperGridSize
 import com.example.model.MinesweeperPaletteId
 import com.example.model.MinesweeperSettings
@@ -168,6 +186,17 @@ import com.example.model.MotoCrossPaletteId
 import com.example.model.MotoCrossSettings
 import com.example.model.MotoCrossStats
 import com.example.model.MotoCrossTrackVariant
+import com.example.model.KingGuardPaletteId
+import com.example.model.KingGuardSettings
+import com.example.model.KingGuardStats
+import com.example.model.KingGuardVariant
+import com.example.model.FiveCardMontySettings
+import com.example.model.FiveCardMontyStats
+import com.example.model.MontyMatchFormat
+import com.example.model.MontyPaletteId
+import com.example.model.MontySpeedTier
+import com.example.model.MontyTurnMode
+import com.example.model.MontyVariant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -706,6 +735,83 @@ class PreferencesRepository(private val context: Context) {
     val MIR_CPU = intPreferencesKey("mir_cpu")
     val MIR_TOT = intPreferencesKey("mir_tot")
     val MIR_SOLVED = intPreferencesKey("mir_solved")
+
+    // Putt Rivals (Mini Golf)
+    val GOLF_MODE = stringPreferencesKey("golf_mode")
+    val GOLF_TURN = stringPreferencesKey("golf_turn")
+    val GOLF_PACK = stringPreferencesKey("golf_pack")
+    val GOLF_RULE = stringPreferencesKey("golf_rule")
+    val GOLF_PAL = stringPreferencesKey("golf_pal")
+    val GOLF_DIFF = stringPreferencesKey("golf_diff")
+    val GOLF_SOUND = booleanPreferencesKey("golf_sound")
+    val GOLF_HAPTICS = booleanPreferencesKey("golf_haptics")
+    val GOLF_P1 = intPreferencesKey("golf_p1")
+    val GOLF_P2 = intPreferencesKey("golf_p2")
+    val GOLF_CPU = intPreferencesKey("golf_cpu")
+    val GOLF_TOT = intPreferencesKey("golf_tot")
+    val GOLF_HIO = intPreferencesKey("golf_hio")
+
+    // Strike Duel (Bowling)
+    val BOWL_MODE = stringPreferencesKey("bowl_mode")
+    val BOWL_TURN = stringPreferencesKey("bowl_turn")
+    val BOWL_FRAMES = stringPreferencesKey("bowl_frames")
+    val BOWL_VAR = stringPreferencesKey("bowl_var")
+    val BOWL_PAL = stringPreferencesKey("bowl_pal")
+    val BOWL_DIFF = stringPreferencesKey("bowl_diff")
+    val BOWL_SOUND = booleanPreferencesKey("bowl_sound")
+    val BOWL_HAPTICS = booleanPreferencesKey("bowl_haptics")
+    val BOWL_P1 = intPreferencesKey("bowl_p1")
+    val BOWL_P2 = intPreferencesKey("bowl_p2")
+    val BOWL_CPU = intPreferencesKey("bowl_cpu")
+    val BOWL_TOT = intPreferencesKey("bowl_tot")
+    val BOWL_STRIKES = intPreferencesKey("bowl_strikes")
+    val BOWL_HIGH = intPreferencesKey("bowl_high")
+
+    // Flip Memory (Memory Match)
+    val MEM_MODE = stringPreferencesKey("mem_mode")
+    val MEM_TIER = stringPreferencesKey("mem_tier")
+    val MEM_VAR = stringPreferencesKey("mem_var")
+    val MEM_TURN = stringPreferencesKey("mem_turn")
+    val MEM_PAL = stringPreferencesKey("mem_pal")
+    val MEM_DIFF = stringPreferencesKey("mem_diff")
+    val MEM_PEEK = booleanPreferencesKey("mem_peek")
+    val MEM_SOUND = booleanPreferencesKey("mem_sound")
+    val MEM_HAPTICS = booleanPreferencesKey("mem_haptics")
+    val MEM_P1 = intPreferencesKey("mem_p1")
+    val MEM_P2 = intPreferencesKey("mem_p2")
+    val MEM_CPU = intPreferencesKey("mem_cpu")
+    val MEM_TOT = intPreferencesKey("mem_tot")
+    val MEM_PAIRS = intPreferencesKey("mem_pairs")
+
+    // King's Vanguard (Co-op Castle Horde Defense)
+    val KING_MODE = stringPreferencesKey("king_mode")
+    val KING_VAR = stringPreferencesKey("king_var")
+    val KING_PAL = stringPreferencesKey("king_pal")
+    val KING_DIFF = stringPreferencesKey("king_diff")
+    val KING_HP = intPreferencesKey("king_hp")
+    val KING_SOUND = booleanPreferencesKey("king_sound")
+    val KING_HAPTICS = booleanPreferencesKey("king_haptics")
+    val KING_VICS = intPreferencesKey("king_vics")
+    val KING_RUNS = intPreferencesKey("king_runs")
+    val KING_KILLS = intPreferencesKey("king_kills")
+    val KING_BEST_WAVE = intPreferencesKey("king_best_wave")
+
+    // 5-Card Monty (Last One Standing Survival)
+    val MONTY_MODE = stringPreferencesKey("monty_mode")
+    val MONTY_FMT = stringPreferencesKey("monty_fmt")
+    val MONTY_VAR = stringPreferencesKey("monty_var")
+    val MONTY_SPD = stringPreferencesKey("monty_spd")
+    val MONTY_TURN = stringPreferencesKey("monty_turn")
+    val MONTY_PAL = stringPreferencesKey("monty_pal")
+    val MONTY_LIVES = intPreferencesKey("monty_lives")
+    val MONTY_DIFF = stringPreferencesKey("monty_diff")
+    val MONTY_SOUND = booleanPreferencesKey("monty_sound")
+    val MONTY_HAPTICS = booleanPreferencesKey("monty_haptics")
+    val MONTY_P1 = intPreferencesKey("monty_p1")
+    val MONTY_P2 = intPreferencesKey("monty_p2")
+    val MONTY_CPU = intPreferencesKey("monty_cpu")
+    val MONTY_TOT = intPreferencesKey("monty_tot")
+    val MONTY_ELIMS = intPreferencesKey("monty_elims")
   }
 
   val settingsFlow: Flow<MatchSettings> =
@@ -1594,6 +1700,133 @@ class PreferencesRepository(private val context: Context) {
         cpuWins = prefs[Keys.MIR_CPU] ?: 0,
         totalMatches = prefs[Keys.MIR_TOT] ?: 0,
         totalBeamsSolved = prefs[Keys.MIR_SOLVED] ?: 0,
+      )
+    }
+
+  val miniGolfSettingsFlow: Flow<MiniGolfSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      MiniGolfSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.GOLF_MODE], GameMode.TWO_PLAYER_LOCAL),
+        turnMode = enumValueOrDefault(prefs[Keys.GOLF_TURN], GolfTurnMode.ROTATE_TO_FACE),
+        coursePack = enumValueOrDefault(prefs[Keys.GOLF_PACK], MiniGolfCoursePack.CLASSIC_6),
+        scoringRule = enumValueOrDefault(prefs[Keys.GOLF_RULE], MiniGolfScoringRule.STROKE_PLAY),
+        paletteId = enumValueOrDefault(prefs[Keys.GOLF_PAL], MiniGolfPaletteId.AUGUSTA_GARDEN),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.GOLF_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.GOLF_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.GOLF_HAPTICS] ?: true,
+      )
+    }
+
+  val miniGolfStatsFlow: Flow<MiniGolfStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      MiniGolfStats(
+        p1Wins = prefs[Keys.GOLF_P1] ?: 0,
+        p2Wins = prefs[Keys.GOLF_P2] ?: 0,
+        cpuWins = prefs[Keys.GOLF_CPU] ?: 0,
+        totalMatches = prefs[Keys.GOLF_TOT] ?: 0,
+        holesInOne = prefs[Keys.GOLF_HIO] ?: 0,
+      )
+    }
+
+  val bowlingSettingsFlow: Flow<BowlingSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      BowlingSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.BOWL_MODE], GameMode.TWO_PLAYER_LOCAL),
+        turnMode = enumValueOrDefault(prefs[Keys.BOWL_TURN], BowlingTurnMode.ROTATE_TO_FACE),
+        frameCount = enumValueOrDefault(prefs[Keys.BOWL_FRAMES], BowlingFrameCount.HALF_5),
+        variant = enumValueOrDefault(prefs[Keys.BOWL_VAR], BowlingVariant.CLASSIC_TEN_PIN),
+        paletteId = enumValueOrDefault(prefs[Keys.BOWL_PAL], BowlingPaletteId.COSMIC_LANES),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.BOWL_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.BOWL_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.BOWL_HAPTICS] ?: true,
+      )
+    }
+
+  val bowlingStatsFlow: Flow<BowlingStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      BowlingStats(
+        p1Wins = prefs[Keys.BOWL_P1] ?: 0,
+        p2Wins = prefs[Keys.BOWL_P2] ?: 0,
+        cpuWins = prefs[Keys.BOWL_CPU] ?: 0,
+        totalMatches = prefs[Keys.BOWL_TOT] ?: 0,
+        totalStrikes = prefs[Keys.BOWL_STRIKES] ?: 0,
+        highScore = prefs[Keys.BOWL_HIGH] ?: 0,
+      )
+    }
+
+  val memoryMatchSettingsFlow: Flow<MemoryMatchSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      MemoryMatchSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.MEM_MODE], GameMode.ONE_PLAYER_CPU),
+        gridTier = enumValueOrDefault(prefs[Keys.MEM_TIER], MemoryGridTier.CLASSIC_4X4),
+        variant = enumValueOrDefault(prefs[Keys.MEM_VAR], MemoryMatchVariant.CLASSIC_PAIRS),
+        turnMode = enumValueOrDefault(prefs[Keys.MEM_TURN], MemoryTurnMode.PASS_AND_PLAY),
+        paletteId = enumValueOrDefault(prefs[Keys.MEM_PAL], MemoryPaletteId.STORYBOOK_WOOD),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.MEM_DIFF], CpuDifficulty.CHALLENGER),
+        openingPeek = prefs[Keys.MEM_PEEK] ?: false,
+        soundEnabled = prefs[Keys.MEM_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.MEM_HAPTICS] ?: true,
+      )
+    }
+
+  val memoryMatchStatsFlow: Flow<MemoryMatchStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      MemoryMatchStats(
+        p1Wins = prefs[Keys.MEM_P1] ?: 0,
+        p2Wins = prefs[Keys.MEM_P2] ?: 0,
+        cpuWins = prefs[Keys.MEM_CPU] ?: 0,
+        totalMatches = prefs[Keys.MEM_TOT] ?: 0,
+        totalPairsFound = prefs[Keys.MEM_PAIRS] ?: 0,
+      )
+    }
+
+  val kingGuardSettingsFlow: Flow<KingGuardSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      KingGuardSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.KING_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.KING_VAR], KingGuardVariant.SIEGE_8_WAVES),
+        paletteId = enumValueOrDefault(prefs[Keys.KING_PAL], KingGuardPaletteId.ROYAL_CITADEL),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.KING_DIFF], CpuDifficulty.CHALLENGER),
+        kingMaxHp = (prefs[Keys.KING_HP] ?: 100).takeIf { it in listOf(75, 100, 150) } ?: 100,
+        soundEnabled = prefs[Keys.KING_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.KING_HAPTICS] ?: true,
+      )
+    }
+
+  val kingGuardStatsFlow: Flow<KingGuardStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      KingGuardStats(
+        victories = prefs[Keys.KING_VICS] ?: 0,
+        totalRuns = prefs[Keys.KING_RUNS] ?: 0,
+        totalKills = prefs[Keys.KING_KILLS] ?: 0,
+        bestWave = prefs[Keys.KING_BEST_WAVE] ?: 0,
+      )
+    }
+
+  val fiveCardMontySettingsFlow: Flow<FiveCardMontySettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      FiveCardMontySettings(
+        gameMode = enumValueOrDefault(prefs[Keys.MONTY_MODE], GameMode.ONE_PLAYER_CPU),
+        matchFormat = enumValueOrDefault(prefs[Keys.MONTY_FMT], MontyMatchFormat.ELIMINATION_4),
+        variant = enumValueOrDefault(prefs[Keys.MONTY_VAR], MontyVariant.DOUBLE_SKULL_2_TRAPS),
+        speedTier = enumValueOrDefault(prefs[Keys.MONTY_SPD], MontySpeedTier.PRO),
+        turnMode = enumValueOrDefault(prefs[Keys.MONTY_TURN], MontyTurnMode.PASS_AND_PLAY),
+        paletteId = enumValueOrDefault(prefs[Keys.MONTY_PAL], MontyPaletteId.EMERALD_PARLOR),
+        startingLives = (prefs[Keys.MONTY_LIVES] ?: 3).takeIf { it in listOf(1, 3, 5) } ?: 3,
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.MONTY_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.MONTY_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.MONTY_HAPTICS] ?: true,
+      )
+    }
+
+  val fiveCardMontyStatsFlow: Flow<FiveCardMontyStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      FiveCardMontyStats(
+        p1Wins = prefs[Keys.MONTY_P1] ?: 0,
+        p2Wins = prefs[Keys.MONTY_P2] ?: 0,
+        cpuWins = prefs[Keys.MONTY_CPU] ?: 0,
+        totalMatches = prefs[Keys.MONTY_TOT] ?: 0,
+        totalEliminations = prefs[Keys.MONTY_ELIMS] ?: 0,
       )
     }
 
@@ -2679,6 +2912,159 @@ class PreferencesRepository(private val context: Context) {
       else when (gameMode) {
         GameMode.ONE_PLAYER_CPU -> prefs[Keys.MIR_CPU] = (prefs[Keys.MIR_CPU] ?: 0) + 1
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.MIR_P2] = (prefs[Keys.MIR_P2] ?: 0) + 1
+      }
+    }
+  }
+
+  suspend fun saveMiniGolfSettings(settings: MiniGolfSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.GOLF_MODE] = settings.gameMode.name
+      prefs[Keys.GOLF_TURN] = settings.turnMode.name
+      prefs[Keys.GOLF_PACK] = settings.coursePack.name
+      prefs[Keys.GOLF_RULE] = settings.scoringRule.name
+      prefs[Keys.GOLF_PAL] = settings.paletteId.name
+      prefs[Keys.GOLF_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.GOLF_SOUND] = settings.soundEnabled
+      prefs[Keys.GOLF_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordMiniGolfResult(
+    winnerIsP1: Boolean?,
+    gameMode: GameMode,
+    holesInOneInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.GOLF_TOT] = (prefs[Keys.GOLF_TOT] ?: 0) + 1
+      prefs[Keys.GOLF_HIO] = (prefs[Keys.GOLF_HIO] ?: 0) + holesInOneInMatch
+      when (winnerIsP1) {
+        true -> prefs[Keys.GOLF_P1] = (prefs[Keys.GOLF_P1] ?: 0) + 1
+        false -> when (gameMode) {
+          GameMode.ONE_PLAYER_CPU -> prefs[Keys.GOLF_CPU] = (prefs[Keys.GOLF_CPU] ?: 0) + 1
+          GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.GOLF_P2] = (prefs[Keys.GOLF_P2] ?: 0) + 1
+        }
+        null -> Unit
+      }
+    }
+  }
+
+  suspend fun saveBowlingSettings(settings: BowlingSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.BOWL_MODE] = settings.gameMode.name
+      prefs[Keys.BOWL_TURN] = settings.turnMode.name
+      prefs[Keys.BOWL_FRAMES] = settings.frameCount.name
+      prefs[Keys.BOWL_VAR] = settings.variant.name
+      prefs[Keys.BOWL_PAL] = settings.paletteId.name
+      prefs[Keys.BOWL_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.BOWL_SOUND] = settings.soundEnabled
+      prefs[Keys.BOWL_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordBowlingResult(
+    winnerIsP1: Boolean?,
+    gameMode: GameMode,
+    strikesInMatch: Int,
+    bestScoreInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.BOWL_TOT] = (prefs[Keys.BOWL_TOT] ?: 0) + 1
+      prefs[Keys.BOWL_STRIKES] = (prefs[Keys.BOWL_STRIKES] ?: 0) + strikesInMatch
+      val prevHigh = prefs[Keys.BOWL_HIGH] ?: 0
+      if (bestScoreInMatch > prevHigh) prefs[Keys.BOWL_HIGH] = bestScoreInMatch
+      when (winnerIsP1) {
+        true -> prefs[Keys.BOWL_P1] = (prefs[Keys.BOWL_P1] ?: 0) + 1
+        false -> when (gameMode) {
+          GameMode.ONE_PLAYER_CPU -> prefs[Keys.BOWL_CPU] = (prefs[Keys.BOWL_CPU] ?: 0) + 1
+          GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.BOWL_P2] = (prefs[Keys.BOWL_P2] ?: 0) + 1
+        }
+        null -> Unit
+      }
+    }
+  }
+
+  suspend fun saveMemoryMatchSettings(settings: MemoryMatchSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.MEM_MODE] = settings.gameMode.name
+      prefs[Keys.MEM_TIER] = settings.gridTier.name
+      prefs[Keys.MEM_VAR] = settings.variant.name
+      prefs[Keys.MEM_TURN] = settings.turnMode.name
+      prefs[Keys.MEM_PAL] = settings.paletteId.name
+      prefs[Keys.MEM_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.MEM_PEEK] = settings.openingPeek
+      prefs[Keys.MEM_SOUND] = settings.soundEnabled
+      prefs[Keys.MEM_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordMemoryMatchResult(
+    winnerIsP1: Boolean?,
+    gameMode: GameMode,
+    pairsFoundInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.MEM_TOT] = (prefs[Keys.MEM_TOT] ?: 0) + 1
+      prefs[Keys.MEM_PAIRS] = (prefs[Keys.MEM_PAIRS] ?: 0) + pairsFoundInMatch
+      when (winnerIsP1) {
+        true -> prefs[Keys.MEM_P1] = (prefs[Keys.MEM_P1] ?: 0) + 1
+        false -> when (gameMode) {
+          GameMode.ONE_PLAYER_CPU -> prefs[Keys.MEM_CPU] = (prefs[Keys.MEM_CPU] ?: 0) + 1
+          GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.MEM_P2] = (prefs[Keys.MEM_P2] ?: 0) + 1
+        }
+        null -> Unit
+      }
+    }
+  }
+
+  suspend fun saveKingGuardSettings(settings: KingGuardSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.KING_MODE] = settings.gameMode.name
+      prefs[Keys.KING_VAR] = settings.variant.name
+      prefs[Keys.KING_PAL] = settings.paletteId.name
+      prefs[Keys.KING_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.KING_HP] = settings.kingMaxHp
+      prefs[Keys.KING_SOUND] = settings.soundEnabled
+      prefs[Keys.KING_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordKingGuardResult(victory: Boolean, killsInRun: Int, waveReached: Int) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.KING_RUNS] = (prefs[Keys.KING_RUNS] ?: 0) + 1
+      prefs[Keys.KING_KILLS] = (prefs[Keys.KING_KILLS] ?: 0) + killsInRun
+      if (victory) prefs[Keys.KING_VICS] = (prefs[Keys.KING_VICS] ?: 0) + 1
+      val prevWave = prefs[Keys.KING_BEST_WAVE] ?: 0
+      if (waveReached > prevWave) prefs[Keys.KING_BEST_WAVE] = waveReached
+    }
+  }
+
+  suspend fun saveFiveCardMontySettings(settings: FiveCardMontySettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.MONTY_MODE] = settings.gameMode.name
+      prefs[Keys.MONTY_FMT] = settings.matchFormat.name
+      prefs[Keys.MONTY_VAR] = settings.variant.name
+      prefs[Keys.MONTY_SPD] = settings.speedTier.name
+      prefs[Keys.MONTY_TURN] = settings.turnMode.name
+      prefs[Keys.MONTY_PAL] = settings.paletteId.name
+      prefs[Keys.MONTY_LIVES] = settings.startingLives
+      prefs[Keys.MONTY_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.MONTY_SOUND] = settings.soundEnabled
+      prefs[Keys.MONTY_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordFiveCardMontyResult(
+    winnerIsP1: Boolean,
+    winnerIsHumanP2: Boolean,
+    eliminationsInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.MONTY_TOT] = (prefs[Keys.MONTY_TOT] ?: 0) + 1
+      prefs[Keys.MONTY_ELIMS] = (prefs[Keys.MONTY_ELIMS] ?: 0) + eliminationsInMatch
+      when {
+        winnerIsP1 -> prefs[Keys.MONTY_P1] = (prefs[Keys.MONTY_P1] ?: 0) + 1
+        winnerIsHumanP2 -> prefs[Keys.MONTY_P2] = (prefs[Keys.MONTY_P2] ?: 0) + 1
+        else -> prefs[Keys.MONTY_CPU] = (prefs[Keys.MONTY_CPU] ?: 0) + 1
       }
     }
   }

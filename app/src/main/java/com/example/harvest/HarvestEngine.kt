@@ -385,11 +385,7 @@ class HarvestEngine {
   }
 
   private fun computeCpuDelay(): Float =
-    when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> 1.35f
-      CpuDifficulty.CHALLENGER -> 0.80f
-      CpuDifficulty.ACE -> 0.45f
-    }
+    settings.cpuDifficulty.lerp(1.55f, 0.45f)
 
   private fun stepFarmhandCpu(outEvents: MutableList<HarvestSoundEvent>) {
     // 1. Shoo any crow
@@ -424,8 +420,8 @@ class HarvestEngine {
       }
     }
 
-    // 5. Help harvest ripe crops on Challenger / Ace
-    if (settings.cpuDifficulty != CpuDifficulty.ROOKIE) {
+    // 5. Help harvest ripe crops at Lv 4+
+    if (settings.cpuDifficulty.level >= 4) {
       val ripe = plots.firstOrNull { it.isRipe }
       if (ripe != null) {
         p2TapPlot(ripe.index, outEvents)

@@ -66,12 +66,8 @@ class NascarEngine(initialSettings: NascarSettings = NascarSettings()) {
 
     val twoPlayer = newSettings.gameMode == GameMode.TWO_PLAYER_LOCAL
     val numbers = listOf("01", "24", "48", "18", "11", "88")
-    val aiSkills =
-      when (newSettings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> listOf(0.89f, 0.87f, 0.85f, 0.83f, 0.81f)
-        CpuDifficulty.CHALLENGER -> listOf(0.95f, 0.93f, 0.91f, 0.89f, 0.87f)
-        CpuDifficulty.ACE -> listOf(1.00f, 0.98f, 0.96f, 0.94f, 0.92f)
-      }
+    val topAiSkill = newSettings.cpuDifficulty.lerp(0.79f, 1.00f)
+    val aiSkills = List(5) { i -> (topAiSkill - i * 0.02f).coerceAtLeast(0.66f) }
 
     // 6-car double-file rolling start behind Start/Finish line
     for (idx in 0 until 6) {

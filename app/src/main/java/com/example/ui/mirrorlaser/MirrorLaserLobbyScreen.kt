@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.model.CpuDifficulty
 import com.example.model.GameMode
 import com.example.model.MirrorGridSize
 import com.example.model.MirrorLaserPaletteId
@@ -54,6 +53,7 @@ import com.example.model.MirrorLaserStats
 import com.example.model.MirrorLaserVariant
 import com.example.ui.boardgames.OptionSectionCard
 import com.example.ui.boardgames.SelectablePill
+import com.example.ui.components.CpuDifficultySlider
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 
@@ -205,18 +205,13 @@ fun MirrorLaserLobbyScreen(
               }
             }
           }
-          Text("CPU DIFFICULTY", style = MonoTabularStyle.copy(fontSize = 11.sp), color = Color(0xFF94A3B8))
-          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CpuDifficulty.entries.forEach { d ->
-              SelectablePill(
-                label = d.name,
-                selected = settings.cpuDifficulty == d,
-                accent = pal.p2Beam,
-                onClick = { onUpdateSettings(settings.copy(cpuDifficulty = d)) },
-                modifier = Modifier.weight(1f),
-              )
-            }
-          }
+          CpuDifficultySlider(
+            difficulty = settings.cpuDifficulty,
+            onSelectDifficulty = { onUpdateSettings(settings.copy(cpuDifficulty = it)) },
+            accentColor = pal.p2Beam,
+            title = "CPU DIFFICULTY",
+            testTagPrefix = "mirror_laser",
+          )
         }
       }
 

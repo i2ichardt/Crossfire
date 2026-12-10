@@ -382,24 +382,14 @@ class DerbyEngine {
   }
 
   private fun performCpuBet(outEvents: MutableList<DerbySoundEvent>) {
-    val solveProb =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.45f
-        CpuDifficulty.CHALLENGER -> 0.72f
-        CpuDifficulty.ACE -> 0.94f
-      }
+    val solveProb = settings.cpuDifficulty.lerp(0.30f, 0.94f)
     val pick =
       if (rng.nextFloat() < solveProb) {
         expectedWinnerIdx
       } else {
         (0..3).filter { it != expectedWinnerIdx }[rng.nextInt(3)]
       }
-    val wagerFrac =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.25f
-        CpuDifficulty.CHALLENGER -> 0.40f
-        CpuDifficulty.ACE -> 0.60f
-      }
+    val wagerFrac = settings.cpuDifficulty.lerp(0.20f, 0.60f)
     p2.selectedHorse = pick
     p2.wagerAmount = max(MIN_FREE_BANKROLL, ((p2.bankroll * wagerFrac) / 50f).toInt() * 50).coerceAtMost(p2.bankroll)
     p2.locked = true

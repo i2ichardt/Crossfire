@@ -63,6 +63,7 @@ import com.example.model.CombatMapId
 import com.example.model.CombatPaletteId
 import com.example.model.CombatSettings
 import com.example.model.CombatStats
+import com.example.ui.components.CpuDifficultySlider
 import com.example.model.CpuDifficulty
 import com.example.model.GameMode
 import com.example.ui.theme.MonoTabularStyle
@@ -213,39 +214,13 @@ fun CombatLobbyScreen(
             }
 
             Spacer(Modifier.height(10.dp))
-            Text("CPU DIFFICULTY", style = MaterialTheme.typography.labelSmall, color = Color(0xFFD0C4B4))
-            Spacer(Modifier.height(6.dp))
-
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              CpuDifficulty.entries.forEach { diff ->
-                val active = settings.cpuDifficulty == diff
-                Box(
-                  modifier =
-                    Modifier
-                      .weight(1f)
-                      .minimumInteractiveComponentSize()
-                      .clip(RoundedCornerShape(10.dp))
-                      .background(if (active) palette.p1TankColor.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.45f))
-                      .border(
-                        width = if (active) 1.6.dp else 1.dp,
-                        color = if (active) palette.p1TankColor else palette.wallColor.copy(alpha = 0.35f),
-                        shape = RoundedCornerShape(10.dp),
-                      )
-                      .clickable { onUpdateSettings(settings.copy(cpuDifficulty = diff)) }
-                      .padding(vertical = 8.dp),
-                  contentAlignment = Alignment.Center,
-                ) {
-                  Text(
-                    text = diff.displayName.uppercase(),
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp),
-                    color = if (active) palette.p1TankColor else Color(0xFFD0C4B4),
-                  )
-                }
-              }
-            }
+            CpuDifficultySlider(
+              difficulty = settings.cpuDifficulty,
+              onSelectDifficulty = { onUpdateSettings(settings.copy(cpuDifficulty = it)) },
+              accentColor = palette.p1TankColor,
+              labelColor = Color(0xFFD0C4B4),
+              testTagPrefix = "combat",
+            )
 
             Spacer(Modifier.height(12.dp))
 

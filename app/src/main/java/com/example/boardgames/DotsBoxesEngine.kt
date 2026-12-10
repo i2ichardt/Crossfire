@@ -131,21 +131,18 @@ class DotsBoxesEngine {
     val all = availableMoves()
     if (all.isEmpty()) return null
 
-    if (settings.cpuDifficulty == CpuDifficulty.ROOKIE) {
-      val scoring = all.filter { completesBox(it) }
-      return scoring.randomOrNull() ?: all.random()
+    val level = settings.cpuDifficulty.level
+    val scoring = all.filter { completesBox(it) }
+    if (scoring.isNotEmpty() && (level >= 3 || kotlin.random.Random.nextFloat() < settings.cpuDifficulty.lerp(0.45f, 0.9f))) {
+      return scoring.first()
     }
 
-    // 1. Always capture any 3-sided box
-    val scoring = all.filter { completesBox(it) }
-    if (scoring.isNotEmpty()) return scoring.first()
-
-    // 2. Pick safe moves that do NOT create a 3-sided box for opponent
     val safe = all.filter { !createsThirdSide(it) }
-    if (safe.isNotEmpty()) return safe.random()
+    if (safe.isNotEmpty() && (level >= 5 || (level >= 3 && kotlin.random.Random.nextFloat() < settings.cpuDifficulty.lerp(0.25f, 0.85f)))) {
+      return safe.random()
+    }
 
-    // 3. Forced sacrifice: on ACE pick move that concedes the smallest chain
-    if (settings.cpuDifficulty == CpuDifficulty.ACE) {
+    if (level >= 8) {
       return all.minByOrNull { sacrificeSize(it) } ?: all.first()
     }
     return all.random()

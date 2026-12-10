@@ -330,17 +330,13 @@ class MirrorLaserEngine {
   }
 
   private fun computeCpuDelay(): Float =
-    when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> 0.92f + rng.nextFloat() * 0.25f
-      CpuDifficulty.CHALLENGER -> 0.56f + rng.nextFloat() * 0.16f
-      CpuDifficulty.ACE -> 0.32f + rng.nextFloat() * 0.10f
-    }
+    settings.cpuDifficulty.lerp(1.45f, 0.32f) + rng.nextFloat() * settings.cpuDifficulty.lerp(0.35f, 0.10f)
 
   private fun stepCpuMirror(outEvents: MutableList<MirrorSoundEvent>) {
     if (cpuTapPlan.isEmpty()) {
       replanCpuTaps()
     }
-    if (settings.cpuDifficulty == CpuDifficulty.ROOKIE && rng.nextFloat() < 0.14f) {
+    if (rng.nextFloat() < settings.cpuDifficulty.lerp(0.24f, 0.0f)) {
       val mirrors = p2Board.cells.indices.filter {
         p2Board.cells[it] == OpticalCellKind.MIRROR_SLASH || p2Board.cells[it] == OpticalCellKind.MIRROR_BACKSLASH
       }

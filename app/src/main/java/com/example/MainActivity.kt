@@ -58,6 +58,11 @@ import com.example.ui.SlidePuzzleViewModel
 import com.example.ui.ZipperViewModel
 import com.example.ui.ColorNumberViewModel
 import com.example.ui.MirrorLaserViewModel
+import com.example.ui.MiniGolfViewModel
+import com.example.ui.BowlingViewModel
+import com.example.ui.MemoryMatchViewModel
+import com.example.ui.KingGuardViewModel
+import com.example.ui.FiveCardMontyViewModel
 import com.example.ui.arena.GameArenaScreen
 import com.example.ui.basedefense.BaseDefenseArenaScreen
 import com.example.ui.basedefense.BaseDefenseHowToPlayDialog
@@ -111,6 +116,11 @@ import com.example.ui.hub.SlidePuzzleHost
 import com.example.ui.hub.ZipperHost
 import com.example.ui.hub.ColorNumberHost
 import com.example.ui.hub.MirrorLaserHost
+import com.example.ui.hub.MiniGolfHost
+import com.example.ui.hub.BowlingHost
+import com.example.ui.hub.MemoryMatchHost
+import com.example.ui.hub.KingGuardHost
+import com.example.ui.hub.FiveCardMontyHost
 import com.example.ui.lobby.LobbyScreen
 import com.example.ui.modals.HowToPlayDialog
 import com.example.ui.modals.PauseModalOverlay
@@ -239,6 +249,26 @@ class MainActivity : ComponentActivity() {
       val colorNumberStats by colorNumberVm.stats.collectAsStateWithLifecycle()
       val mirrorVm: MirrorLaserViewModel = viewModel()
       val mirrorStats by mirrorVm.stats.collectAsStateWithLifecycle()
+      val miniGolfVm: MiniGolfViewModel = viewModel()
+      val miniGolfStats by miniGolfVm.stats.collectAsStateWithLifecycle()
+      val bowlingVm: BowlingViewModel = viewModel()
+      val bowlingStats by bowlingVm.stats.collectAsStateWithLifecycle()
+      val memoryVm: MemoryMatchViewModel = viewModel()
+      val memoryStats by memoryVm.stats.collectAsStateWithLifecycle()
+      val kingGuardVm: KingGuardViewModel = viewModel()
+      val kingGuardStats by kingGuardVm.stats.collectAsStateWithLifecycle()
+      val montyVm: FiveCardMontyViewModel = viewModel()
+      val montyStats by montyVm.stats.collectAsStateWithLifecycle()
+      val miniGolfVm: MiniGolfViewModel = viewModel()
+      val miniGolfStats by miniGolfVm.stats.collectAsStateWithLifecycle()
+      val bowlingVm: BowlingViewModel = viewModel()
+      val bowlingStats by bowlingVm.stats.collectAsStateWithLifecycle()
+      val memoryVm: MemoryMatchViewModel = viewModel()
+      val memoryStats by memoryVm.stats.collectAsStateWithLifecycle()
+      val kingGuardVm: KingGuardViewModel = viewModel()
+      val kingGuardStats by kingGuardVm.stats.collectAsStateWithLifecycle()
+      val montyVm: FiveCardMontyViewModel = viewModel()
+      val montyStats by montyVm.stats.collectAsStateWithLifecycle()
 
       // Frame loops for first 5 core games
       LaunchedEffect(activeGame, crossfireScreen) {
@@ -355,6 +385,11 @@ class MainActivity : ComponentActivity() {
         slideVm.returnToLobby()
         colorNumberVm.returnToLobby()
         mirrorVm.returnToLobby()
+        miniGolfVm.returnToLobby()
+        bowlingVm.returnToLobby()
+        memoryVm.returnToLobby()
+        kingGuardVm.returnToLobby()
+        montyVm.returnToLobby()
       }
 
       CrossfireDuelTheme(arenaTheme = crossfireSettings.arenaTheme) {
@@ -404,6 +439,11 @@ class MainActivity : ComponentActivity() {
                     slidePuzzle = slideStats,
                     colorNumber = colorNumberStats,
                     mirrorLaser = mirrorStats,
+                    miniGolf = miniGolfStats,
+                    bowling = bowlingStats,
+                    memoryMatch = memoryStats,
+                    kingGuard = kingGuardStats,
+                    fiveCardMonty = montyStats,
                   ),
                 onSelectGame = { target ->
                   resetAllToLobby()
@@ -681,6 +721,11 @@ class MainActivity : ComponentActivity() {
             ArcadeGame.SLIDE_PUZZLE -> SlidePuzzleHost(slideVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.COLOR_BY_NUMBER -> ColorNumberHost(colorNumberVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.MIRROR_LASER -> MirrorLaserHost(mirrorVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.MINI_GOLF -> MiniGolfHost(miniGolfVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.BOWLING -> BowlingHost(bowlingVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.MEMORY_MATCH -> MemoryMatchHost(memoryVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.KING_GUARD -> KingGuardHost(kingGuardVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.FIVE_CARD_MONTY -> FiveCardMontyHost(montyVm) { activeGame = ArcadeGame.PICKER }
           }
         }
       }

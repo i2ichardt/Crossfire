@@ -359,11 +359,7 @@ class FroggerEngine {
   }
 
   private fun computeCpuDelay(): Float =
-    when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> 0.52f + rng.nextFloat() * 0.25f
-      CpuDifficulty.CHALLENGER -> 0.34f + rng.nextFloat() * 0.15f
-      CpuDifficulty.ACE -> 0.21f + rng.nextFloat() * 0.08f
-    }
+    settings.cpuDifficulty.lerp(0.82f, 0.21f) + rng.nextFloat() * settings.cpuDifficulty.lerp(0.32f, 0.08f)
 
   private fun stepCpuHop(outEvents: MutableList<FroggerSoundEvent>) {
     val curCol = p2Frog.x.roundToInt().coerceIn(0, COLS - 1)

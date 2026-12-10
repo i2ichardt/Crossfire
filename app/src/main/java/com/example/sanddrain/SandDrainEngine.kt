@@ -409,12 +409,7 @@ class SandDrainEngine(initialSettings: SandDrainSettings = SandDrainSettings()) 
 
     if (stillValid && cpuDecisionTimer > 0f) return
 
-    val switchDelay =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.85f
-        CpuDifficulty.CHALLENGER -> 0.44f
-        CpuDifficulty.ACE -> 0.20f
-      }
+    val switchDelay = settings.cpuDifficulty.lerp(1.40f, 0.20f)
     if (cpuDecisionTimer > 0f) return
     cpuDecisionTimer = switchDelay
 

@@ -617,11 +617,7 @@ class FruitSliceEngine {
   }
 
   private fun computeCpuDelay(): Float =
-    when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> 0.65f + rng.nextFloat() * 0.28f
-      CpuDifficulty.CHALLENGER -> 0.40f + rng.nextFloat() * 0.18f
-      CpuDifficulty.ACE -> 0.24f + rng.nextFloat() * 0.12f
-    }
+    settings.cpuDifficulty.lerp(0.95f, 0.24f) + rng.nextFloat() * settings.cpuDifficulty.lerp(0.35f, 0.12f)
 
   private fun performCpuSlice(outEvents: MutableList<FruitSliceSoundEvent>) {
     val board = rival ?: primary
@@ -630,14 +626,14 @@ class FruitSliceEngine {
     if (targets.isEmpty()) return
 
     val chosen =
-      if (settings.cpuDifficulty == CpuDifficulty.ACE) {
+      if (settings.cpuDifficulty.level >= 8) {
         targets.maxByOrNull { it.kind.points } ?: targets.first()
       } else {
         targets[rng.nextInt(targets.size)]
       }
 
-    // Small chance Rookie accidentally hits nearby bomb or whiffs slightly
-    val whiff = settings.cpuDifficulty == CpuDifficulty.ROOKIE && rng.nextFloat() < 0.18f
+    // Lower levels occasionally whiff slightly
+    val whiff = rng.nextFloat() < settings.cpuDifficulty.lerp(0.26f, 0.0f)
     val dx = 0.09f
     val dy = if (rng.nextBoolean()) 0.07f else -0.07f
     val ox = if (whiff) 0.09f else 0f

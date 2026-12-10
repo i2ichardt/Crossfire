@@ -143,18 +143,8 @@ class RedLightEngine(initialSettings: RedLightSettings = RedLightSettings()) {
     val fast = settings.variant == RedLightVariant.FAKEOUT_FRENZY
     stateTimer = if (fast) 0.25f + rng.nextFloat() * 0.18f else 0.40f + rng.nextFloat() * 0.20f
     statusBanner = "WATCH OUT — FREEZE SOON!"
-    cpuReactDelay =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.28f + rng.nextFloat() * 0.22f
-        CpuDifficulty.CHALLENGER -> 0.16f + rng.nextFloat() * 0.14f
-        CpuDifficulty.ACE -> 0.08f + rng.nextFloat() * 0.09f
-      }
-    cpuWillMistake =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> rng.nextFloat() < 0.26f
-        CpuDifficulty.CHALLENGER -> rng.nextFloat() < 0.10f
-        CpuDifficulty.ACE -> rng.nextFloat() < 0.03f
-      }
+    cpuReactDelay = settings.cpuDifficulty.lerp(0.42f, 0.08f) + rng.nextFloat() * settings.cpuDifficulty.lerp(0.28f, 0.09f)
+    cpuWillMistake = rng.nextFloat() < settings.cpuDifficulty.lerp(0.36f, 0.03f)
     cpuMistakeTimer = 0.22f
     emitList?.add(RedLightSoundEvent.YELLOW_WARN)
   }

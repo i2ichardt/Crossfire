@@ -350,12 +350,7 @@ class SlingshotSiegeEngine(initialSettings: SlingshotSiegeSettings = SlingshotSi
     val flightT = 0.68f + (dx * 0.14f)
     val reqVx = dx / flightT
     val reqVy = (dy - 0.5f * GRAVITY * flightT * flightT) / flightT
-    val jitter =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.22f
-        CpuDifficulty.CHALLENGER -> 0.09f
-        CpuDifficulty.ACE -> 0.025f
-      }
+    val jitter = settings.cpuDifficulty.lerp(0.32f, 0.025f)
     val jVx = reqVx * (1f + (rng.nextFloat() - 0.5f) * jitter)
     val jVy = reqVy * (1f + (rng.nextFloat() - 0.5f) * jitter)
 
@@ -368,12 +363,7 @@ class SlingshotSiegeEngine(initialSettings: SlingshotSiegeSettings = SlingshotSi
     p2.pullY = SLING_Y + (pullDy / pullLen) * clamped
     releaseSlingshot(isP1 = false, events = events)
 
-    cpuCooldown =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 1.35f
-        CpuDifficulty.CHALLENGER -> 0.85f
-        CpuDifficulty.ACE -> 0.50f
-      }
+    cpuCooldown = settings.cpuDifficulty.lerp(1.90f, 0.50f)
   }
 
   private fun stepLane(

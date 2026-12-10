@@ -112,26 +112,26 @@ class ConnectFourEngine {
     val cpu = 2
     val human = 1
 
-    return when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> {
-        val winCol = findImmediateWin(board, cpu)
-        if (winCol != -1 && Random.nextFloat() < 0.75f) return winCol
-        val blockCol = findImmediateWin(board, human)
-        if (blockCol != -1 && Random.nextFloat() < 0.45f) return blockCol
-        valid.random()
-      }
-      CpuDifficulty.CHALLENGER -> {
-        findImmediateWin(board, cpu).takeIf { it != -1 }?.let { return it }
-        findImmediateWin(board, human).takeIf { it != -1 }?.let { return it }
-        // Depth 3 search
-        bestColumnMinimax(depth = 3)
-      }
-      CpuDifficulty.ACE -> {
-        findImmediateWin(board, cpu).takeIf { it != -1 }?.let { return it }
-        findImmediateWin(board, human).takeIf { it != -1 }?.let { return it }
-        bestColumnMinimax(depth = 5)
-      }
+    val level = settings.cpuDifficulty.level
+    if (level <= 4) {
+      val winCol = findImmediateWin(board, cpu)
+      if (winCol != -1 && Random.nextFloat() < settings.cpuDifficulty.lerp(0.45f, 0.90f)) return winCol
+      val blockCol = findImmediateWin(board, human)
+      if (blockCol != -1 && Random.nextFloat() < settings.cpuDifficulty.lerp(0.20f, 0.70f)) return blockCol
+      return if (level == 4 && Random.nextFloat() < 0.45f) bestColumnMinimax(depth = 1) else valid.random()
     }
+    findImmediateWin(board, cpu).takeIf { it != -1 }?.let { return it }
+    if (level >= 6 || Random.nextFloat() < 0.85f) {
+      findImmediateWin(board, human).takeIf { it != -1 }?.let { return it }
+    }
+    val depth =
+      when {
+        level <= 5 -> 2
+        level <= 7 -> 3
+        level <= 9 -> 4
+        else -> 5
+      }
+    return bestColumnMinimax(depth = depth)
   }
 
   private fun bestColumnMinimax(depth: Int): Int {

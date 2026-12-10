@@ -211,6 +211,66 @@ import com.example.ui.zipper.ZipperHowToPlayDialog
 import com.example.ui.zipper.ZipperLobbyScreen
 import com.example.ui.zipper.ZipperPauseModal
 import com.example.ui.zipper.ZipperVictoryModal
+import com.example.ui.MiniGolfViewModel
+import com.example.ui.BowlingViewModel
+import com.example.ui.MemoryMatchViewModel
+import com.example.ui.KingGuardViewModel
+import com.example.ui.FiveCardMontyViewModel
+import com.example.ui.minigolf.MiniGolfArenaScreen
+import com.example.ui.minigolf.MiniGolfHowToPlayDialog
+import com.example.ui.minigolf.MiniGolfLobbyScreen
+import com.example.ui.minigolf.MiniGolfPauseModal
+import com.example.ui.minigolf.MiniGolfVictoryModal
+import com.example.ui.bowling.BowlingArenaScreen
+import com.example.ui.bowling.BowlingHowToPlayDialog
+import com.example.ui.bowling.BowlingLobbyScreen
+import com.example.ui.bowling.BowlingPauseModal
+import com.example.ui.bowling.BowlingVictoryModal
+import com.example.ui.memorymatch.MemoryMatchArenaScreen
+import com.example.ui.memorymatch.MemoryMatchHowToPlayDialog
+import com.example.ui.memorymatch.MemoryMatchLobbyScreen
+import com.example.ui.memorymatch.MemoryMatchPauseModal
+import com.example.ui.memorymatch.MemoryMatchVictoryModal
+import com.example.ui.kingguard.KingGuardArenaScreen
+import com.example.ui.kingguard.KingGuardHowToPlayDialog
+import com.example.ui.kingguard.KingGuardLobbyScreen
+import com.example.ui.kingguard.KingGuardPauseModal
+import com.example.ui.kingguard.KingGuardVictoryModal
+import com.example.ui.monty.FiveCardMontyArenaScreen
+import com.example.ui.monty.FiveCardMontyHowToPlayDialog
+import com.example.ui.monty.FiveCardMontyLobbyScreen
+import com.example.ui.monty.FiveCardMontyPauseModal
+import com.example.ui.monty.FiveCardMontyVictoryModal
+import com.example.ui.MiniGolfViewModel
+import com.example.ui.BowlingViewModel
+import com.example.ui.MemoryMatchViewModel
+import com.example.ui.KingGuardViewModel
+import com.example.ui.FiveCardMontyViewModel
+import com.example.ui.minigolf.MiniGolfArenaScreen
+import com.example.ui.minigolf.MiniGolfHowToPlayDialog
+import com.example.ui.minigolf.MiniGolfLobbyScreen
+import com.example.ui.minigolf.MiniGolfPauseModal
+import com.example.ui.minigolf.MiniGolfVictoryModal
+import com.example.ui.bowling.BowlingArenaScreen
+import com.example.ui.bowling.BowlingHowToPlayDialog
+import com.example.ui.bowling.BowlingLobbyScreen
+import com.example.ui.bowling.BowlingPauseModal
+import com.example.ui.bowling.BowlingVictoryModal
+import com.example.ui.memorymatch.MemoryMatchArenaScreen
+import com.example.ui.memorymatch.MemoryMatchHowToPlayDialog
+import com.example.ui.memorymatch.MemoryMatchLobbyScreen
+import com.example.ui.memorymatch.MemoryMatchPauseModal
+import com.example.ui.memorymatch.MemoryMatchVictoryModal
+import com.example.ui.kingguard.KingGuardArenaScreen
+import com.example.ui.kingguard.KingGuardHowToPlayDialog
+import com.example.ui.kingguard.KingGuardLobbyScreen
+import com.example.ui.kingguard.KingGuardPauseModal
+import com.example.ui.kingguard.KingGuardVictoryModal
+import com.example.ui.monty.FiveCardMontyArenaScreen
+import com.example.ui.monty.FiveCardMontyHowToPlayDialog
+import com.example.ui.monty.FiveCardMontyLobbyScreen
+import com.example.ui.monty.FiveCardMontyPauseModal
+import com.example.ui.monty.FiveCardMontyVictoryModal
 
 @Composable
 fun RoadRunnerHost(vm: RoadRunnerViewModel, onBackToPicker: () -> Unit) {
@@ -2238,5 +2298,611 @@ fun MirrorLaserHost(vm: MirrorLaserViewModel, onBackToPicker: () -> Unit) {
       }
     }
     if (howToPlay) MirrorLaserHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun MiniGolfHost(vm: MiniGolfViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      MiniGolfLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      MiniGolfArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        computePreview = vm.engine::computeAimPreview,
+        onPuttBall = vm::onPuttBall,
+        onToggleTurnMode = vm::updateLiveTurnMode,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        MiniGolfPauseModal(
+          settings = settings,
+          onSelectTurnMode = vm::updateLiveTurnMode,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectCoursePack = vm::updateLiveCoursePack,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        MiniGolfVictoryModal(
+          gameMode = settings.gameMode,
+          scoringRule = settings.scoringRule,
+          palette = settings.paletteId,
+          snapshot = snap,
+          onPlayAgain = vm::restartMatch,
+          onChangeMode = vm::returnToLobby,
+        )
+      }
+    }
+    if (howToPlay) MiniGolfHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun BowlingHost(vm: BowlingViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      BowlingLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      BowlingArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        computePreview = vm.engine::computeRollPreview,
+        onSetApproachX = vm::onSetApproachX,
+        onSetSpinHook = vm::onSetSpinHook,
+        onThrowBall = vm::onThrowBall,
+        onToggleTurnMode = vm::updateLiveTurnMode,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        BowlingPauseModal(
+          settings = settings,
+          onSelectTurnMode = vm::updateLiveTurnMode,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectFrameCount = vm::updateLiveFrameCount,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        BowlingVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) BowlingHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun MemoryMatchHost(vm: MemoryMatchViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      MemoryMatchLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      MemoryMatchArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onTapCard = vm::onTapCard,
+        onToggleTurnMode = vm::updateLiveTurnMode,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        MemoryMatchPauseModal(
+          settings = settings,
+          onSelectTier = vm::updateLiveTier,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectTurnMode = vm::updateLiveTurnMode,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        MemoryMatchVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) MemoryMatchHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun KingGuardHost(vm: KingGuardViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      KingGuardLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      KingGuardArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onKnightInput = vm::onKnightInput,
+        onPickUpgrade = vm::onPickUpgrade,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        KingGuardPauseModal(
+          settings = settings,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        KingGuardVictoryModal(settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) KingGuardHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun FiveCardMontyHost(vm: FiveCardMontyViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      FiveCardMontyLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      FiveCardMontyArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onPickSlot = vm::onPickSlot,
+        onToggleTurnMode = vm::updateLiveTurnMode,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        FiveCardMontyPauseModal(
+          settings = settings,
+          onSelectFormat = vm::updateLiveFormat,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectTurnMode = vm::updateLiveTurnMode,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        FiveCardMontyVictoryModal(settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) FiveCardMontyHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun MiniGolfHost(vm: MiniGolfViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      MiniGolfLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      MiniGolfArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        computePreview = vm.engine::computeAimPreview,
+        onPuttBall = vm::onPuttBall,
+        onToggleTurnMode = vm::updateLiveTurnMode,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        MiniGolfPauseModal(
+          settings = settings,
+          onSelectTurnMode = vm::updateLiveTurnMode,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectCoursePack = vm::updateLiveCoursePack,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        MiniGolfVictoryModal(
+          gameMode = settings.gameMode,
+          scoringRule = settings.scoringRule,
+          palette = settings.paletteId,
+          snapshot = snap,
+          onPlayAgain = vm::restartMatch,
+          onChangeMode = vm::returnToLobby,
+        )
+      }
+    }
+    if (howToPlay) MiniGolfHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun BowlingHost(vm: BowlingViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      BowlingLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      BowlingArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        computePreview = vm.engine::computeRollPreview,
+        onSetApproachX = vm::onSetApproachX,
+        onSetSpinHook = vm::onSetSpinHook,
+        onThrowBall = vm::onThrowBall,
+        onToggleTurnMode = vm::updateLiveTurnMode,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        BowlingPauseModal(
+          settings = settings,
+          onSelectTurnMode = vm::updateLiveTurnMode,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectFrameCount = vm::updateLiveFrameCount,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        BowlingVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) BowlingHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun MemoryMatchHost(vm: MemoryMatchViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      MemoryMatchLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      MemoryMatchArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onTapCard = vm::onTapCard,
+        onToggleTurnMode = vm::updateLiveTurnMode,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        MemoryMatchPauseModal(
+          settings = settings,
+          onSelectTier = vm::updateLiveTier,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectTurnMode = vm::updateLiveTurnMode,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        MemoryMatchVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) MemoryMatchHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun KingGuardHost(vm: KingGuardViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      KingGuardLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      KingGuardArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onKnightInput = vm::onKnightInput,
+        onPickUpgrade = vm::onPickUpgrade,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        KingGuardPauseModal(
+          settings = settings,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        KingGuardVictoryModal(settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) KingGuardHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun FiveCardMontyHost(vm: FiveCardMontyViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      FiveCardMontyLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      FiveCardMontyArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onPickSlot = vm::onPickSlot,
+        onToggleTurnMode = vm::updateLiveTurnMode,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        FiveCardMontyPauseModal(
+          settings = settings,
+          onSelectFormat = vm::updateLiveFormat,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectTurnMode = vm::updateLiveTurnMode,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        FiveCardMontyVictoryModal(settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) FiveCardMontyHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
   }
 }

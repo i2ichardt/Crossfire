@@ -286,12 +286,7 @@ class FlickShuffleEngine(initialSettings: FlickShuffleSettings = FlickShuffleSet
     // Slightly overshoot on knockout shots.
     val desiredDist = if (aggressiveKnockout) dist + 0.14f else dist
     val baseSpeed = (desiredDist * FRICTION_DRAG).coerceIn(0.75f, MAX_FLICK_SPEED)
-    val jitterScale =
-      when (diff) {
-        CpuDifficulty.ROOKIE -> 0.18f
-        CpuDifficulty.CHALLENGER -> 0.08f
-        CpuDifficulty.ACE -> 0.025f
-      }
+    val jitterScale = diff.lerp(0.28f, 0.025f)
     val ang = kotlin.math.atan2(dy, dx) + (rng.nextFloat() - 0.5f) * jitterScale * 2f
     val speed = (baseSpeed * (1f + (rng.nextFloat() - 0.5f) * jitterScale)).coerceIn(0.6f, MAX_FLICK_SPEED)
 

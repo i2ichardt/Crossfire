@@ -236,12 +236,7 @@ class ScratchRaceEngine {
       return
     }
 
-    val rate =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 1.15f
-        CpuDifficulty.CHALLENGER -> 1.85f
-        CpuDifficulty.ACE -> 2.75f
-      }
+    val rate = settings.cpuDifficulty.lerp(0.80f, 2.75f)
     while (cpuCellIdx < CELLS && p2.scratch[cpuCellIdx] >= REVEAL_THRESHOLD) {
       cpuCellIdx++
     }
@@ -257,12 +252,7 @@ class ScratchRaceEngine {
     }
   }
 
-  private fun cpuReactDelay(): Float =
-    when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> 0.65f
-      CpuDifficulty.CHALLENGER -> 0.38f
-      CpuDifficulty.ACE -> 0.18f
-    }
+  private fun cpuReactDelay(): Float = settings.cpuDifficulty.lerp(0.95f, 0.18f)
 
   private fun evaluateCardState(
     ps: PlayerScratchState,

@@ -387,12 +387,9 @@ class RoadRunnerEngine(initialSettings: RoadRunnerSettings = RoadRunnerSettings(
     }
 
     cpuMistakeTimer += dt
-    val (steerRate, wanderAmp, slipStartSec) =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> Triple(3.2f, 0.046f, 9.5f)
-        CpuDifficulty.CHALLENGER -> Triple(5.5f, 0.020f, 17.0f)
-        CpuDifficulty.ACE -> Triple(8.4f, 0.007f, 28.0f)
-      }
+    val steerRate = settings.cpuDifficulty.lerp(2.4f, 8.4f)
+    val wanderAmp = settings.cpuDifficulty.lerp(0.060f, 0.007f)
+    val slipStartSec = settings.cpuDifficulty.lerp(6.5f, 28.0f)
 
     // Gradual fatigue drift after slipStartSec so CPU can be outlasted fairly
     val fatigue = ((snapshotState.roundElapsedSec - slipStartSec) * 0.015f).coerceAtLeast(0f)

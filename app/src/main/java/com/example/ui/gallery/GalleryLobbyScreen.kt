@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.model.CpuDifficulty
 import com.example.model.GalleryControlMode
 import com.example.model.GalleryPaletteId
 import com.example.model.GallerySettings
@@ -55,6 +54,7 @@ import com.example.model.GalleryWinRule
 import com.example.model.GameMode
 import com.example.ui.boardgames.OptionSectionCard
 import com.example.ui.boardgames.SelectablePill
+import com.example.ui.components.CpuDifficultySlider
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 
@@ -250,17 +250,13 @@ fun GalleryLobbyScreen(
 
       item {
         OptionSectionCard(title = "CPU MARKSMANSHIP", borderColor = pal.p2Color) {
-          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CpuDifficulty.entries.forEach { diff ->
-              SelectablePill(
-                label = diff.displayName.uppercase(),
-                selected = settings.cpuDifficulty == diff,
-                accent = pal.p2Color,
-                onClick = { onUpdateSettings(settings.copy(cpuDifficulty = diff)) },
-                modifier = Modifier.weight(1f),
-              )
-            }
-          }
+          CpuDifficultySlider(
+            difficulty = settings.cpuDifficulty,
+            onSelectDifficulty = { onUpdateSettings(settings.copy(cpuDifficulty = it)) },
+            accentColor = pal.p2Color,
+            title = "SKILL LEVEL",
+            testTagPrefix = "gallery",
+          )
         }
       }
 

@@ -573,11 +573,7 @@ class GalleryEngine {
   }
 
   private fun computeCpuDelay(): Float =
-    when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> 0.92f + rng.nextFloat() * 0.35f
-      CpuDifficulty.CHALLENGER -> 0.58f + rng.nextFloat() * 0.25f
-      CpuDifficulty.ACE -> 0.34f + rng.nextFloat() * 0.16f
-    }
+    settings.cpuDifficulty.lerp(1.35f, 0.34f) + rng.nextFloat() * settings.cpuDifficulty.lerp(0.45f, 0.16f)
 
   private fun performCpuTapShot(outEvents: MutableList<GallerySoundEvent>) {
     val range = rival ?: primary
@@ -587,18 +583,13 @@ class GalleryEngine {
       }
     if (goodTargets.isEmpty()) return
     val target =
-      if (settings.cpuDifficulty == CpuDifficulty.ACE) {
+      if (settings.cpuDifficulty.level >= 8) {
         goodTargets.maxByOrNull { it.kind.points } ?: goodTargets.first()
       } else {
         goodTargets[rng.nextInt(goodTargets.size)]
       }
 
-    val jitter =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.085f
-        CpuDifficulty.CHALLENGER -> 0.042f
-        CpuDifficulty.ACE -> 0.015f
-      }
+    val jitter = settings.cpuDifficulty.lerp(0.135f, 0.015f)
     val sx = target.x + (rng.nextFloat() * 2f - 1f) * jitter
     val sy = target.y + (rng.nextFloat() * 2f - 1f) * jitter
     fireShot(isP1 = false, normX = sx, normY = sy, outEvents = outEvents)
@@ -611,12 +602,7 @@ class GalleryEngine {
     val gunX = if (isShared) SHARED_P2_GUN_X else SPLIT_GUN_X
     val gunY = if (isShared) GUN_TOP_Y else GUN_BOTTOM_Y
 
-    val aimTol =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.105f
-        CpuDifficulty.CHALLENGER -> 0.064f
-        CpuDifficulty.ACE -> 0.036f
-      }
+    val aimTol = settings.cpuDifficulty.lerp(0.145f, 0.036f)
 
     // Check predicted intersections along straight vertical lane
     val aligned =
@@ -632,13 +618,13 @@ class GalleryEngine {
 
     if (aligned != null) {
       val firstHit = aligned.first
-      // Avoid shooting bombs on Ace/Challenger unless impatient
+      // Avoid shooting bombs on higher levels unless impatient
       if (firstHit.kind != GalleryTargetKind.BOMB_PENALTY ||
-        (settings.cpuDifficulty == CpuDifficulty.ROOKIE && cpuWaitElapsed > 1.2f)
+        (settings.cpuDifficulty.level <= 4 && cpuWaitElapsed > 1.2f)
       ) {
         return fireStraightShot(isP1 = false, outEvents = outEvents)
       }
-    } else if (cpuWaitElapsed > 2.2f && settings.cpuDifficulty == CpuDifficulty.ROOKIE) {
+    } else if (cpuWaitElapsed > 2.2f && settings.cpuDifficulty.level <= 4) {
       return fireStraightShot(isP1 = false, outEvents = outEvents)
     }
     return false

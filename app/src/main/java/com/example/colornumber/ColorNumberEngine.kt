@@ -316,11 +316,7 @@ class ColorNumberEngine {
   }
 
   private fun computeCpuDelay(): Float =
-    when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> 0.62f + rng.nextFloat() * 0.22f
-      CpuDifficulty.CHALLENGER -> 0.40f + rng.nextFloat() * 0.14f
-      CpuDifficulty.ACE -> 0.24f + rng.nextFloat() * 0.08f
-    }
+    settings.cpuDifficulty.lerp(0.98f, 0.24f) + rng.nextFloat() * settings.cpuDifficulty.lerp(0.30f, 0.08f)
 
   private fun stepCpuPainter(outEvents: MutableList<ColorNumberSoundEvent>) {
     val canvas = rivalCanvas ?: primaryCanvas
@@ -350,8 +346,8 @@ class ColorNumberEngine {
     }
     if (matchingIndices.isEmpty()) return
 
-    // Rookie occasionally taps an adjacent mismatched cell
-    if (settings.cpuDifficulty == CpuDifficulty.ROOKIE && rng.nextFloat() < 0.09f) {
+    // Lower levels occasionally tap an adjacent mismatched cell
+    if (rng.nextFloat() < settings.cpuDifficulty.lerp(0.16f, 0.0f)) {
       val wrongCandidates = canvas.targets.indices.filter { canvas.paintedBy[it] == 0 && canvas.targets[it] != p2State.selectedColor }
       if (wrongCandidates.isNotEmpty()) {
         paintCell(isP1 = false, cellIndex = wrongCandidates[rng.nextInt(wrongCandidates.size)], isDragStroke = false, outEvents = outEvents)

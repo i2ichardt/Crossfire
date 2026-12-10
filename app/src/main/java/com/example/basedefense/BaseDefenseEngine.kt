@@ -333,21 +333,12 @@ class BaseDefenseEngine(initialSettings: BaseDefenseSettings = BaseDefenseSettin
 
     // Target enemy closest to breaching P2 top base
     val closest = cpuTargets.minByOrNull { it.y } ?: return
-    val baseDelay =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.72f
-        CpuDifficulty.CHALLENGER -> 0.49f
-        CpuDifficulty.ACE -> 0.34f
-      }
+    val baseDelay = settings.cpuDifficulty.lerp(1.05f, 0.34f)
     cpuZapCooldownSec = baseDelay * (0.82f + Random.nextFloat() * 0.36f)
 
-    // Simulate tap on the target (Rookie occasionally misses slightly in heavy swarms)
-    val missChance =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> if (cpuTargets.size > 3) 0.22f else 0.08f
-        CpuDifficulty.CHALLENGER -> 0.06f
-        CpuDifficulty.ACE -> 0.01f
-      }
+    // Simulate tap on the target (lower levels occasionally miss slightly, especially in swarms)
+    val swarmBonus = if (settings.cpuDifficulty.level <= 4 && cpuTargets.size > 3) 0.12f else 0f
+    val missChance = settings.cpuDifficulty.lerp(0.28f, 0.01f) + swarmBonus
     val tx =
       if (Random.nextFloat() < missChance) closest.x + 0.14f else closest.x
     val ty = closest.y

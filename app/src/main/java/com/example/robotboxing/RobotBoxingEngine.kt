@@ -316,12 +316,9 @@ class RobotBoxingEngine(initialSettings: RobotBoxingSettings = RobotBoxingSettin
       p2.guardHeld = false
     }
 
-    val (reactChance, decisionInterval, attackPeriod) =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> Triple(0.22f, 0.55f, 0.95f)
-        CpuDifficulty.CHALLENGER -> Triple(0.50f, 0.34f, 0.62f)
-        CpuDifficulty.ACE -> Triple(0.76f, 0.22f, 0.42f)
-      }
+    val reactChance = settings.cpuDifficulty.lerp(0.10f, 0.76f)
+    val decisionInterval = settings.cpuDifficulty.lerp(0.78f, 0.22f)
+    val attackPeriod = settings.cpuDifficulty.lerp(1.25f, 0.42f)
 
     // Reactive block/dodge if player throws punch nearby
     if ((p1.leftTimer > 0f || p1.rightTimer > 0f) && abs(p1.x - p2.x) < 0.145f && cpuGuardTimer <= 0f) {

@@ -49,12 +49,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.model.CpuDifficulty
 import com.example.model.GameMode
 import com.example.model.RobotBoxingPaletteId
 import com.example.model.RobotBoxingSettings
 import com.example.model.RobotBoxingStats
 import com.example.model.RobotRingVariant
+import com.example.ui.components.CpuDifficultySlider
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 
@@ -199,33 +199,13 @@ fun RobotBoxingLobbyScreen(
             }
 
             Spacer(Modifier.height(10.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-              CpuDifficulty.entries.forEach { diff ->
-                val active = settings.cpuDifficulty == diff
-                Box(
-                  modifier =
-                    Modifier
-                      .weight(1f)
-                      .minimumInteractiveComponentSize()
-                      .clip(RoundedCornerShape(10.dp))
-                      .background(if (active) palette.p1BotColor.copy(alpha = 0.24f) else Color.Black.copy(alpha = 0.45f))
-                      .border(
-                        width = if (active) 1.6.dp else 1.dp,
-                        color = if (active) palette.p1BotColor else palette.ropeColor.copy(alpha = 0.3f),
-                        shape = RoundedCornerShape(10.dp),
-                      )
-                      .clickable { onUpdateSettings(settings.copy(cpuDifficulty = diff)) }
-                      .padding(vertical = 8.dp),
-                  contentAlignment = Alignment.Center,
-                ) {
-                  Text(
-                    text = diff.displayName.uppercase(),
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp),
-                    color = if (active) palette.p1BotColor else Color(0xFFBAC4D0),
-                  )
-                }
-              }
-            }
+            CpuDifficultySlider(
+              difficulty = settings.cpuDifficulty,
+              onSelectDifficulty = { onUpdateSettings(settings.copy(cpuDifficulty = it)) },
+              accentColor = palette.p1BotColor,
+              labelColor = Color(0xFFBAC4D0),
+              testTagPrefix = "robot_boxing",
+            )
 
             Spacer(Modifier.height(12.dp))
             Button(

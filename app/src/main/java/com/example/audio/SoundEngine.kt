@@ -718,4 +718,89 @@ class SoundEngine {
       spawnVoice(Waveform.SINE, freqStart = f, freqEnd = f * 1.02f, durationMs = 160, gain = 0.18f, decayRate = 4.6f, delayMs = idx * 48)
     }
   }
+
+  fun playGolfPutt(power: Float = 0.6f) {
+    val f = 190f + power.coerceIn(0f, 1f) * 140f
+    spawnVoice(Waveform.TRIANGLE, freqStart = f, freqEnd = 75f, durationMs = 45, gain = 0.18f, decayRate = 12.0f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 950f, freqEnd = 280f, durationMs = 26, gain = 0.09f, decayRate = 15.0f)
+  }
+
+  fun playGolfBank() {
+    spawnVoice(Waveform.SQUARE, freqStart = 360f, freqEnd = 190f, durationMs = 36, gain = 0.12f, decayRate = 14.0f)
+  }
+
+  fun playGolfCupDrop() {
+    spawnVoice(Waveform.SINE, freqStart = 520f, freqEnd = 420f, durationMs = 55, gain = 0.18f, decayRate = 10.0f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = 880f, freqEnd = 1318.51f, durationMs = 150, gain = 0.20f, decayRate = 5.0f, delayMs = 60)
+  }
+
+  fun playGolfSplash() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 1200f, freqEnd = 160f, durationMs = 180, gain = 0.22f, decayRate = 5.2f)
+    spawnVoice(Waveform.SINE, freqStart = 320f, freqEnd = 140f, durationMs = 130, gain = 0.14f, decayRate = 6.5f)
+  }
+
+  fun playBowlRelease() {
+    spawnVoice(Waveform.SINE, freqStart = 110f, freqEnd = 72f, durationMs = 95, gain = 0.20f, decayRate = 7.5f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 420f, freqEnd = 180f, durationMs = 65, gain = 0.10f, decayRate = 10.0f)
+  }
+
+  fun playBowlPinCrash(pinCount: Int = 5) {
+    val boost = (pinCount.coerceIn(1, 10) / 10f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 2100f, freqEnd = 360f, durationMs = 110 + (boost * 90).toInt(), gain = 0.22f + boost * 0.08f, decayRate = 6.2f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = 640f + boost * 220f, freqEnd = 240f, durationMs = 85, gain = 0.18f, decayRate = 8.0f)
+    if (pinCount >= 8) {
+      spawnVoice(Waveform.SINE, freqStart = 987.77f, freqEnd = 1479.98f, durationMs = 140, gain = 0.15f, decayRate = 5.5f, delayMs = 55)
+    }
+  }
+
+  fun playBowlGutter() {
+    spawnVoice(Waveform.SQUARE, freqStart = 165f, freqEnd = 82f, durationMs = 175, gain = 0.18f, decayRate = 5.2f)
+  }
+
+  fun playMemoryFlip() {
+    spawnVoice(Waveform.TRIANGLE, freqStart = 460f, freqEnd = 740f, durationMs = 36, gain = 0.13f, decayRate = 13.0f)
+  }
+
+  fun playMemoryMatch(streak: Int = 1) {
+    val boost = 1f + (streak.coerceIn(1, 5) - 1) * 0.08f
+    spawnVoice(Waveform.TRIANGLE, freqStart = 587.33f * boost, freqEnd = 880f * boost, durationMs = 110, gain = 0.18f, decayRate = 5.8f)
+    spawnVoice(Waveform.SINE, freqStart = 1174.66f * boost, freqEnd = 1318.51f * boost, durationMs = 120, gain = 0.14f, decayRate = 5.5f, delayMs = 45)
+  }
+
+  fun playMemoryMismatch() {
+    spawnVoice(Waveform.TRIANGLE, freqStart = 280f, freqEnd = 190f, durationMs = 115, gain = 0.13f, decayRate = 7.5f)
+  }
+
+  fun playSwordSlash() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 1850f, freqEnd = 420f, durationMs = 45, gain = 0.11f, decayRate = 12.0f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = 420f, freqEnd = 190f, durationMs = 42, gain = 0.10f, decayRate = 13.0f)
+  }
+
+  fun playUpgradeDraftReady() {
+    val notes = listOf(523.25f, 659.25f, 783.99f, 1046.5f)
+    notes.forEachIndexed { idx, f ->
+      spawnVoice(Waveform.TRIANGLE, freqStart = f, freqEnd = f * 1.02f, durationMs = 140, gain = 0.19f, decayRate = 5.0f, delayMs = idx * 45)
+    }
+  }
+
+  fun playKingDamaged() {
+    spawnVoice(Waveform.SQUARE, freqStart = 170f, freqEnd = 78f, durationMs = 175, gain = 0.22f, decayRate = 5.5f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 640f, freqEnd = 180f, durationMs = 110, gain = 0.12f, decayRate = 7.0f)
+  }
+
+  fun playMontyShuffleWhoosh() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 1400f, freqEnd = 720f, durationMs = 34, gain = 0.08f, decayRate = 14.0f)
+  }
+
+  fun playMontyQueenReveal() {
+    val notes = listOf(659.25f, 987.77f, 1318.51f)
+    notes.forEachIndexed { idx, f ->
+      spawnVoice(Waveform.TRIANGLE, freqStart = f, freqEnd = f * 1.01f, durationMs = 150, gain = 0.20f, decayRate = 5.0f, delayMs = idx * 50)
+    }
+  }
+
+  fun playMontySkullTrap() {
+    spawnVoice(Waveform.SQUARE, freqStart = 210f, freqEnd = 68f, durationMs = 260, gain = 0.25f, decayRate = 4.0f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 900f, freqEnd = 140f, durationMs = 190, gain = 0.18f, decayRate = 5.2f)
+  }
 }

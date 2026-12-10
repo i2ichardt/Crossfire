@@ -160,19 +160,11 @@ class SnapMatchEngine(initialSettings: SnapMatchSettings = SnapMatchSettings()) 
       }
 
     val baseCpuSec =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 1.35f + rng.nextFloat() * 0.55f
-        CpuDifficulty.CHALLENGER -> 0.86f + rng.nextFloat() * 0.35f
-        CpuDifficulty.ACE -> 0.54f + rng.nextFloat() * 0.22f
-      }
+      settings.cpuDifficulty.lerp(1.90f, 0.54f) +
+        rng.nextFloat() * settings.cpuDifficulty.lerp(0.65f, 0.22f)
     val sizeAdjust = if (deckSize == 9) 0.16f else 0f
     cpuReactionTimer = baseCpuSec + sizeAdjust
-    cpuWillMissFirst =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> rng.nextFloat() < 0.22f
-        CpuDifficulty.CHALLENGER -> rng.nextFloat() < 0.08f
-        CpuDifficulty.ACE -> false
-      }
+    cpuWillMissFirst = rng.nextFloat() < settings.cpuDifficulty.lerp(0.32f, 0f)
   }
 
   private fun buildPlayerDeck(

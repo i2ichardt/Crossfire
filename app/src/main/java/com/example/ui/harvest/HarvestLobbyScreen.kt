@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.model.CpuDifficulty
 import com.example.model.GameMode
 import com.example.model.HarvestPaletteId
 import com.example.model.HarvestSettings
@@ -53,6 +52,7 @@ import com.example.model.HarvestStats
 import com.example.model.HarvestVariant
 import com.example.ui.boardgames.OptionSectionCard
 import com.example.ui.boardgames.SelectablePill
+import com.example.ui.components.CpuDifficultySlider
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 
@@ -191,17 +191,13 @@ fun HarvestLobbyScreen(
 
       item {
         OptionSectionCard(title = "FARMHAND AI SKILL", borderColor = pal.p2Accent) {
-          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CpuDifficulty.entries.forEach { diff ->
-              SelectablePill(
-                label = diff.displayName.uppercase(),
-                selected = settings.cpuDifficulty == diff,
-                accent = pal.p2Accent,
-                onClick = { onUpdateSettings(settings.copy(cpuDifficulty = diff)) },
-                modifier = Modifier.weight(1f),
-              )
-            }
-          }
+          CpuDifficultySlider(
+            difficulty = settings.cpuDifficulty,
+            onSelectDifficulty = { onUpdateSettings(settings.copy(cpuDifficulty = it)) },
+            accentColor = pal.p2Accent,
+            title = "SKILL LEVEL",
+            testTagPrefix = "harvest",
+          )
         }
       }
 

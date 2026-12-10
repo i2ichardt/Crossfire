@@ -430,20 +430,10 @@ class ZipperEngine {
 
   private fun stepCpu(dt: Float, outEvents: MutableList<ZipperSoundEvent>) {
     val targetZipper = p2Field.zippers.firstOrNull { !it.completed } ?: return
-    val minAge =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.42f
-        CpuDifficulty.CHALLENGER -> 0.24f
-        CpuDifficulty.ACE -> 0.12f
-      }
+    val minAge = settings.cpuDifficulty.lerp(0.68f, 0.12f)
     if (targetZipper.ageSec < minAge) return
 
-    val zipSpeed =
-      when (settings.cpuDifficulty) {
-        CpuDifficulty.ROOKIE -> 0.78f
-        CpuDifficulty.CHALLENGER -> 1.18f
-        CpuDifficulty.ACE -> 1.65f
-      }
+    val zipSpeed = settings.cpuDifficulty.lerp(0.54f, 1.65f)
     advanceZipperTo(p2Field, targetZipper, targetZipper.progress + zipSpeed * dt, outEvents)
   }
 

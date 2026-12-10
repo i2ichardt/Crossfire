@@ -110,24 +110,32 @@ class TicTacToeEngine {
     val empty = PRIORITY.filter { board[it] == 0 }
     if (empty.isEmpty()) return -1
 
+    val level = settings.cpuDifficulty.level
     if (settings.tttVariant == TicTacToeVariant.BOLT_THREE) {
       return chooseBoltThreeMove(empty)
     }
 
-    return when (settings.cpuDifficulty) {
-      CpuDifficulty.ROOKIE -> {
-        if (Random.nextFloat() < 0.45f) {
-          findImmediateWin(board, 2)?.let { return it }
-        }
-        empty.random()
-      }
-      CpuDifficulty.CHALLENGER -> {
+    if (level <= 2) {
+      if (Random.nextFloat() < settings.cpuDifficulty.lerp(0.15f, 0.30f)) {
         findImmediateWin(board, 2)?.let { return it }
-        findImmediateWin(board, 1)?.let { return it }
-        if (Random.nextFloat() < 0.72f) bestClassicMinimax(board) else empty.random()
       }
-      CpuDifficulty.ACE -> bestClassicMinimax(board)
+      return empty.random()
     }
+    if (level <= 4) {
+      if (Random.nextFloat() < settings.cpuDifficulty.lerp(0.45f, 0.70f)) {
+        findImmediateWin(board, 2)?.let { return it }
+      }
+      if (Random.nextFloat() < settings.cpuDifficulty.lerp(0.20f, 0.50f)) {
+        findImmediateWin(board, 1)?.let { return it }
+      }
+      return empty.random()
+    }
+    findImmediateWin(board, 2)?.let { return it }
+    if (Random.nextFloat() < settings.cpuDifficulty.lerp(0.55f, 1.0f)) {
+      findImmediateWin(board, 1)?.let { return it }
+    }
+    val minimaxProb = settings.cpuDifficulty.lerp(0.30f, 1.0f)
+    return if (level >= 9 || Random.nextFloat() < minimaxProb) bestClassicMinimax(board) else empty.random()
   }
 
   private fun findImmediateWin(b: IntArray, player: Int): Int? {
@@ -185,8 +193,14 @@ class TicTacToeEngine {
   }
 
   private fun chooseBoltThreeMove(empty: List<Int>): Int {
-    if (settings.cpuDifficulty == CpuDifficulty.ROOKIE) return empty.random()
-    val maxDepth = if (settings.cpuDifficulty == CpuDifficulty.ACE) 5 else 2
+    val level = settings.cpuDifficulty.level
+    if (level <= 3) return empty.random()
+    val maxDepth =
+      when {
+        level <= 5 -> 2
+        level <= 8 -> 3
+        else -> 5
+      }
     var bestIdx = empty.first()
     var bestScore = Int.MIN_VALUE
     for (idx in empty) {

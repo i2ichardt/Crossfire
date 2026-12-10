@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.model.CpuDifficulty
 import com.example.model.FroggerPaletteId
 import com.example.model.FroggerSettings
 import com.example.model.FroggerStats
@@ -53,6 +52,7 @@ import com.example.model.FroggerVariant
 import com.example.model.GameMode
 import com.example.ui.boardgames.OptionSectionCard
 import com.example.ui.boardgames.SelectablePill
+import com.example.ui.components.CpuDifficultySlider
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 
@@ -196,17 +196,13 @@ fun FroggerLobbyScreen(
 
       item {
         OptionSectionCard(title = "CPU HOP SPEED", borderColor = pal.p2Frog) {
-          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CpuDifficulty.entries.forEach { diff ->
-              SelectablePill(
-                label = diff.displayName.uppercase(),
-                selected = settings.cpuDifficulty == diff,
-                accent = pal.p2Frog,
-                onClick = { onUpdateSettings(settings.copy(cpuDifficulty = diff)) },
-                modifier = Modifier.weight(1f),
-              )
-            }
-          }
+          CpuDifficultySlider(
+            difficulty = settings.cpuDifficulty,
+            onSelectDifficulty = { onUpdateSettings(settings.copy(cpuDifficulty = it)) },
+            accentColor = pal.p2Frog,
+            title = "SKILL LEVEL",
+            testTagPrefix = "frogger",
+          )
         }
       }
 

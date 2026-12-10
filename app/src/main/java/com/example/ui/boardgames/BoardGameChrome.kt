@@ -60,8 +60,8 @@ import androidx.compose.ui.unit.sp
 import com.example.model.BoardGameSettings
 import com.example.model.BoardGameStats
 import com.example.model.BoardPaletteId
-import com.example.model.CpuDifficulty
 import com.example.model.GameMode
+import com.example.ui.components.CpuDifficultySlider
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 
@@ -236,20 +236,13 @@ fun BoardGameLobbyChrome(
       // CPU Difficulty
       item {
         OptionSectionCard(title = "CPU DIFFICULTY", borderColor = palette.lineColor.copy(alpha = 0.35f)) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            CpuDifficulty.entries.forEach { diff ->
-              SelectablePill(
-                label = diff.displayName.uppercase(),
-                selected = settings.cpuDifficulty == diff,
-                accent = palette.p2Color,
-                onClick = { onUpdateSettings(settings.copy(cpuDifficulty = diff)) },
-                modifier = Modifier.weight(1f),
-              )
-            }
-          }
+          CpuDifficultySlider(
+            difficulty = settings.cpuDifficulty,
+            onSelectDifficulty = { onUpdateSettings(settings.copy(cpuDifficulty = it)) },
+            accentColor = palette.p2Color,
+            title = "SKILL LEVEL",
+            testTagPrefix = "board",
+          )
         }
       }
 

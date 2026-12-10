@@ -60,9 +60,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.model.ArenaTheme
-import com.example.model.CpuDifficulty
 import com.example.model.GameMode
 import com.example.model.GoalGuardWidth
+import com.example.ui.components.CpuDifficultySlider
 import com.example.model.LifetimeStats
 import com.example.model.MatchSettings
 import com.example.model.PlayfieldId
@@ -227,46 +227,13 @@ fun LobbyScreen(
 
               Spacer(Modifier.height(10.dp))
 
-              Text(
-                text = "CPU DIFFICULTY",
-                style = MaterialTheme.typography.labelSmall,
-                color = palette.textSecondary,
+              CpuDifficultySlider(
+                difficulty = settings.cpuDifficulty,
+                onSelectDifficulty = { onUpdateSettings(settings.copy(cpuDifficulty = it)) },
+                accentColor = palette.p1Accent,
+                labelColor = palette.textSecondary,
+                testTagPrefix = "crossfire",
               )
-              Spacer(Modifier.height(6.dp))
-
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
-                CpuDifficulty.entries.forEach { diff ->
-                  val active = settings.cpuDifficulty == diff
-                  Box(
-                    modifier =
-                      Modifier
-                        .weight(1f)
-                        .minimumInteractiveComponentSize()
-                        .testTag("cpu_diff_${diff.name.lowercase()}")
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (active) palette.p1Accent.copy(alpha = 0.22f) else palette.background.copy(alpha = 0.6f))
-                        .border(
-                          width = if (active) 1.6.dp else 1.dp,
-                          color = if (active) palette.p1Accent else palette.surfaceBorder,
-                          shape = RoundedCornerShape(10.dp),
-                        )
-                        .clickable {
-                          onUpdateSettings(settings.copy(cpuDifficulty = diff))
-                        }
-                        .padding(vertical = 8.dp),
-                    contentAlignment = Alignment.Center,
-                  ) {
-                    Text(
-                      text = diff.displayName.uppercase(),
-                      style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp),
-                      color = if (active) palette.p1Glow else palette.textSecondary,
-                    )
-                  }
-                }
-              }
 
               Spacer(Modifier.height(12.dp))
 
