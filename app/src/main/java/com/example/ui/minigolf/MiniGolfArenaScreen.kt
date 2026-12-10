@@ -61,6 +61,13 @@ import com.example.model.GameMode
 import com.example.model.GolfTurnMode
 import com.example.model.MiniGolfScoringRule
 import com.example.model.MiniGolfSettings
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrBeveledBlock
+import com.example.ui.textures.drawPbrSandTrap
+import com.example.ui.textures.drawPbrSphere
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.drawPbrWaterHazard
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import kotlin.math.hypot
@@ -100,6 +107,7 @@ fun MiniGolfArenaScreen(
 
   val activeColor = if (snapshot.activePlayerIsP1) pal.p1Ball else pal.p2Ball
   val activeLabel = if (snapshot.activePlayerIsP1) "PLAYER 1" else oppLabel
+  val pbr = rememberPbrMaterials()
 
   Box(
     modifier =
@@ -268,66 +276,56 @@ fun MiniGolfArenaScreen(
           val sy = h / MiniGolfCourses.WORLD_H
           val hole = snapshot.layout
 
-          // 1. Rough border & mowed striped fairway turf
-          drawRect(pal.roughBg, Offset.Zero, size)
+          // 1. PBR Rough border & mowed striped fairway turf
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.TURF,
+            tintColor = pal.roughBg,
+            tintAlpha = 0.58f,
+            aoVignetteStrength = 0.42f,
+          )
           val mX = MiniGolfCourses.MARGIN * sx
           val mY = MiniGolfCourses.MARGIN * sy
           val fw = w - 2f * mX
           val fh = h - 2f * mY
-          drawRoundRect(
-            color = pal.fairwayGreen,
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.TURF,
+            tintColor = pal.fairwayGreen,
+            tintAlpha = 0.44f,
             topLeft = Offset(mX, mY),
-            size = Size(fw, fh),
-            cornerRadius = CornerRadius(12f, 12f),
+            rectSize = Size(fw, fh),
+            cornerRadius = 12f,
+            keyLightStrength = 0.20f,
+            aoVignetteStrength = 0.24f,
           )
           val stripeCount = 10
           val stripeH = fh / stripeCount
           for (i in 0 until stripeCount step 2) {
             drawRect(
-              color = pal.fairwayLight.copy(alpha = 0.42f),
+              color = pal.fairwayLight.copy(alpha = 0.28f),
               topLeft = Offset(mX, mY + i * stripeH),
               size = Size(fw, stripeH),
             )
           }
 
-          // 2. Sand traps
+          // 2. PBR Recessed Sand Traps
           for (sand in hole.sandTraps) {
-            drawRoundRect(
-              color = pal.sandColor,
+            drawPbrSandTrap(
               topLeft = Offset(sand.x * sx, sand.y * sy),
-              size = Size(sand.w * sx, sand.h * sy),
-              cornerRadius = CornerRadius(18f, 18f),
-            )
-            drawRoundRect(
-              color = Color(0xFFB48436).copy(alpha = 0.45f),
-              topLeft = Offset(sand.x * sx, sand.y * sy),
-              size = Size(sand.w * sx, sand.h * sy),
-              cornerRadius = CornerRadius(18f, 18f),
-              style = Stroke(width = 3f),
+              rectSize = Size(sand.w * sx, sand.h * sy),
+              sandColor = pal.sandColor,
+              cornerRadius = 18f,
             )
           }
 
-          // 3. Water hazards
+          // 3. PBR Caustic Water Hazards
           for (water in hole.waterHazards) {
-            drawRoundRect(
-              color = pal.waterColor,
+            drawPbrWaterHazard(
               topLeft = Offset(water.x * sx, water.y * sy),
-              size = Size(water.w * sx, water.h * sy),
-              cornerRadius = CornerRadius(14f, 14f),
-            )
-            drawLine(
-              color = Color.White.copy(alpha = 0.42f),
-              start = Offset((water.x + water.w * 0.18f) * sx, (water.y + water.h * 0.35f) * sy),
-              end = Offset((water.x + water.w * 0.72f) * sx, (water.y + water.h * 0.35f) * sy),
-              strokeWidth = 3f,
-              cap = StrokeCap.Round,
-            )
-            drawLine(
-              color = Color.White.copy(alpha = 0.30f),
-              start = Offset((water.x + water.w * 0.30f) * sx, (water.y + water.h * 0.68f) * sy),
-              end = Offset((water.x + water.w * 0.82f) * sx, (water.y + water.h * 0.68f) * sy),
-              strokeWidth = 3f,
-              cap = StrokeCap.Round,
+              rectSize = Size(water.w * sx, water.h * sy),
+              waterColor = pal.waterColor,
+              cornerRadius = 14f,
             )
           }
 
@@ -378,40 +376,41 @@ fun MiniGolfArenaScreen(
             style = Stroke(width = 2.5f),
           )
 
-          // 6. Walls & Moving Gates
+          // 6. PBR Beveled Timber Walls & Metallic Moving Gates
           for (wall in hole.walls) {
-            drawRoundRect(
-              color = pal.wallRail,
+            drawPbrBeveledBlock(
+              materials = pbr,
+              kind = PbrMaterialKind.WOOD,
               topLeft = Offset(wall.x * sx, wall.y * sy),
-              size = Size(wall.w * sx, wall.h * sy),
-              cornerRadius = CornerRadius(6f, 6f),
-            )
-            drawRoundRect(
-              color = pal.wallHighlight,
-              topLeft = Offset(wall.x * sx, wall.y * sy),
-              size = Size(wall.w * sx, wall.h * sy),
-              cornerRadius = CornerRadius(6f, 6f),
-              style = Stroke(width = 2.5f),
+              rectSize = Size(wall.w * sx, wall.h * sy),
+              tintColor = pal.wallRail,
+              tintAlpha = 0.52f,
+              cornerRadius = 6f,
+              bevelHighlight = pal.wallHighlight.copy(alpha = 0.85f),
             )
           }
           for (gate in snapshot.gateRects) {
-            drawRoundRect(
-              color = pal.flagGold,
+            drawPbrBeveledBlock(
+              materials = pbr,
+              kind = PbrMaterialKind.METAL,
               topLeft = Offset(gate.x * sx, gate.y * sy),
-              size = Size(gate.w * sx, gate.h * sy),
-              cornerRadius = CornerRadius(8f, 8f),
-            )
-            drawRoundRect(
-              color = Color.Black.copy(alpha = 0.55f),
-              topLeft = Offset(gate.x * sx, gate.y * sy),
-              size = Size(gate.w * sx, gate.h * sy),
-              cornerRadius = CornerRadius(8f, 8f),
-              style = Stroke(width = 2.5f),
+              rectSize = Size(gate.w * sx, gate.h * sy),
+              tintColor = pal.flagGold,
+              tintAlpha = 0.56f,
+              cornerRadius = 8f,
+              bevelHighlight = Color.White.copy(alpha = 0.75f),
             )
           }
 
-          // 7. Angled bank wall segments
+          // 7. Angled bank wall segments with highlight bevel
           for (seg in hole.segments) {
+            drawLine(
+              color = Color.Black.copy(alpha = 0.38f),
+              start = Offset(seg.x1 * sx + 2f, seg.y1 * sy + 3f),
+              end = Offset(seg.x2 * sx + 2f, seg.y2 * sy + 3f),
+              strokeWidth = 11f,
+              cap = StrokeCap.Round,
+            )
             drawLine(
               color = pal.wallRail,
               start = Offset(seg.x1 * sx, seg.y1 * sy),
@@ -428,21 +427,24 @@ fun MiniGolfArenaScreen(
             )
           }
 
-          // 8. Circular Bumpers
+          // 8. 3D Metallic Circular Bumpers
           for (bumper in hole.bumpers) {
             val c = Offset(bumper.x * sx, bumper.y * sy)
             val r = bumper.radius * sx
-            drawCircle(pal.wallRail, r, c)
+            drawPbrSphere(center = c, radius = r, baseColor = pal.wallRail, metallic = true, rimColor = pal.flagGold)
             drawCircle(pal.flagGold, r * 0.72f, c, style = Stroke(width = 3.5f))
-            drawCircle(Color.White.copy(alpha = 0.7f), r * 0.25f, c)
           }
 
-          // 9. Tee Marker & Cup / Flag
-          drawCircle(Color.White.copy(alpha = 0.22f), 12f, Offset(hole.teeX * sx, hole.teeY * sy))
+          // 9. Tee Marker & Recessed Cup with Steel Liner
+          drawCircle(Color.White.copy(alpha = 0.24f), 12f, Offset(hole.teeX * sx, hole.teeY * sy))
           val cupCenter = Offset(hole.cupX * sx, hole.cupY * sy)
           val cupR = MiniGolfEngine.CUP_RADIUS * sx
-          drawCircle(Color(0xFF05080A), cupR, cupCenter)
-          drawCircle(Color.White.copy(alpha = 0.85f), cupR, cupCenter, style = Stroke(width = 2.5f))
+          drawCircle(
+            brush = Brush.radialGradient(listOf(Color(0xFF020408), Color(0xFF1E293B)), center = cupCenter, radius = cupR),
+            radius = cupR,
+            center = cupCenter,
+          )
+          drawCircle(Color(0xFFE2E8F0).copy(alpha = 0.90f), cupR, cupCenter, style = Stroke(width = 3f))
 
           // Slingshot Aim Trajectory & Power Ring
           val dS = dragStart
@@ -494,7 +496,7 @@ fun MiniGolfArenaScreen(
             }
           }
 
-          // 10. Draw P2/CPU Ball and P1 Ball (active ball highlighted on top)
+          // 10. Draw P2/CPU Ball and P1 Ball (3D PBR dimpled golf sphere)
           fun drawGolfBall(ball: GolfBallSnapshot, color: Color, isActive: Boolean) {
             if (ball.splashTimer > 0f) {
               drawCircle(Color(0xFF38BDF8).copy(alpha = ball.splashTimer.coerceIn(0f, 1f)), 24f, Offset(ball.x * sx, ball.y * sy), style = Stroke(width = 4f))
@@ -506,12 +508,15 @@ fun MiniGolfArenaScreen(
               drawCircle(color.copy(alpha = 0.30f), r * 1.9f, center)
               drawCircle(color, r * 1.45f, center, style = Stroke(width = 2.5f))
             }
-            // Drop shadow
-            drawCircle(Color.Black.copy(alpha = 0.35f), r, center + Offset(2.5f, 3.5f))
-            // Ball core + dimple highlight
-            drawCircle(Color.White, r, center)
-            drawCircle(color, r, center, style = Stroke(width = 4f))
-            drawCircle(color.copy(alpha = 0.35f), r * 0.42f, center - Offset(r * 0.2f, r * 0.2f))
+            drawPbrSphere(
+              center = center,
+              radius = r,
+              baseColor = Color(0xFFF8FAFC),
+              metallic = false,
+              isDimpled = true,
+              rimColor = color,
+            )
+            drawCircle(color, r, center, style = Stroke(width = 3.2f))
           }
 
           if (snapshot.activePlayerIsP1) {

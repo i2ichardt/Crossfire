@@ -59,6 +59,10 @@ import com.example.flickshuffle.ShufflePhase
 import com.example.model.FlickShuffleSettings
 import com.example.model.FlickShuffleVariant
 import com.example.model.GameMode
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrSphere
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import kotlin.math.hypot
@@ -118,6 +122,7 @@ fun FlickShuffleArenaScreen(
       )
 
       // Shuffleboard Table Canvas
+      val pbr = rememberPbrMaterials()
       Box(
         modifier =
           Modifier
@@ -224,11 +229,17 @@ fun FlickShuffleArenaScreen(
           val deckPxLeft = ox + deckLeft * unit
           val deckPxWidth = (deckRight - deckLeft) * unit
 
-          // Playable lane planks
-          drawRect(
-            brush = Brush.verticalGradient(listOf(pal.deckDark, pal.deckLight, pal.deckDark)),
+          // PBR Lacquered Hardwood Shuffleboard Deck
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.WOOD,
+            tintColor = pal.deckLight,
+            tintAlpha = 0.40f,
             topLeft = Offset(deckPxLeft, deckRectTop),
-            size = Size(deckPxWidth, deckRectBottom - deckRectTop),
+            rectSize = Size(deckPxWidth, deckRectBottom - deckRectTop),
+            cornerRadius = 10f,
+            keyLightStrength = 0.26f,
+            aoVignetteStrength = 0.28f,
           )
 
           // Plank stripes
@@ -236,7 +247,7 @@ fun FlickShuffleArenaScreen(
           val plankW = deckPxWidth / plankCount
           for (i in 1 until plankCount) {
             val px = deckPxLeft + plankW * i
-            drawLine(pal.bgColor.copy(alpha = 0.14f), Offset(px, deckRectTop), Offset(px, deckRectBottom), 1.5f)
+            drawLine(pal.bgColor.copy(alpha = 0.16f), Offset(px, deckRectTop), Offset(px, deckRectBottom), 1.5f)
           }
 
           // Rebound wall highlight if Bumper Carrom
@@ -290,37 +301,35 @@ fun FlickShuffleArenaScreen(
           val bullRes = measurer.measure("5", TextStyle(color = pal.bgColor, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold))
           drawText(bullRes, topLeft = Offset(hc.x - bullRes.size.width * 0.5f, hc.y - bullRes.size.height * 0.5f))
 
-          // Bumper pins
+          // 3D Metallic Bumper pins
           for (b in snapshot.bumpers) {
             val bc = Offset(ox + b.x * unit, oy + b.y * unit)
             val br = b.radius * unit
-            drawCircle(if (b.flash > 0f) Color.White else pal.ringColor, br, bc)
-            drawCircle(pal.bgColor, br * 0.45f, bc)
+            drawPbrSphere(center = bc, radius = br, baseColor = if (b.flash > 0f) Color.White else pal.ringColor, metallic = true)
+            drawCircle(pal.bgColor, br * 0.42f, bc)
           }
 
-          // Sliding & settled pucks
+          // Sliding & settled 3D PBR pucks
           val pRad = FlickShuffleEngine.PUCK_RADIUS * unit
           for (p in snapshot.pucks) {
             val pc = Offset(ox + p.x * unit, oy + p.y * unit)
             val pColor = if (p.isP1) pal.p1Color else pal.p2Color
-            drawCircle(Color.Black.copy(alpha = 0.30f), pRad, pc + Offset(0f, 3f))
-            drawCircle(pColor, pRad, pc)
-            drawCircle(Color.White.copy(alpha = 0.75f), pRad * 0.74f, pc, style = Stroke(2.dp.toPx()))
-            drawCircle(Color.White.copy(alpha = 0.35f), pRad * 0.35f, pc)
+            drawPbrSphere(center = pc, radius = pRad, baseColor = pColor, metallic = true, rimColor = Color.White)
+            drawCircle(Color.White.copy(alpha = 0.72f), pRad * 0.74f, pc, style = Stroke(2.dp.toPx()))
             if (p.zonePoints > 0) {
               val ptLbl = measurer.measure("+${p.zonePoints}", TextStyle(color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold))
               drawText(ptLbl, topLeft = Offset(pc.x - ptLbl.size.width * 0.5f, pc.y - pRad - ptLbl.size.height - 2f))
             }
           }
 
-          // Ready-to-flick puck
+          // Ready-to-flick PBR puck
           if (snapshot.phase == ShufflePhase.AIMING &&
             (snapshot.activeIsP1 || settings.gameMode == GameMode.TWO_PLAYER_LOCAL)
           ) {
             val rc = Offset(ox + snapshot.readyPuckX * unit, oy + snapshot.readyPuckY * unit)
             val col = if (snapshot.activeIsP1) pal.p1Color else pal.p2Color
             drawCircle(col.copy(alpha = 0.28f), pRad * 1.45f, rc)
-            drawCircle(col, pRad, rc)
+            drawPbrSphere(center = rc, radius = pRad, baseColor = col, metallic = true, rimColor = Color.White)
             drawCircle(Color.White, pRad * 0.76f, rc, style = Stroke(2.5.dp.toPx()))
           }
 

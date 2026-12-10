@@ -133,6 +133,9 @@ import com.example.model.FiveCardMontyStats
 import com.example.model.MontyPaletteId
 import com.example.nascar.NascarGeometry
 import com.example.nascar.NascarTrackRegistry
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.LocalArenaPalette
 import com.example.ui.theme.MonoTabularStyle
 import kotlin.math.PI
@@ -1090,16 +1093,34 @@ private fun ArcadeGameCard(
   onClick: () -> Unit,
   badge: @Composable () -> Unit,
 ) {
-  Column(
+  val pbr = rememberPbrMaterials()
+  Box(
     modifier =
       Modifier
         .fillMaxWidth()
         .clip(RoundedCornerShape(22.dp))
         .background(Brush.linearGradient(listOf(bgTop, bgBottom)))
-        .border(2.dp, accent.copy(alpha = 0.8f), RoundedCornerShape(22.dp))
-        .padding(16.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+        .border(
+          width = 2.dp,
+          brush = Brush.linearGradient(listOf(accent.copy(alpha = 0.95f), Color.White.copy(alpha = 0.35f), accent.copy(alpha = 0.70f))),
+          shape = RoundedCornerShape(22.dp),
+        ),
   ) {
+    Canvas(modifier = Modifier.matchParentSize()) {
+      drawPbrTiledSurface(
+        materials = pbr,
+        kind = PbrMaterialKind.METAL,
+        tintColor = bgTop,
+        tintAlpha = 0.72f,
+        cornerRadius = 22.dp.toPx(),
+        keyLightStrength = 0.14f,
+        aoVignetteStrength = 0.25f,
+      )
+    }
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
       badge()
       Spacer(Modifier.width(14.dp))
@@ -1130,6 +1151,7 @@ private fun ArcadeGameCard(
       Icon(Icons.Filled.PlayArrow, contentDescription = null)
       Spacer(Modifier.width(8.dp))
       Text(buttonLabel, style = MaterialTheme.typography.labelLarge)
+    }
     }
   }
 }
@@ -1691,76 +1713,6 @@ private fun MirrorLaserPreviewBadge(modifier: Modifier = Modifier) {
     drawLine(mr.mirrorGlass, Offset(w * 0.60f, h * 0.16f), Offset(w * 0.84f, h * 0.34f), 4f, StrokeCap.Round)
     drawCircle(mr.p1Beam, w * 0.08f, Offset(w * 0.16f, h * 0.25f))
     drawCircle(mr.goalGold, w * 0.11f, Offset(w * 0.72f, h * 0.75f))
-  }
-}
-
-@Composable
-private fun MiniGolfPreviewBadge(modifier: Modifier = Modifier) {
-  val mg = MiniGolfPaletteId.AUGUSTA_GARDEN
-  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(mg.fairwayGreen).border(1.5.dp, mg.flagGold, RoundedCornerShape(14.dp))) {
-    val w = size.width; val h = size.height
-    drawCircle(mg.sandColor, w * 0.16f, Offset(w * 0.25f, h * 0.45f))
-    drawCircle(Color(0xFF0F172A), w * 0.11f, Offset(w * 0.72f, h * 0.25f))
-    drawLine(Color.White, Offset(w * 0.72f, h * 0.25f), Offset(w * 0.72f, h * 0.06f), 2.5f)
-    drawLine(mg.flagGold, Offset(w * 0.72f, h * 0.06f), Offset(w * 0.88f, h * 0.13f), 5f)
-    drawCircle(mg.p1Ball, w * 0.09f, Offset(w * 0.34f, h * 0.78f))
-    drawCircle(mg.p2Ball, w * 0.08f, Offset(w * 0.56f, h * 0.72f))
-  }
-}
-
-@Composable
-private fun BowlingPreviewBadge(modifier: Modifier = Modifier) {
-  val bw = BowlingPaletteId.COSMIC_LANES
-  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(bw.laneWood).border(1.5.dp, bw.strikeGold, RoundedCornerShape(14.dp))) {
-    val w = size.width; val h = size.height
-    drawRect(bw.gutterColor, Offset(0f, 0f), Size(w * 0.14f, h))
-    drawRect(bw.gutterColor, Offset(w * 0.86f, 0f), Size(w * 0.14f, h))
-    drawCircle(Color.White, w * 0.07f, Offset(w * 0.50f, h * 0.36f))
-    drawCircle(Color.White, w * 0.07f, Offset(w * 0.36f, h * 0.22f))
-    drawCircle(Color.White, w * 0.07f, Offset(w * 0.64f, h * 0.22f))
-    drawCircle(bw.p1Ball, w * 0.17f, Offset(w * 0.50f, h * 0.72f))
-  }
-}
-
-@Composable
-private fun MemoryMatchPreviewBadge(modifier: Modifier = Modifier) {
-  val mm = MemoryPaletteId.STORYBOOK_WOOD
-  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(mm.bgTop).border(1.5.dp, mm.goldAccent, RoundedCornerShape(14.dp))) {
-    val w = size.width; val h = size.height
-    drawRect(mm.cardFace, Offset(w * 0.14f, h * 0.18f), Size(w * 0.30f, h * 0.28f))
-    drawRect(mm.cardBack, Offset(w * 0.56f, h * 0.18f), Size(w * 0.30f, h * 0.28f))
-    drawRect(mm.cardBack, Offset(w * 0.14f, h * 0.54f), Size(w * 0.30f, h * 0.28f))
-    drawRect(mm.cardFace, Offset(w * 0.56f, h * 0.54f), Size(w * 0.30f, h * 0.28f))
-    drawCircle(mm.goldAccent, w * 0.09f, Offset(w * 0.29f, h * 0.32f))
-    drawCircle(mm.goldAccent, w * 0.09f, Offset(w * 0.71f, h * 0.68f))
-  }
-}
-
-@Composable
-private fun KingGuardPreviewBadge(modifier: Modifier = Modifier) {
-  val kg = KingGuardPaletteId.ROYAL_CITADEL
-  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(kg.courtyardBg).border(1.5.dp, kg.kingGold, RoundedCornerShape(14.dp))) {
-    val w = size.width; val h = size.height
-    drawRect(kg.keepColor, Offset(w * 0.34f, h * 0.34f), Size(w * 0.32f, h * 0.32f))
-    drawCircle(kg.kingGold, w * 0.11f, Offset(w * 0.50f, h * 0.50f))
-    drawCircle(kg.p1Hero, w * 0.09f, Offset(w * 0.50f, h * 0.78f))
-    drawCircle(kg.p2Hero, w * 0.09f, Offset(w * 0.50f, h * 0.22f))
-    drawCircle(kg.enemyRed, w * 0.08f, Offset(w * 0.16f, h * 0.36f))
-    drawCircle(kg.enemyRed, w * 0.08f, Offset(w * 0.84f, h * 0.64f))
-  }
-}
-
-@Composable
-private fun FiveCardMontyPreviewBadge(modifier: Modifier = Modifier) {
-  val mt = MontyPaletteId.EMERALD_PARLOR
-  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(mt.feltTop).border(1.5.dp, mt.goldAccent, RoundedCornerShape(14.dp))) {
-    val w = size.width; val h = size.height
-    for (i in 0..4) {
-      val cx = w * (0.12f + i * 0.16f)
-      val col = if (i == 2) Color(0xFFFFFBEB) else mt.cardBack
-      drawRect(col, Offset(cx, h * 0.28f), Size(w * 0.13f, h * 0.44f))
-    }
-    drawCircle(mt.goldAccent, w * 0.06f, Offset(w * 0.505f, h * 0.50f))
   }
 }
 

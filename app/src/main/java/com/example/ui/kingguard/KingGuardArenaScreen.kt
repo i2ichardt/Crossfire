@@ -61,6 +61,11 @@ import com.example.kingguard.KingGuardSnapshot
 import com.example.kingguard.KingUpgradeType
 import com.example.model.GameMode
 import com.example.model.KingGuardSettings
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrBeveledBlock
+import com.example.ui.textures.drawPbrSphere
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import kotlin.math.PI
@@ -78,6 +83,7 @@ fun KingGuardArenaScreen(
 ) {
   val pal = settings.paletteId
   val isTwoPlayer = settings.gameMode == GameMode.TWO_PLAYER_LOCAL
+  val pbr = rememberPbrMaterials()
 
   Box(
     modifier =
@@ -203,8 +209,15 @@ fun KingGuardArenaScreen(
           val sx = w / KingGuardEngine.ARENA_W
           val sy = h / KingGuardEngine.ARENA_H
 
-          // 1. Stone Courtyard Tile Floor
-          drawRect(pal.courtyardBg, Offset.Zero, size)
+          // 1. PBR Medieval Cobblestone Courtyard Floor
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.STONE,
+            tintColor = pal.courtyardBg,
+            tintAlpha = 0.44f,
+            keyLightStrength = 0.20f,
+            aoVignetteStrength = 0.42f,
+          )
           val tileCols = 8
           val tileRows = 9
           val tw = w / tileCols
@@ -212,37 +225,45 @@ fun KingGuardArenaScreen(
           for (r in 0 until tileRows) {
             for (c in 0 until tileCols) {
               if ((r + c) % 2 == 0) {
-                drawRect(pal.turfAlt, Offset(c * tw, r * th), Size(tw, th))
+                drawRect(pal.turfAlt.copy(alpha = 0.25f), Offset(c * tw, r * th), Size(tw, th))
               }
             }
           }
 
           // Castle outer rampart rim + 4 siege breach gates
           drawRect(pal.wallStone, Offset.Zero, size, style = Stroke(width = 16f))
-          drawRect(Color.Black.copy(alpha = 0.55f), Offset(w * 0.42f, 0f), Size(w * 0.16f, 14f))
-          drawRect(Color.Black.copy(alpha = 0.55f), Offset(w * 0.42f, h - 14f), Size(w * 0.16f, 14f))
-          drawRect(Color.Black.copy(alpha = 0.55f), Offset(0f, h * 0.43f), Size(14f, h * 0.14f))
-          drawRect(Color.Black.copy(alpha = 0.55f), Offset(w - 14f, h * 0.43f), Size(14f, h * 0.14f))
+          drawRect(Color.White.copy(alpha = 0.18f), Offset(8f, 8f), Size(w - 16f, h - 16f), style = Stroke(width = 2.5f))
+          drawRect(Color.Black.copy(alpha = 0.65f), Offset(w * 0.42f, 0f), Size(w * 0.16f, 14f))
+          drawRect(Color.Black.copy(alpha = 0.65f), Offset(w * 0.42f, h - 14f), Size(w * 0.16f, 14f))
+          drawRect(Color.Black.copy(alpha = 0.65f), Offset(0f, h * 0.43f), Size(14f, h * 0.14f))
+          drawRect(Color.Black.copy(alpha = 0.65f), Offset(w - 14f, h * 0.43f), Size(14f, h * 0.14f))
 
-          // 2. Central Castle Keep & The King on Throne
+          // 2. Central PBR Castle Keep & The King on Throne
           val kc = Offset(KingGuardEngine.KING_X * sx, KingGuardEngine.KING_Y * sy)
           val kr = KingGuardEngine.THRONE_RADIUS * sx
-          drawCircle(
-            color = if (snapshot.kingHitFlash > 0f) Color(0xFFEF4444).copy(alpha = 0.55f) else pal.keepColor,
-            radius = kr,
+          drawPbrSphere(
             center = kc,
+            radius = kr,
+            baseColor = if (snapshot.kingHitFlash > 0f) Color(0xFFEF4444) else pal.keepColor,
+            metallic = false,
+            rimColor = pal.kingGold,
           )
           drawCircle(pal.kingGold, kr, kc, style = Stroke(width = 5f))
-          // Castle battlements (4 corner turrets around Keep)
+          // Castle battlements (4 3D stone turrets around Keep)
           for (i in 0 until 4) {
             val ang = (PI / 4.0 + i * PI / 2.0)
             val bx = kc.x + cos(ang).toFloat() * kr * 0.88f
             val by = kc.y + sin(ang).toFloat() * kr * 0.88f
-            drawCircle(pal.wallStone, kr * 0.24f, Offset(bx, by))
-            drawCircle(pal.kingGold.copy(alpha = 0.7f), kr * 0.24f, Offset(bx, by), style = Stroke(2f))
+            drawPbrSphere(
+              center = Offset(bx, by),
+              radius = kr * 0.25f,
+              baseColor = pal.wallStone,
+              metallic = true,
+              rimColor = pal.kingGold,
+            )
           }
-          // King Robes + Crown icon
-          drawCircle(Color(0xFF7C3AED), kr * 0.42f, kc)
+          // King Robes + Gleaming Gold Crown icon
+          drawPbrSphere(center = kc, radius = kr * 0.42f, baseColor = Color(0xFF7C3AED), metallic = false, showShadow = false)
           val crown = Path().apply {
             val cr = kr * 0.36f
             moveTo(kc.x - cr, kc.y + cr * 0.35f)
@@ -289,7 +310,7 @@ fun KingGuardArenaScreen(
             drawCircle(if (b.isGold) pal.kingGold else Color(0xFFE0F2FE), 7.5f, bc)
           }
 
-          // 6. Marching Enemies + HP mini-bars
+          // 6. 3D PBR Marching Enemies + HP mini-bars
           for (e in snapshot.enemies) {
             val ec = Offset(e.x * sx, e.y * sy)
             val er = e.kind.radius * sx
@@ -301,9 +322,13 @@ fun KingGuardArenaScreen(
                 KingEnemyKind.ORC_BRUTE -> pal.enemyRed
                 KingEnemyKind.WARLORD -> Color(0xFFC026D3)
               }
-            drawCircle(Color.Black.copy(alpha = 0.35f), er, ec + Offset(2f, 3f))
-            drawCircle(eCol, er, ec)
-            drawCircle(Color(0xFF0F172A), er, ec, style = Stroke(2.5f))
+            drawPbrSphere(
+              center = ec,
+              radius = er,
+              baseColor = eCol,
+              metallic = e.kind == KingEnemyKind.WARLORD,
+              rimColor = if (e.kind == KingEnemyKind.WARLORD) pal.kingGold else Color(0xFF0F172A),
+            )
             // Enemy mini HP bar
             if (e.hp < e.maxHp) {
               val bw = er * 2.2f
@@ -313,22 +338,20 @@ fun KingGuardArenaScreen(
             }
           }
 
-          // 7. Co-Op Vanguard Knights + Orbiting Paladin Shields
+          // 7. Co-Op Metallic Vanguard Knights + Orbiting Paladin Shields
           for (hero in snapshot.heroes) {
             val hc = Offset(hero.x * sx, hero.y * sy)
             val hr = KingGuardEngine.HERO_RADIUS * sx
             val hCol = if (hero.isP1) pal.p1Hero else pal.p2Hero
 
             // Auto-attack aura ring
-            drawCircle(hCol.copy(alpha = 0.16f), hr * 2.2f, hc, style = Stroke(2f))
-            // Hero body + facing visor
-            drawCircle(Color.Black.copy(alpha = 0.4f), hr, hc + Offset(2f, 4f))
-            drawCircle(hCol, hr, hc)
-            drawCircle(Color.White, hr, hc, style = Stroke(3f))
+            drawCircle(hCol.copy(alpha = 0.18f), hr * 2.2f, hc, style = Stroke(2f))
+            drawPbrSphere(center = hc, radius = hr, baseColor = hCol, metallic = true, rimColor = Color.White)
             val swordTip = Offset(hc.x + cos(hero.facingAngleRad) * hr * 1.55f, hc.y + sin(hero.facingAngleRad) * hr * 1.55f)
-            drawLine(Color(0xFFF8FAFC), hc, swordTip, strokeWidth = 5f, cap = StrokeCap.Round)
+            drawLine(Color(0xFF0F172A), hc + Offset(1.5f, 2f), swordTip + Offset(1.5f, 2f), strokeWidth = 6f, cap = StrokeCap.Round)
+            drawLine(Color(0xFFF8FAFC), hc, swordTip, strokeWidth = 4.5f, cap = StrokeCap.Round)
 
-            // Orbiting Paladin Shields
+            // Orbiting PBR Paladin Shields
             val sc = snapshot.shieldCountPerHero
             if (sc > 0) {
               val orbitR = 0.095f * sx
@@ -336,8 +359,7 @@ fun KingGuardArenaScreen(
                 val a = hero.shieldOrbAngleRad + i * (2f * PI.toFloat() / sc)
                 val ox = hc.x + cos(a.toDouble()).toFloat() * orbitR
                 val oy = hc.y + sin(a.toDouble()).toFloat() * orbitR
-                drawCircle(Color(0xFF34D399), 8f, Offset(ox, oy))
-                drawCircle(Color.White, 8f, Offset(ox, oy), style = Stroke(2f))
+                drawPbrSphere(center = Offset(ox, oy), radius = 9f, baseColor = Color(0xFF34D399), metallic = true)
               }
             }
           }

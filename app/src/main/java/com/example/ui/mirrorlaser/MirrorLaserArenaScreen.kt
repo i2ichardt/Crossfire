@@ -54,6 +54,11 @@ import com.example.model.GameMode
 import com.example.model.MirrorLaserPaletteId
 import com.example.model.MirrorLaserSettings
 import com.example.model.MirrorLaserVariant
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrBeveledBlock
+import com.example.ui.textures.drawPbrSphere
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import java.util.Locale
@@ -215,6 +220,7 @@ private fun OpticalGridBoard(
   modifier: Modifier = Modifier,
 ) {
   val latestTap by rememberUpdatedState(onTapCell)
+  val pbr = rememberPbrMaterials()
 
   BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
     val side = minOf(maxWidth, maxHeight)
@@ -244,7 +250,18 @@ private fun OpticalGridBoard(
       val cellSize = size.width / dim
       val pad = cellSize * 0.08f
 
-      // 1. Draw tiles
+      // Brushed metal optical bench backdrop
+      drawPbrTiledSurface(
+        materials = pbr,
+        kind = PbrMaterialKind.METAL,
+        tintColor = palette.bgTop,
+        tintAlpha = 0.56f,
+        cornerRadius = 14.dp.toPx(),
+        keyLightStrength = 0.18f,
+        aoVignetteStrength = 0.36f,
+      )
+
+      // 1. Draw PBR beveled tiles
       for (r in 0 until dim) {
         for (c in 0 until dim) {
           val idx = r * dim + c
@@ -255,20 +272,28 @@ private fun OpticalGridBoard(
           val cx = c * cellSize + cellSize * 0.5f
           val cy = r * cellSize + cellSize * 0.5f
 
-          drawRoundRect(
-            color = palette.cellTile,
+          drawPbrBeveledBlock(
+            materials = pbr,
+            kind = PbrMaterialKind.METAL,
             topLeft = Offset(x0, y0),
-            size = Size(tileS, tileS),
-            cornerRadius = CornerRadius(cellSize * 0.14f, cellSize * 0.14f),
+            rectSize = Size(tileS, tileS),
+            tintColor = palette.cellTile,
+            tintAlpha = 0.64f,
+            cornerRadius = cellSize * 0.14f,
+            bevelHighlight = Color.White.copy(alpha = 0.16f),
+            shadowAlpha = 0.24f,
           )
 
           when (kind) {
             OpticalCellKind.WALL -> {
-              drawRoundRect(
-                color = palette.wallColor,
+              drawPbrBeveledBlock(
+                materials = pbr,
+                kind = PbrMaterialKind.STONE,
                 topLeft = Offset(x0 + 2f, y0 + 2f),
-                size = Size(tileS - 4f, tileS - 4f),
-                cornerRadius = CornerRadius(cellSize * 0.12f, cellSize * 0.12f),
+                rectSize = Size(tileS - 4f, tileS - 4f),
+                tintColor = palette.wallColor,
+                tintAlpha = 0.58f,
+                cornerRadius = cellSize * 0.12f,
               )
               drawLine(Color.Black.copy(alpha = 0.35f), Offset(x0 + tileS * 0.25f, y0 + tileS * 0.25f), Offset(x0 + tileS * 0.75f, y0 + tileS * 0.75f), 2.5f)
               drawLine(Color.Black.copy(alpha = 0.35f), Offset(x0 + tileS * 0.75f, y0 + tileS * 0.25f), Offset(x0 + tileS * 0.25f, y0 + tileS * 0.75f), 2.5f)
@@ -277,8 +302,7 @@ private fun OpticalGridBoard(
             OpticalCellKind.EMITTER -> {
               val rad = tileS * 0.34f
               drawCircle(beamColor.copy(alpha = 0.28f), rad * 1.28f, Offset(cx, cy))
-              drawCircle(beamColor, rad, Offset(cx, cy))
-              drawCircle(Color.White, rad * 0.42f, Offset(cx, cy))
+              drawPbrSphere(center = Offset(cx, cy), radius = rad, baseColor = beamColor, metallic = true, rimColor = Color.White)
               // Barrel pointing along emitterDir
               val nx = cx + board.emitterDir.dc * rad * 1.15f
               val ny = cy + board.emitterDir.dr * rad * 1.15f

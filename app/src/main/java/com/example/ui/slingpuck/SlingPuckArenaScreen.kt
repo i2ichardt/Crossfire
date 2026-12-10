@@ -48,6 +48,11 @@ import com.example.model.SlingPuckSettings
 import com.example.model.SlingPuckVariant
 import com.example.slingpuck.SlingPuckEngine
 import com.example.slingpuck.SlingPuckSnapshot
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrBeveledBlock
+import com.example.ui.textures.drawPbrSphere
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 
@@ -68,6 +73,7 @@ fun SlingPuckArenaScreen(
   val pal = settings.paletteId
   val oppLabel = if (settings.gameMode == GameMode.ONE_PLAYER_CPU) "CPU" else "P2"
   val activePointers = remember { mutableStateMapOf<PointerId, GrabbedSlingPointer>() }
+  val pbr = rememberPbrMaterials()
 
   Box(
     modifier =
@@ -161,8 +167,17 @@ fun SlingPuckArenaScreen(
           val bW = bRight - bLeft
           val bH = bBottom - bTop
 
-          // Wooden/Neon court floor with vertical plank seams
-          drawRect(Brush.verticalGradient(listOf(pal.boardWoodAlt, pal.boardWood, pal.boardWoodAlt)), Offset(bLeft, bTop), Size(bW, bH))
+          // PBR Wooden/Neon court floor with vertical plank seams
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.WOOD,
+            tintColor = pal.boardWood,
+            tintAlpha = 0.42f,
+            topLeft = Offset(bLeft, bTop),
+            rectSize = Size(bW, bH),
+            keyLightStrength = 0.24f,
+            aoVignetteStrength = 0.30f,
+          )
           val planks = 6
           for (i in 1 until planks) {
             val px = bLeft + (bW / planks) * i
@@ -172,7 +187,7 @@ fun SlingPuckArenaScreen(
           // Outer rail border
           drawRect(pal.dividerColor, Offset(bLeft, bTop), Size(bW, bH), style = Stroke(5.dp.toPx()))
 
-          // Divider Bridge & Gate(s)
+          // PBR Beveled Divider Bridge & Gate(s)
           val midY = oy + SlingPuckEngine.MID_Y * unit
           val wallTop = oy + (SlingPuckEngine.MID_Y - SlingPuckEngine.WALL_HALF_H) * unit
           val wallH = (SlingPuckEngine.WALL_HALF_H * 2f) * unit
@@ -185,8 +200,16 @@ fun SlingPuckArenaScreen(
           for ((sl, sr) in segs) {
             val sx = ox + sl * unit
             val sw = (sr - sl) * unit
-            drawRect(pal.dividerColor, Offset(sx, wallTop), Size(sw, wallH))
-            drawRect(pal.bandColor.copy(alpha = 0.4f), Offset(sx, wallTop), Size(sw, wallH), style = Stroke(1.5.dp.toPx()))
+            drawPbrBeveledBlock(
+              materials = pbr,
+              kind = PbrMaterialKind.WOOD,
+              topLeft = Offset(sx, wallTop),
+              rectSize = Size(sw, wallH),
+              tintColor = pal.dividerColor,
+              tintAlpha = 0.56f,
+              cornerRadius = 4f,
+              bevelHighlight = pal.bandColor.copy(alpha = 0.55f),
+            )
           }
           // Center line dash across open gate
           drawLine(pal.bandColor.copy(alpha = 0.25f), Offset(bLeft, midY), Offset(bRight, midY), 1.5.dp.toPx())
@@ -215,7 +238,7 @@ fun SlingPuckArenaScreen(
           drawElasticBand(SlingPuckEngine.P2_BAND_Y, snapshot.p2GrabbedPos, isBottomP1 = false)
           drawElasticBand(SlingPuckEngine.P1_BAND_Y, snapshot.p1GrabbedPos, isBottomP1 = true)
 
-          // Pucks
+          // 3D PBR Pucks
           val pRad = SlingPuckEngine.PUCK_RADIUS * unit
           for (p in snapshot.pucks) {
             val pc = Offset(ox + p.x * unit, oy + p.y * unit)
@@ -223,10 +246,8 @@ fun SlingPuckArenaScreen(
             if (p.isGrabbedByP1 || p.isGrabbedByP2) {
               drawCircle(Color.White.copy(alpha = 0.25f), pRad * 1.38f, pc)
             }
-            drawCircle(Color.Black.copy(alpha = 0.35f), pRad, pc + Offset(0f, 3f))
-            drawCircle(pColor, pRad, pc)
-            drawCircle(Color.White.copy(alpha = 0.8f), pRad * 0.68f, pc, style = Stroke(2.dp.toPx()))
-            drawCircle(pal.frameBg.copy(alpha = 0.45f), pRad * 0.28f, pc)
+            drawPbrSphere(center = pc, radius = pRad, baseColor = pColor, metallic = true, rimColor = Color.White)
+            drawCircle(Color.White.copy(alpha = 0.78f), pRad * 0.68f, pc, style = Stroke(2.dp.toPx()))
           }
         }
       }

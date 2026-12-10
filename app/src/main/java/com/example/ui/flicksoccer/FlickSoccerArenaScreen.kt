@@ -48,6 +48,10 @@ import com.example.flicksoccer.FlickSoccerSnapshot
 import com.example.model.FlickSoccerModeVariant
 import com.example.model.FlickSoccerSettings
 import com.example.model.GameMode
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrSphere
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import kotlin.math.hypot
@@ -140,6 +144,7 @@ fun FlickSoccerArenaScreen(
       }
 
       // Pitch Canvas (supports simultaneous multi-touch flicks!)
+      val pbr = rememberPbrMaterials()
       Box(
         modifier =
           Modifier
@@ -224,12 +229,20 @@ fun FlickSoccerArenaScreen(
           val pWidth = pRight - pLeft
           val pHeight = pBottom - pTop
 
-          // Alternating mowed turf stripes
+          // PBR Soccer Grass Turf + Alternating Mowed Stripes
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.TURF,
+            tintColor = pal.turfDark,
+            tintAlpha = 0.44f,
+            keyLightStrength = 0.22f,
+            aoVignetteStrength = 0.35f,
+          )
           val stripeCount = 8
           val stripeH = pHeight / stripeCount
-          for (i in 0 until stripeCount) {
+          for (i in 0 until stripeCount step 2) {
             drawRect(
-              color = if (i % 2 == 0) pal.turfLight else pal.turfDark,
+              color = pal.turfLight.copy(alpha = 0.26f),
               topLeft = Offset(pLeft, pTop + i * stripeH),
               size = Size(pWidth, stripeH + 1f),
             )
@@ -257,7 +270,7 @@ fun FlickSoccerArenaScreen(
           drawRect(pal.p1Color, Offset(gLeft, pBottom), Size(goalW, goalDepth), style = Stroke(3.dp.toPx()))
           drawRect(pal.chalkColor.copy(alpha = 0.45f), Offset(ox + 0.22f * unit, pBottom - 0.19f * unit), Size(0.56f * unit, 0.19f * unit), style = Stroke(2.dp.toPx()))
 
-          // Strikers
+          // 3D PBR Strikers
           val sRad = FlickSoccerEngine.STRIKER_RADIUS * unit
           for (s in snapshot.strikers) {
             val sc = Offset(ox + s.x * unit, oy + s.y * unit)
@@ -265,10 +278,8 @@ fun FlickSoccerArenaScreen(
             if (s.readyToFlick && (s.isP1 || settings.gameMode == GameMode.TWO_PLAYER_LOCAL)) {
               drawCircle(col.copy(alpha = 0.28f), sRad * 1.32f, sc)
             }
-            drawCircle(Color.Black.copy(alpha = 0.35f), sRad, sc + Offset(0f, 3f))
-            drawCircle(col, sRad, sc)
+            drawPbrSphere(center = sc, radius = sRad, baseColor = col, metallic = true, rimColor = Color.White)
             drawCircle(Color.White.copy(alpha = 0.85f), sRad * 0.72f, sc, style = Stroke(2.5.dp.toPx()))
-            drawCircle(pal.bgColor.copy(alpha = 0.55f), sRad * 0.28f, sc)
           }
 
           // Active flick vectors
@@ -283,12 +294,11 @@ fun FlickSoccerArenaScreen(
             }
           }
 
-          // Soccer ball
+          // 3D PBR Soccer Ball
           val bc = Offset(ox + snapshot.ballX * unit, oy + snapshot.ballY * unit)
           val bRad = FlickSoccerEngine.BALL_RADIUS * unit
-          drawCircle(Color.Black.copy(alpha = 0.38f), bRad, bc + Offset(0f, 3f))
-          drawCircle(Color.White, bRad, bc)
-          drawCircle(Color(0xFF0F172A), bRad * 0.36f, bc)
+          drawPbrSphere(center = bc, radius = bRad, baseColor = Color(0xFFF8FAFC), metallic = false, rimColor = Color(0xFF0F172A))
+          drawCircle(Color(0xFF0F172A), bRad * 0.34f, bc)
           drawCircle(Color(0xFF0F172A), bRad, bc, style = Stroke(2.dp.toPx()))
         }
       }

@@ -57,6 +57,11 @@ import com.example.model.GameMode
 import com.example.model.WoodenMazePaletteId
 import com.example.model.WoodenMazeSettings
 import com.example.model.WoodenMazeVariant
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrBeveledBlock
+import com.example.ui.textures.drawPbrSphere
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import com.example.woodenmaze.MazeBoardStateSnapshot
@@ -579,6 +584,7 @@ private fun WoodenLabyrinthBoardCanvas(
   modifier: Modifier = Modifier,
 ) {
   val textMeasurer = rememberTextMeasurer()
+  val pbr = rememberPbrMaterials()
 
   Canvas(
     modifier =
@@ -615,18 +621,19 @@ private fun WoodenLabyrinthBoardCanvas(
       cornerRadius = CornerRadius(8f, 8f),
     )
 
-    // Tilted playfield wood surface with directional sheen matching tilt
+    // Tilted PBR wood surface with directional sheen matching tilt
     val px = ox + tiltShiftX * 0.5f
     val py = oy + tiltShiftY * 0.5f
-    drawRoundRect(
-      brush = Brush.linearGradient(
-        colors = listOf(palette.deckLight, palette.deckDark),
-        start = Offset(px + board.tiltX * 80f, py + board.tiltY * 80f),
-        end = Offset(px + WoodenMazeEngine.BOARD_W * unit, py + WoodenMazeEngine.BOARD_H * unit),
-      ),
+    drawPbrTiledSurface(
+      materials = pbr,
+      kind = PbrMaterialKind.WOOD,
+      tintColor = palette.deckLight,
+      tintAlpha = 0.42f,
       topLeft = Offset(px, py),
-      size = Size(WoodenMazeEngine.BOARD_W * unit, WoodenMazeEngine.BOARD_H * unit),
-      cornerRadius = CornerRadius(8f, 8f),
+      rectSize = Size(WoodenMazeEngine.BOARD_W * unit, WoodenMazeEngine.BOARD_H * unit),
+      cornerRadius = 8f,
+      keyLightStrength = 0.24f,
+      aoVignetteStrength = 0.28f,
     )
 
     // Faint wood-grain lines across deck
@@ -686,29 +693,21 @@ private fun WoodenLabyrinthBoardCanvas(
       }
     }
 
-    // 3D Wooden interior divider walls
+    // 3D PBR Wooden interior divider walls
     for (w in board.layout.walls) {
       val wl = px + w.left * unit
       val wt = py + w.top * unit
       val ww = (w.right - w.left) * unit
       val wh = (w.bottom - w.top) * unit
-      drawRoundRect(
-        color = Color.Black.copy(alpha = 0.32f),
-        topLeft = Offset(wl + 2.5f, wt + 3f),
-        size = Size(ww, wh),
-        cornerRadius = CornerRadius(4f, 4f),
-      )
-      drawRoundRect(
-        color = palette.wallWood,
+      drawPbrBeveledBlock(
+        materials = pbr,
+        kind = PbrMaterialKind.WOOD,
         topLeft = Offset(wl, wt),
-        size = Size(ww, wh),
-        cornerRadius = CornerRadius(4f, 4f),
-      )
-      drawRoundRect(
-        color = Color.White.copy(alpha = 0.22f),
-        topLeft = Offset(wl, wt),
-        size = Size(ww, (wh * 0.35f).coerceAtLeast(1.5f)),
-        cornerRadius = CornerRadius(3f, 3f),
+        rectSize = Size(ww, wh),
+        tintColor = palette.wallWood,
+        tintAlpha = 0.56f,
+        cornerRadius = 4f,
+        bevelHighlight = Color.White.copy(alpha = 0.34f),
       )
     }
 
@@ -721,7 +720,7 @@ private fun WoodenLabyrinthBoardCanvas(
       style = Stroke(4f),
     )
 
-    // Chrome steel marble with dynamic tilt shadow & hole sink scaling
+    // Chrome PBR steel marble with dynamic tilt shadow & hole sink scaling
     val shrink = if (board.fallingKind != 0) (1f - board.fallProgress * 0.75f).coerceIn(0.25f, 1f) else 1f
     val br = WoodenMazeEngine.BALL_RADIUS * unit * shrink
     val bx = px + board.ballX * unit
@@ -741,15 +740,13 @@ private fun WoodenLabyrinthBoardCanvas(
         2 -> palette.goalGold
         else -> ballColor
       }
-    drawCircle(
-      brush = Brush.radialGradient(
-        colors = listOf(Color.White, ballBase, Color(0xFF475569)),
-        center = Offset(bx - br * 0.32f, by - br * 0.32f),
-        radius = br * 1.35f,
-      ),
-      radius = br,
+    drawPbrSphere(
       center = Offset(bx, by),
+      radius = br,
+      baseColor = ballBase,
+      metallic = true,
+      showShadow = false,
+      rimColor = Color.White,
     )
-    drawCircle(Color.White.copy(alpha = 0.85f), radius = br * 0.28f, center = Offset(bx - br * 0.32f, by - br * 0.32f))
   }
 }

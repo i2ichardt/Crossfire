@@ -259,16 +259,6 @@ class MainActivity : ComponentActivity() {
       val kingGuardStats by kingGuardVm.stats.collectAsStateWithLifecycle()
       val montyVm: FiveCardMontyViewModel = viewModel()
       val montyStats by montyVm.stats.collectAsStateWithLifecycle()
-      val miniGolfVm: MiniGolfViewModel = viewModel()
-      val miniGolfStats by miniGolfVm.stats.collectAsStateWithLifecycle()
-      val bowlingVm: BowlingViewModel = viewModel()
-      val bowlingStats by bowlingVm.stats.collectAsStateWithLifecycle()
-      val memoryVm: MemoryMatchViewModel = viewModel()
-      val memoryStats by memoryVm.stats.collectAsStateWithLifecycle()
-      val kingGuardVm: KingGuardViewModel = viewModel()
-      val kingGuardStats by kingGuardVm.stats.collectAsStateWithLifecycle()
-      val montyVm: FiveCardMontyViewModel = viewModel()
-      val montyStats by montyVm.stats.collectAsStateWithLifecycle()
 
       // Frame loops for first 5 core games
       LaunchedEffect(activeGame, crossfireScreen) {

@@ -59,6 +59,10 @@ import com.example.monty.FiveCardMontySnapshot
 import com.example.monty.MontyCardKind
 import com.example.monty.MontyPhase
 import com.example.monty.MontyPlayerSnapshot
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrPlayingCard
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import kotlin.math.PI
@@ -96,6 +100,7 @@ fun FiveCardMontyArenaScreen(
 
   val latestCanPick by rememberUpdatedState(canHumanPick)
   val latestOnPickSlot by rememberUpdatedState(onPickSlot)
+  val pbr = rememberPbrMaterials()
 
   Box(
     modifier =
@@ -221,11 +226,34 @@ fun FiveCardMontyArenaScreen(
           val w = size.width
           val h = size.height
 
+          // 1. PBR Hardwood Table Rail + Recessed Casino Baize Felt
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.WOOD,
+            tintColor = pal.woodRim,
+            tintAlpha = 0.52f,
+            cornerRadius = 22.dp.toPx(),
+            keyLightStrength = 0.18f,
+            aoVignetteStrength = 0.45f,
+          )
+          val inset = 12.dp.toPx()
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.FELT,
+            tintColor = pal.feltTop,
+            tintAlpha = 0.42f,
+            topLeft = Offset(inset, inset),
+            rectSize = Size(w - inset * 2f, h - inset * 2f),
+            cornerRadius = 18.dp.toPx(),
+            keyLightStrength = 0.24f,
+            aoVignetteStrength = 0.36f,
+          )
+
           // Inner brass/gold felt inlay oval
           drawRoundRect(
-            color = pal.goldAccent.copy(alpha = 0.25f),
-            topLeft = Offset(w * 0.04f, h * 0.08f),
-            size = Size(w * 0.92f, h * 0.84f),
+            color = pal.goldAccent.copy(alpha = 0.40f),
+            topLeft = Offset(w * 0.055f, h * 0.08f),
+            size = Size(w * 0.89f, h * 0.84f),
             cornerRadius = CornerRadius(32f, 32f),
             style = Stroke(width = 3f),
           )
@@ -237,48 +265,55 @@ fun FiveCardMontyArenaScreen(
             val cx = (0.10f + s * 0.20f) * w
             val cy = h * 0.50f
             drawRoundRect(
-              color = Color.Black.copy(alpha = 0.22f),
+              color = Color.Black.copy(alpha = 0.28f),
               topLeft = Offset(cx - cardW * 0.5f, cy - cardH * 0.5f),
               size = Size(cardW, cardH),
               cornerRadius = CornerRadius(14f, 14f),
-              style = Stroke(width = 2f),
+              style = Stroke(width = 2.5f),
             )
           }
 
-          // Render the 5 Cards (sorted so moving/picked cards draw cleanly on top)
+          // Render the 5 PBR Foil-Embossed Cards (arc height lifts shadow!)
           val ordered = snapshot.cards.sortedBy { abs(it.visualYArc) }
           for (card in ordered) {
+            val arcLift = abs(card.visualYArc)
             val cx = card.visualX01 * w
             val cy = h * (0.50f - card.visualYArc * 0.45f)
             val topLeft = Offset(cx - cardW * 0.5f, cy - cardH * 0.5f)
             val cSize = Size(cardW, cardH)
-
-            // Shadow
-            drawRoundRect(
-              color = Color.Black.copy(alpha = 0.42f),
-              topLeft = topLeft + Offset(4f, 7f),
-              size = cSize,
-              cornerRadius = CornerRadius(14f, 14f),
-            )
+            val shadowDist = 5f + arcLift * 24f
 
             if (card.faceUp) {
-              drawRoundRect(Color(0xFFFFFBF2), topLeft, cSize, CornerRadius(14f, 14f))
               val trim =
                 when (card.kind) {
                   MontyCardKind.ROYAL_QUEEN -> pal.goldAccent
                   MontyCardKind.SAFE_GEM -> Color(0xFF10B981)
                   MontyCardKind.SKULL_TRAP -> pal.skullRed
                 }
-              drawRoundRect(trim, topLeft, cSize, CornerRadius(14f, 14f), style = Stroke(4f))
+              drawPbrPlayingCard(
+                topLeft = topLeft,
+                rectSize = cSize,
+                cornerRadius = 14f,
+                isFaceUp = true,
+                faceTint = Color(0xFFFFFBF2),
+                backTint = pal.cardBack,
+                borderAccent = trim,
+                borderWidth = 4f,
+                shadowOffset = Offset(shadowDist * 0.6f, shadowDist),
+              )
               drawMontyCardSymbol(card.kind, Offset(cx, cy), cardW * 0.34f, pal)
             } else {
-              drawRoundRect(pal.cardBack, topLeft, cSize, CornerRadius(14f, 14f))
-              drawRoundRect(
-                color = if (canHumanPick && card.pickedBySeat == null) pal.goldAccent else Color.White.copy(alpha = 0.45f),
+              val highlightRim = if (canHumanPick && card.pickedBySeat == null) pal.goldAccent else Color.White.copy(alpha = 0.55f)
+              drawPbrPlayingCard(
                 topLeft = topLeft,
-                size = cSize,
-                cornerRadius = CornerRadius(14f, 14f),
-                style = Stroke(if (canHumanPick && card.pickedBySeat == null) 4f else 2f),
+                rectSize = cSize,
+                cornerRadius = 14f,
+                isFaceUp = false,
+                faceTint = Color(0xFFFFFBF2),
+                backTint = pal.cardBack,
+                borderAccent = highlightRim,
+                borderWidth = if (canHumanPick && card.pickedBySeat == null) 4f else 2.2f,
+                shadowOffset = Offset(shadowDist * 0.6f, shadowDist),
               )
               // Card back diamond emblem
               val er = cardW * 0.24f
@@ -289,8 +324,8 @@ fun FiveCardMontyArenaScreen(
                 lineTo(cx - er, cy)
                 close()
               }
-              drawPath(diamond, pal.goldAccent.copy(alpha = 0.65f), style = Stroke(3f, join = StrokeJoin.Round))
-              drawCircle(pal.goldAccent.copy(alpha = 0.75f), er * 0.25f, Offset(cx, cy))
+              drawPath(diamond, pal.goldAccent.copy(alpha = 0.72f), style = Stroke(3f, join = StrokeJoin.Round))
+              drawCircle(pal.goldAccent.copy(alpha = 0.82f), er * 0.25f, Offset(cx, cy))
             }
           }
         }

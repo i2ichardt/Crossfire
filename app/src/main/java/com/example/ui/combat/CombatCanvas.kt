@@ -14,6 +14,10 @@ import com.example.combat.CombatGeometry
 import com.example.combat.CombatSnapshot
 import com.example.combat.TankState
 import com.example.model.CombatPaletteId
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrBeveledBlock
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import kotlin.math.PI
 import kotlin.random.Random
 
@@ -24,6 +28,7 @@ fun CombatCanvas(
   invisibleMode: Boolean,
   modifier: Modifier = Modifier,
 ) {
+  val pbr = rememberPbrMaterials()
   Canvas(modifier = modifier.fillMaxSize().clipToBounds()) {
     val scaleX = size.width / CombatGeometry.WIDTH
     val scaleY = size.height / CombatGeometry.HEIGHT
@@ -40,11 +45,16 @@ fun CombatCanvas(
     fun sx(nx: Float) = originX + nx * unit + shakeX
     fun sy(ny: Float) = originY + ny * unit + shakeY
 
-    // 1. Arena Floor
-    drawRect(
-      color = palette.floorColor,
+    // 1. PBR Arena Floor
+    drawPbrTiledSurface(
+      materials = pbr,
+      kind = PbrMaterialKind.STONE,
+      tintColor = palette.floorColor,
+      tintAlpha = 0.62f,
       topLeft = Offset(originX, originY),
-      size = Size(boardW, boardH),
+      rectSize = Size(boardW, boardH),
+      keyLightStrength = 0.16f,
+      aoVignetteStrength = 0.36f,
     )
 
     // Subtle CRT horizontal scanlines
@@ -59,21 +69,21 @@ fun CombatCanvas(
       scanY += scanStep
     }
 
-    // 2. Chunky Atari Maze Walls
+    // 2. Chunky PBR Beveled Maze Walls
     for (w in snapshot.walls) {
       val left = sx(w.left)
       val top = sy(w.top)
       val rw = (w.right - w.left) * unit
       val rh = (w.bottom - w.top) * unit
-      drawRect(
-        color = palette.wallShadow,
-        topLeft = Offset(left + 2.5f, top + 2.5f),
-        size = Size(rw, rh),
-      )
-      drawRect(
-        color = palette.wallColor,
+      drawPbrBeveledBlock(
+        materials = pbr,
+        kind = PbrMaterialKind.METAL,
         topLeft = Offset(left, top),
-        size = Size(rw, rh),
+        rectSize = Size(rw, rh),
+        tintColor = palette.wallColor,
+        tintAlpha = 0.64f,
+        cornerRadius = 4f,
+        bevelHighlight = Color.White.copy(alpha = 0.35f),
       )
     }
 

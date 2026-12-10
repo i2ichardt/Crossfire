@@ -55,6 +55,11 @@ import com.example.model.MemoryMatchSettings
 import com.example.model.MemoryMatchVariant
 import com.example.model.MemoryPaletteId
 import com.example.model.MemoryTurnMode
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.PbrMaterialSet
+import com.example.ui.textures.drawPbrPlayingCard
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import kotlin.math.PI
@@ -81,6 +86,7 @@ fun MemoryMatchArenaScreen(
   )
 
   val activeColor = if (snapshot.activePlayerIsP1) pal.p1Color else pal.p2Color
+  val pbr = rememberPbrMaterials()
   val canTap =
     snapshot.peekRemainingSec <= 0f &&
       !snapshot.mismatchLockActive &&
@@ -180,32 +186,54 @@ fun MemoryMatchArenaScreen(
         }
       }
 
-      // CARD GRID
-      Column(
-        modifier = Modifier.weight(1f).fillMaxWidth().testTag("mem_card_grid"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+      // CARD GRID ON LUXURY PBR FELT MAT
+      Box(
+        modifier =
+          Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .border(2.dp, pal.goldAccent.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
+            .testTag("mem_card_grid"),
       ) {
-        val cols = snapshot.cols
-        val rows = snapshot.rows
-        for (r in 0 until rows) {
-          Row(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            for (c in 0 until cols) {
-              val idx = r * cols + c
-              val card = snapshot.cards.getOrNull(idx)
-              if (card != null) {
-                MemoryCardTile(
-                  card = card,
-                  palette = pal,
-                  enabled = canTap && !card.faceUp && !card.matched,
-                  isKidsTier = snapshot.tier.cols == 3,
-                  onClick = { onTapCard(card.index) },
-                  modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-              } else {
-                Spacer(Modifier.weight(1f).fillMaxHeight())
+        Canvas(modifier = Modifier.fillMaxSize()) {
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.FELT,
+            tintColor = pal.bgTop,
+            tintAlpha = 0.50f,
+            cornerRadius = 18f,
+            keyLightStrength = 0.22f,
+            aoVignetteStrength = 0.40f,
+          )
+        }
+        Column(
+          modifier = Modifier.fillMaxSize().padding(8.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          val cols = snapshot.cols
+          val rows = snapshot.rows
+          for (r in 0 until rows) {
+            Row(
+              modifier = Modifier.weight(1f).fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              for (c in 0 until cols) {
+                val idx = r * cols + c
+                val card = snapshot.cards.getOrNull(idx)
+                if (card != null) {
+                  MemoryCardTile(
+                    card = card,
+                    palette = pal,
+                    pbr = pbr,
+                    enabled = canTap && !card.faceUp && !card.matched,
+                    isKidsTier = snapshot.tier.cols == 3,
+                    onClick = { onTapCard(card.index) },
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                  )
+                } else {
+                  Spacer(Modifier.weight(1f).fillMaxHeight())
+                }
               }
             }
           }
@@ -248,6 +276,7 @@ fun MemoryMatchArenaScreen(
 private fun MemoryCardTile(
   card: MemoryCardSnapshot,
   palette: MemoryPaletteId,
+  pbr: PbrMaterialSet,
   enabled: Boolean,
   isKidsTier: Boolean,
   onClick: () -> Unit,
@@ -263,13 +292,7 @@ private fun MemoryCardTile(
     when {
       card.matched -> ownerColor
       card.faceUp -> palette.goldAccent
-      else -> palette.cardBackBorder.copy(alpha = 0.65f)
-    }
-  val bgColor =
-    when {
-      card.matched -> palette.cardFace.copy(alpha = 0.88f)
-      card.faceUp -> palette.cardFace
-      else -> palette.cardBack
+      else -> palette.cardBackBorder.copy(alpha = 0.72f)
     }
 
   Box(
@@ -277,12 +300,35 @@ private fun MemoryCardTile(
       modifier
         .minimumInteractiveComponentSize()
         .clip(RoundedCornerShape(14.dp))
-        .background(bgColor)
-        .border(if (card.matched || card.faceUp) 2.5.dp else 1.5.dp, borderColor, RoundedCornerShape(14.dp))
         .clickable(enabled = enabled, onClick = onClick)
         .testTag("mem_card_${card.index}"),
     contentAlignment = Alignment.Center,
   ) {
+    Canvas(modifier = Modifier.fillMaxSize()) {
+      val shown = card.faceUp || card.matched
+      drawPbrPlayingCard(
+        topLeft = Offset.Zero,
+        rectSize = size,
+        cornerRadius = 14.dp.toPx(),
+        isFaceUp = shown,
+        faceTint = if (card.matched) palette.cardFace.copy(alpha = 0.92f) else palette.cardFace,
+        backTint = palette.cardBack,
+        borderAccent = borderColor,
+        borderWidth = if (shown) 3.dp.toPx() else 2.dp.toPx(),
+        shadowOffset = Offset.Zero,
+      )
+      if (!shown) {
+        drawPbrTiledSurface(
+          materials = pbr,
+          kind = PbrMaterialKind.WOOD,
+          tintColor = palette.cardBack,
+          tintAlpha = 0.78f,
+          cornerRadius = 14.dp.toPx(),
+          keyLightStrength = 0.14f,
+          aoVignetteStrength = 0.28f,
+        )
+      }
+    }
     if (card.faceUp || card.matched) {
       Column(
         horizontalAlignment = Alignment.CenterHorizontally,

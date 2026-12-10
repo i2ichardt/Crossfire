@@ -27,6 +27,7 @@ import com.example.engine.Obstacle
 import com.example.engine.Puck
 import com.example.model.GoalGuardWidth
 import com.example.model.PuckShape
+import com.example.ui.textures.drawPbrSphere
 import com.example.ui.theme.ArenaPalette
 import kotlin.math.PI
 import kotlin.math.cos
@@ -258,51 +259,31 @@ fun ArenaCanvas(
           val flash = (obs.flashTimer / 0.25f).coerceIn(0f, 1f)
           if (obs.isBumper) {
             drawCircle(
-              color = palette.bumperActive.copy(alpha = 0.24f + flash * 0.55f),
+              color = palette.bumperActive.copy(alpha = 0.26f + flash * 0.55f),
               radius = r * (1.28f + flash * 0.2f),
               center = Offset(cx, cy),
             )
-            drawCircle(
-              brush =
-                Brush.radialGradient(
-                  colors =
-                    listOf(
-                      if (flash > 0.1f) Color.White else palette.starPuckEdge,
-                      palette.bumperActive,
-                      palette.obstacleBase,
-                    ),
-                  center = Offset(cx - r * 0.2f, cy - r * 0.2f),
-                  radius = r * 1.1f,
-                ),
-              radius = r,
+            drawPbrSphere(
               center = Offset(cx, cy),
+              radius = r,
+              baseColor = if (flash > 0.1f) Color.White else palette.bumperActive,
+              metallic = true,
+              rimColor = palette.starPuckEdge,
             )
             drawCircle(
-              color = Color.White.copy(alpha = 0.7f),
+              color = Color.White.copy(alpha = 0.72f),
               radius = r * 0.55f,
               center = Offset(cx, cy),
               style = Stroke(width = 2.5f),
             )
           } else {
-            // Machined alloy pillar / bollard
-            drawCircle(
-              color = Color.Black.copy(alpha = 0.45f),
-              radius = r * 1.08f,
-              center = Offset(cx + 2f, cy + 4f),
-            )
-            drawCircle(
-              brush =
-                Brush.radialGradient(
-                  colors =
-                    listOf(
-                      if (flash > 0.05f) Color.White.copy(alpha = 0.8f) else palette.obstacleEdge,
-                      palette.obstacleBase,
-                    ),
-                  center = Offset(cx - r * 0.28f, cy - r * 0.28f),
-                  radius = r * 1.3f,
-                ),
-              radius = r,
+            // Machined PBR alloy pillar / bollard
+            drawPbrSphere(
               center = Offset(cx, cy),
+              radius = r,
+              baseColor = if (flash > 0.05f) palette.sparkPrimary else palette.obstacleBase,
+              metallic = true,
+              rimColor = palette.obstacleEdge,
             )
             drawCircle(
               color =
@@ -382,20 +363,12 @@ fun ArenaCanvas(
           cap = StrokeCap.Round,
         )
       }
-      drawCircle(
-        color = Color.Black.copy(alpha = 0.4f),
-        radius = bearingR,
-        center = Offset(bx + 1.5f, by + 2.5f),
-      )
-      drawCircle(
-        brush =
-          Brush.radialGradient(
-            colors = listOf(Color.White, palette.bearingLight, palette.bearingDark),
-            center = Offset(bx - bearingR * 0.3f, by - bearingR * 0.35f),
-            radius = bearingR * 1.35f,
-          ),
-        radius = bearingR,
+      drawPbrSphere(
         center = Offset(bx, by),
+        radius = bearingR,
+        baseColor = palette.bearingLight,
+        metallic = true,
+        rimColor = Color.White,
       )
     }
 

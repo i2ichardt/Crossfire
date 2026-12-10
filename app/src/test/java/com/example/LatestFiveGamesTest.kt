@@ -178,7 +178,7 @@ class LatestFiveGamesTest {
       KingGuardSettings(
         gameMode = GameMode.ONE_PLAYER_CPU,
         variant = KingGuardVariant.SIEGE_8_WAVES,
-        cpuDifficulty = CpuDifficulty.MASTER,
+        cpuDifficulty = CpuDifficulty.ACE,
       ),
       seed = 55L,
     )

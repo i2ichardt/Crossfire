@@ -58,6 +58,10 @@ import com.example.cornhole.CornholeSnapshot
 import com.example.model.CornholeControlMode
 import com.example.model.CornholeSettings
 import com.example.model.GameMode
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrBeveledBlock
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import kotlin.math.hypot
@@ -72,6 +76,7 @@ fun CornholeArenaScreen(
 ) {
   val pal = settings.paletteId
   val oppLabel = if (settings.gameMode == GameMode.ONE_PLAYER_CPU) "CPU" else "P2"
+  val pbr = rememberPbrMaterials()
 
   var slingOriginW by remember { mutableStateOf<Offset?>(null) }
   var slingPullW by remember { mutableStateOf<Offset?>(null) }
@@ -240,12 +245,20 @@ fun CornholeArenaScreen(
           val ox = (size.width - CornholeEngine.WORLD_W * unit) * 0.5f
           val oy = (size.height - CornholeEngine.WORLD_H * unit) * 0.5f
 
-          // Mowed lawn stripes background
+          // PBR Lawn Turf + Mowed Stripes Background
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.TURF,
+            tintColor = pal.turfDark,
+            tintAlpha = 0.44f,
+            keyLightStrength = 0.22f,
+            aoVignetteStrength = 0.34f,
+          )
           val stripeCount = 9
           val stripeH = size.height / stripeCount
-          for (i in 0 until stripeCount) {
+          for (i in 0 until stripeCount step 2) {
             drawRect(
-              color = if (i % 2 == 0) pal.turfLight else pal.turfDark,
+              color = pal.turfLight.copy(alpha = 0.26f),
               topLeft = Offset(0f, i * stripeH),
               size = Size(size.width, stripeH + 1f),
             )
@@ -274,19 +287,17 @@ fun CornholeArenaScreen(
           val bLeft = ox + (snapshot.boardX - CornholeEngine.BOARD_W * 0.5f) * unit
           val bTop = oy + (snapshot.boardY - CornholeEngine.BOARD_H * 0.5f) * unit
 
-          // Board drop shadow
-          drawRoundRect(
-            color = Color.Black.copy(alpha = 0.38f),
-            topLeft = Offset(bLeft + 5.dp.toPx(), bTop + 7.dp.toPx()),
-            size = Size(bw, bh),
-            cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx()),
-          )
-          // Board deck
-          drawRoundRect(
-            brush = Brush.verticalGradient(listOf(pal.woodColor, pal.woodColor.copy(alpha = 0.90f))),
+          // PBR Lacquered Hardwood Cornhole Board Deck
+          drawPbrBeveledBlock(
+            materials = pbr,
+            kind = PbrMaterialKind.WOOD,
             topLeft = Offset(bLeft, bTop),
-            size = Size(bw, bh),
-            cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx()),
+            rectSize = Size(bw, bh),
+            tintColor = pal.woodColor,
+            tintAlpha = 0.45f,
+            cornerRadius = 14.dp.toPx(),
+            bevelHighlight = pal.woodTrim.copy(alpha = 0.85f),
+            shadowAlpha = 0.42f,
           )
           // Painted trim & racing stripe
           drawRoundRect(

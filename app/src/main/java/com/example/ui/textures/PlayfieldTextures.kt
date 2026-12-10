@@ -53,24 +53,51 @@ object PlayfieldTextureCache {
       PlayfieldId.BUMPER_PIT -> drawArcadeWoodgrain(canvas, width, height, rng)
     }
 
-    // Subtle overhead arena spotlight vignette for depth
+    // Subtle overhead arena spotlight vignette + brushed edge bevel for PBR depth
     val vignette =
       Paint().apply {
         shader =
           RadialGradient(
-            width * 0.5f,
-            height * 0.5f,
-            height * 0.62f,
+            width * 0.46f,
+            height * 0.42f,
+            height * 0.64f,
             intArrayOf(
-              Color.argb(24, 255, 255, 255),
+              Color.argb(38, 255, 255, 255),
               Color.argb(0, 0, 0, 0),
-              Color.argb(120, 0, 0, 0),
+              Color.argb(145, 0, 0, 0),
             ),
-            floatArrayOf(0f, 0.55f, 1f),
+            floatArrayOf(0f, 0.52f, 1f),
             Shader.TileMode.CLAMP,
           )
       }
     canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), vignette)
+
+    // Machined metallic perimeter bevel & corner hex bolts
+    val hiEdge = Paint().apply {
+      style = Paint.Style.STROKE
+      strokeWidth = 3f
+      color = Color.argb(46, 255, 255, 255)
+    }
+    val loEdge = Paint().apply {
+      style = Paint.Style.STROKE
+      strokeWidth = 4f
+      color = Color.argb(95, 0, 0, 0)
+    }
+    canvas.drawLine(0f, 2f, width.toFloat(), 2f, hiEdge)
+    canvas.drawLine(2f, 0f, 2f, height.toFloat(), hiEdge)
+    canvas.drawLine(0f, height - 2f, width.toFloat(), height - 2f, loEdge)
+    canvas.drawLine(width - 2f, 0f, width - 2f, height.toFloat(), loEdge)
+
+    val boltPaint = Paint().apply { isAntiAlias = true }
+    val boltPositions = listOf(18f to 18f, width - 18f to 18f, 18f to height - 18f, width - 18f to height - 18f)
+    for ((bx, by) in boltPositions) {
+      boltPaint.color = Color.argb(120, 0, 0, 0)
+      canvas.drawCircle(bx + 1.2f, by + 1.5f, 5.5f, boltPaint)
+      boltPaint.color = Color.argb(140, 185, 200, 220)
+      canvas.drawCircle(bx, by, 5f, boltPaint)
+      boltPaint.color = Color.argb(180, 255, 255, 255)
+      canvas.drawCircle(bx - 1.4f, by - 1.4f, 1.8f, boltPaint)
+    }
     return bmp
   }
 

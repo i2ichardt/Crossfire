@@ -36,6 +36,10 @@ import com.example.boardgames.CheckersSnapshot
 import com.example.model.BoardGameSettings
 import com.example.model.BoardGameStats
 import com.example.model.GameMode
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrSphere
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 
 @Composable
@@ -111,7 +115,8 @@ fun CheckersArenaScreen(
         onPauseClick = onPauseClick,
       )
 
-      // 8x8 Board
+      // 8x8 PBR Hardwood & Slate Checkerboard
+      val pbr = rememberPbrMaterials()
       Box(
         modifier =
           Modifier
@@ -121,13 +126,22 @@ fun CheckersArenaScreen(
             .border(3.dp, palette.lineColor.copy(alpha = 0.75f), RoundedCornerShape(16.dp)),
       ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.WOOD,
+            tintColor = palette.boardColor,
+            tintAlpha = 0.42f,
+            cornerRadius = 16.dp.toPx(),
+            keyLightStrength = 0.22f,
+            aoVignetteStrength = 0.28f,
+          )
           val cell = size.width / 8f
           for (r in 0 until 8) {
             for (c in 0 until 8) {
               val isDark = (r + c) % 2 == 1
               val baseColor = if (isDark) palette.boardColor else palette.cellAltColor
               drawRect(
-                color = baseColor,
+                color = baseColor.copy(alpha = if (isDark) 0.34f else 0.72f),
                 topLeft = Offset(c * cell, r * cell),
                 size = Size(cell, cell),
               )
@@ -166,9 +180,8 @@ fun CheckersArenaScreen(
                 val owner = CheckersEngine.ownerOf(piece)
                 val pColor = if (owner == 1) palette.p1Color else palette.p2Color
                 val rad = cell * 0.37f
-                drawCircle(color = Color.Black.copy(alpha = 0.42f), radius = rad, center = Offset(center.x, center.y + 3f))
-                drawCircle(color = pColor, radius = rad, center = center)
-                drawCircle(color = Color.White.copy(alpha = 0.32f), radius = rad * 0.72f, center = center, style = Stroke(width = 2.5f))
+                drawPbrSphere(center = center, radius = rad, baseColor = pColor, metallic = true, rimColor = Color.White)
+                drawCircle(color = Color.White.copy(alpha = 0.38f), radius = rad * 0.72f, center = center, style = Stroke(width = 2.5f))
 
                 if (CheckersEngine.isKing(piece)) {
                   val cw = rad * 0.9f

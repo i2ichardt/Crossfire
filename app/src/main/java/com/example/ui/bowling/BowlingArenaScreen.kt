@@ -64,6 +64,12 @@ import com.example.model.BowlingSettings
 import com.example.model.BowlingTurnMode
 import com.example.model.BowlingVariant
 import com.example.model.GameMode
+import com.example.ui.textures.PbrMaterialKind
+import com.example.ui.textures.drawPbrBeveledBlock
+import com.example.ui.textures.drawPbrBowlingPin
+import com.example.ui.textures.drawPbrSphere
+import com.example.ui.textures.drawPbrTiledSurface
+import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import kotlin.math.hypot
@@ -105,6 +111,7 @@ fun BowlingArenaScreen(
 
   val activeColor = if (snapshot.activePlayerIsP1) pal.p1Ball else pal.p2Ball
   val activeLabel = if (snapshot.activePlayerIsP1) "PLAYER 1" else oppLabel
+  val pbr = rememberPbrMaterials()
 
   Box(
     modifier =
@@ -251,25 +258,67 @@ fun BowlingArenaScreen(
           val gutR = BowlingEngine.GUTTER_R * sx
           val laneW = gutR - gutL
 
-          // 1. Gutters
-          drawRect(pal.gutterColor, Offset.Zero, size)
+          // 1. Brushed Metallic Gutters
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.METAL,
+            tintColor = pal.gutterColor,
+            tintAlpha = 0.64f,
+            aoVignetteStrength = 0.45f,
+          )
 
-          // 2. Pin Deck Dark Backdrop & Main Oiled Maple Planks
-          drawRect(pal.laneWood, Offset(gutL, 0f), Size(laneW, h))
+          // 2. Lacquered Hardwood Maple Planks + Oil Gloss Reflection Strip + Pin Deck
+          drawPbrTiledSurface(
+            materials = pbr,
+            kind = PbrMaterialKind.WOOD,
+            tintColor = pal.laneWood,
+            tintAlpha = 0.34f,
+            topLeft = Offset(gutL, 0f),
+            rectSize = Size(laneW, h),
+            keyLightStrength = 0.28f,
+            aoVignetteStrength = 0.26f,
+          )
           val plankCount = 7
           val plankW = laneW / plankCount
           for (i in 0 until plankCount step 2) {
-            drawRect(pal.lanePlankAlt, Offset(gutL + i * plankW, 0f), Size(plankW, h))
+            drawRect(pal.lanePlankAlt.copy(alpha = 0.26f), Offset(gutL + i * plankW, 0f), Size(plankW, h))
           }
-          drawRect(pal.pinDeck.copy(alpha = 0.62f), Offset(gutL, 0f), Size(laneW, 0.40f * sy))
+          // Specular clear-coat oil sheen down lane center
+          drawRect(
+            brush =
+              Brush.horizontalGradient(
+                colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.14f), Color.Transparent),
+                startX = gutL + laneW * 0.15f,
+                endX = gutR - laneW * 0.15f,
+              ),
+            topLeft = Offset(gutL, 0.38f * sy),
+            size = Size(laneW, h - 0.38f * sy),
+          )
+          drawRect(pal.pinDeck.copy(alpha = 0.56f), Offset(gutL, 0f), Size(laneW, 0.40f * sy))
 
-          // 3. Bumper Rails or Gutter Rim Glow
+          // 3. PBR Metallic Bumper Rails or Gutter Rim Glow
           if (settings.variant == BowlingVariant.BUMPER_ARCADE) {
-            drawRect(pal.strikeGold, Offset(gutL - 6f, 0f), Size(8f, h * 0.88f))
-            drawRect(pal.strikeGold, Offset(gutR - 2f, 0f), Size(8f, h * 0.88f))
+            drawPbrBeveledBlock(
+              materials = pbr,
+              kind = PbrMaterialKind.METAL,
+              topLeft = Offset(gutL - 8f, 0f),
+              rectSize = Size(10f, h * 0.88f),
+              tintColor = pal.strikeGold,
+              tintAlpha = 0.58f,
+              cornerRadius = 4f,
+            )
+            drawPbrBeveledBlock(
+              materials = pbr,
+              kind = PbrMaterialKind.METAL,
+              topLeft = Offset(gutR - 2f, 0f),
+              rectSize = Size(10f, h * 0.88f),
+              tintColor = pal.strikeGold,
+              tintAlpha = 0.58f,
+              cornerRadius = 4f,
+            )
           } else {
-            drawLine(Color.White.copy(alpha = 0.25f), Offset(gutL, 0f), Offset(gutL, h), 2.5f)
-            drawLine(Color.White.copy(alpha = 0.25f), Offset(gutR, 0f), Offset(gutR, h), 2.5f)
+            drawLine(Color.White.copy(alpha = 0.30f), Offset(gutL, 0f), Offset(gutL, h), 2.5f)
+            drawLine(Color.White.copy(alpha = 0.30f), Offset(gutR, 0f), Offset(gutR, h), 2.5f)
           }
 
           // 4. Lane Alignment Arrows & Foul Line
@@ -311,46 +360,33 @@ fun BowlingArenaScreen(
             }
           }
 
-          // 6. Draw 10 Bowling Pins
+          // 6. Draw 10 Glossy 3D Ceramic Bowling Pins
           val pinR = BowlingEngine.PIN_RADIUS * sx
           for (pin in snapshot.pins) {
             if (pin.fallenAlpha <= 0f) continue
             val pc = Offset(pin.x * sx, pin.y * sy)
-            rotate(degrees = pin.tiltDeg, pivot = pc) {
-              if (pin.standing) {
-                drawCircle(Color.Black.copy(alpha = 0.32f), pinR * 1.05f, pc + Offset(2f, 4f))
-                drawCircle(Color(0xFFF8FAFC), pinR, pc)
-                drawCircle(Color(0xFFDC2626), pinR * 0.56f, pc, style = Stroke(width = 3.5f))
-                drawCircle(Color(0xFF1E293B), pinR * 0.22f, pc)
-              } else {
-                drawRoundRect(
-                  color = Color(0xFFF1F5F9).copy(alpha = pin.fallenAlpha * 0.85f),
-                  topLeft = Offset(pc.x - pinR * 0.65f, pc.y - pinR * 1.55f),
-                  size = Size(pinR * 1.3f, pinR * 3.1f),
-                  cornerRadius = CornerRadius(6f, 6f),
-                )
-                drawRect(
-                  color = Color(0xFFDC2626).copy(alpha = pin.fallenAlpha),
-                  topLeft = Offset(pc.x - pinR * 0.65f, pc.y - pinR * 0.6f),
-                  size = Size(pinR * 1.3f, pinR * 0.45f),
-                )
-              }
-            }
+            drawPbrBowlingPin(
+              center = pc,
+              pinR = pinR,
+              standing = pin.standing,
+              tiltDeg = pin.tiltDeg,
+              fallenAlpha = pin.fallenAlpha,
+            )
           }
 
-          // 7. Draw Active Bowling Ball
+          // 7. Draw 3D Pearlized PBR Bowling Ball
           val ballCenter = Offset(snapshot.ballX * sx, snapshot.ballY * sy)
           val ballR = BowlingEngine.BALL_RADIUS * sx
           if (canBowl) {
             drawCircle(activeColor.copy(alpha = 0.26f), ballR * 1.65f, ballCenter)
           }
-          drawCircle(Color.Black.copy(alpha = 0.42f), ballR, ballCenter + Offset(3f, 5f))
-          drawCircle(activeColor, ballR, ballCenter)
-          drawCircle(Color.White.copy(alpha = 0.45f), ballR * 0.35f, ballCenter - Offset(ballR * 0.28f, ballR * 0.28f))
-          // Finger grip holes
-          drawCircle(Color.Black.copy(alpha = 0.65f), ballR * 0.14f, ballCenter + Offset(-ballR * 0.16f, -ballR * 0.12f))
-          drawCircle(Color.Black.copy(alpha = 0.65f), ballR * 0.14f, ballCenter + Offset(ballR * 0.16f, -ballR * 0.12f))
-          drawCircle(Color.Black.copy(alpha = 0.65f), ballR * 0.15f, ballCenter + Offset(0f, ballR * 0.22f))
+          drawPbrSphere(
+            center = ballCenter,
+            radius = ballR,
+            baseColor = activeColor,
+            metallic = true,
+            isBowlingBall = true,
+          )
         }
       }
 
