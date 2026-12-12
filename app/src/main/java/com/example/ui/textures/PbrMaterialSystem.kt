@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import com.example.R
+import com.example.ui.parallax.DeviceTilt
+import com.example.ui.parallax.SceneLight
 
 enum class PbrMaterialKind {
   TURF,
@@ -114,7 +116,12 @@ fun DrawScope.drawPbrTiledSurface(
       drawRect(color = tintColor.copy(alpha = tintAlpha.coerceIn(0f, 1f)), topLeft = topLeft, size = rectSize)
     }
     if (keyLightStrength > 0.001f) {
-      val keyCenter = Offset(topLeft.x + rectSize.width * 0.34f, topLeft.y + rectSize.height * 0.24f)
+      // Key light follows the shared scene light, so it glides across the surface as the device tilts.
+      val keyCenter =
+        Offset(
+          topLeft.x + rectSize.width * (0.5f + SceneLight.dirX * 0.47f),
+          topLeft.y + rectSize.height * (0.5f + SceneLight.dirY * 0.76f),
+        )
       drawRect(
         brush =
           Brush.radialGradient(
@@ -167,19 +174,27 @@ fun DrawScope.drawPbrSphere(
 
   if (showShadow) {
     // Contact ambient occlusion + offset directional cast shadow
+    // Contact shadow stays put; the cast shadow leans away from the moving scene light.
     drawCircle(
       color = Color.Black.copy(alpha = 0.22f),
       radius = radius * 1.12f,
-      center = center + Offset(radius * 0.08f, radius * 0.14f),
+      center = center + SceneLight.shadowOffset(radius * 0.08f, radius * 0.14f),
     )
     drawCircle(
-      color = Color.Black.copy(alpha = 0.36f),
-      radius = radius * 0.98f,
-      center = center + Offset(radius * 0.22f, radius * 0.30f),
+      brush =
+        Brush.radialGradient(
+          colors = listOf(Color.Black.copy(alpha = 0.42f), Color.Black.copy(alpha = 0.30f), Color.Transparent),
+          center = center + SceneLight.shadowOffset(radius * 0.22f, radius * 0.30f),
+          radius = radius * 1.18f,
+        ),
+      radius = radius * 1.18f,
+      center = center + SceneLight.shadowOffset(radius * 0.22f, radius * 0.30f),
     )
   }
 
-  val keyOffset = Offset(center.x - radius * 0.32f, center.y - radius * 0.34f)
+  val lx = SceneLight.dirX
+  val ly = SceneLight.dirY
+  val keyOffset = Offset(center.x + radius * lx * 0.94f, center.y + radius * ly)
   val hi = lerp(baseColor, Color.White, if (metallic) 0.78f else 0.55f)
   val mid = baseColor
   val coreDark = lerp(baseColor, Color.Black, if (metallic) 0.65f else 0.48f)
@@ -246,15 +261,37 @@ fun DrawScope.drawPbrSphere(
     center = center,
     style = Stroke(width = (radius * 0.11f).coerceIn(1.2f, 3.2f)),
   )
+  // Bounce light on the side facing away from the key, for a rounder form.
   drawCircle(
-    color = Color.White.copy(alpha = if (metallic) 0.88f else 0.72f),
-    radius = radius * 0.22f,
-    center = Offset(center.x - radius * 0.34f, center.y - radius * 0.36f),
+    brush =
+      Brush.radialGradient(
+        colors = listOf(rimBounce.copy(alpha = if (metallic) 0.38f else 0.22f), Color.Transparent),
+        center = Offset(center.x - radius * lx * 1.6f, center.y - radius * ly * 1.6f),
+        radius = radius * 0.7f,
+      ),
+    radius = radius,
+    center = center,
+  )
+  // Soft clear-coat lobe + crisp specular pinpoint, both tracking the scene light.
+  drawCircle(
+    brush =
+      Brush.radialGradient(
+        colors = listOf(Color.White.copy(alpha = if (metallic) 0.55f else 0.34f), Color.Transparent),
+        center = Offset(center.x + radius * lx * 0.82f, center.y + radius * ly * 0.88f),
+        radius = radius * 0.46f,
+      ),
+    radius = radius * 0.46f,
+    center = Offset(center.x + radius * lx * 0.82f, center.y + radius * ly * 0.88f),
   )
   drawCircle(
-    color = Color.White.copy(alpha = if (metallic) 0.42f else 0.26f),
-    radius = radius * 0.38f,
-    center = Offset(center.x - radius * 0.28f, center.y - radius * 0.30f),
+    color = Color.White.copy(alpha = if (metallic) 0.92f else 0.78f),
+    radius = radius * 0.16f,
+    center = Offset(center.x + radius * lx, center.y + radius * ly * 1.06f),
+  )
+  drawCircle(
+    color = Color.White.copy(alpha = if (metallic) 0.55f else 0.35f),
+    radius = radius * 0.06f,
+    center = Offset(center.x - radius * lx * 0.95f, center.y - radius * ly * 0.95f),
   )
 }
 
@@ -279,7 +316,7 @@ fun DrawScope.drawPbrBeveledBlock(
   // Drop shadow
   drawRoundRect(
     color = Color.Black.copy(alpha = shadowAlpha),
-    topLeft = topLeft + Offset(3f, 4.5f),
+    topLeft = topLeft + SceneLight.shadowOffset(3f, 4.5f) * ((rectSize.minDimension / 24f).coerceIn(1f, 2.2f)),
     size = rectSize,
     cornerRadius = cr,
   )
@@ -301,8 +338,8 @@ fun DrawScope.drawPbrBeveledBlock(
     brush =
       Brush.linearGradient(
         colors = listOf(bevelHighlight, Color.Transparent, Color.Black.copy(alpha = 0.42f)),
-        start = topLeft,
-        end = Offset(topLeft.x + rectSize.width, topLeft.y + rectSize.height),
+        start = Offset(topLeft.x + rectSize.width * (0.5f + SceneLight.dirX * 1.47f), topLeft.y + rectSize.height * (0.5f + SceneLight.dirY * 1.47f)),
+        end = Offset(topLeft.x + rectSize.width * (0.5f - SceneLight.dirX * 1.47f), topLeft.y + rectSize.height * (0.5f - SceneLight.dirY * 1.47f)),
       ),
     topLeft = topLeft,
     size = rectSize,
@@ -324,12 +361,12 @@ fun DrawScope.drawPbrBowlingPin(
   if (fallenAlpha <= 0.01f) return
   rotate(degrees = tiltDeg, pivot = center) {
     if (standing) {
-      drawCircle(Color.Black.copy(alpha = 0.36f), pinR * 1.10f, center + Offset(pinR * 0.25f, pinR * 0.36f))
+      drawCircle(Color.Black.copy(alpha = 0.36f), pinR * 1.10f, center + SceneLight.shadowOffset(pinR * 0.25f, pinR * 0.36f))
       drawCircle(
         brush =
           Brush.radialGradient(
             colors = listOf(Color.White, Color(0xFFE2E8F0), Color(0xFF94A3B8)),
-            center = center - Offset(pinR * 0.28f, pinR * 0.30f),
+            center = center + Offset(pinR * SceneLight.dirX * 0.82f, pinR * SceneLight.dirY * 0.88f),
             radius = pinR * 1.3f,
           ),
         radius = pinR,
@@ -337,7 +374,7 @@ fun DrawScope.drawPbrBowlingPin(
       )
       drawCircle(Color(0xFFDC2626), pinR * 0.56f, center, style = Stroke(width = (pinR * 0.28f).coerceAtLeast(2.4f)))
       drawCircle(Color(0xFF1E293B), pinR * 0.22f, center)
-      drawCircle(Color.White.copy(alpha = 0.85f), pinR * 0.22f, center - Offset(pinR * 0.30f, pinR * 0.32f))
+      drawCircle(Color.White.copy(alpha = 0.85f), pinR * 0.22f, center + Offset(pinR * SceneLight.dirX * 0.88f, pinR * SceneLight.dirY * 0.94f))
     } else {
       val pw = pinR * 1.32f
       val ph = pinR * 3.15f
@@ -447,18 +484,19 @@ fun DrawScope.drawPbrWaterHazard(
       topLeft = topLeft,
       size = rectSize,
     )
-    // Specular wave glints
+    // Specular wave glints drift with the viewing angle like real reflections.
+    val glint = Offset(-DeviceTilt.x * rectSize.width * 0.12f, DeviceTilt.y * rectSize.height * 0.10f)
     drawLine(
       color = Color.White.copy(alpha = 0.46f),
-      start = Offset(topLeft.x + rectSize.width * 0.16f, topLeft.y + rectSize.height * 0.34f),
-      end = Offset(topLeft.x + rectSize.width * 0.68f, topLeft.y + rectSize.height * 0.34f),
+      start = Offset(topLeft.x + rectSize.width * 0.16f, topLeft.y + rectSize.height * 0.34f) + glint,
+      end = Offset(topLeft.x + rectSize.width * 0.68f, topLeft.y + rectSize.height * 0.34f) + glint,
       strokeWidth = 3f,
       cap = StrokeCap.Round,
     )
     drawLine(
       color = Color.White.copy(alpha = 0.30f),
-      start = Offset(topLeft.x + rectSize.width * 0.30f, topLeft.y + rectSize.height * 0.68f),
-      end = Offset(topLeft.x + rectSize.width * 0.82f, topLeft.y + rectSize.height * 0.68f),
+      start = Offset(topLeft.x + rectSize.width * 0.30f, topLeft.y + rectSize.height * 0.68f) + glint * 0.6f,
+      end = Offset(topLeft.x + rectSize.width * 0.82f, topLeft.y + rectSize.height * 0.68f) + glint * 0.6f,
       strokeWidth = 2.6f,
       cap = StrokeCap.Round,
     )
@@ -484,7 +522,7 @@ fun DrawScope.drawPbrPlayingCard(
   backTint: Color,
   borderAccent: Color,
   borderWidth: Float = 3.5f,
-  shadowOffset: Offset = Offset(4f, 7f),
+  shadowOffset: Offset = SceneLight.shadowOffset(4f, 7f),
 ) {
   val cr = CornerRadius(cornerRadius, cornerRadius)
   drawRoundRect(
@@ -508,15 +546,16 @@ fun DrawScope.drawPbrPlayingCard(
     cornerRadius = cr,
   )
 
-  // Subtle satin diagonal light sweep across cardstock
+  // Subtle satin diagonal light sweep across cardstock; it slides as the card is viewed off-axis.
+  val sweep = Offset(-DeviceTilt.x * rectSize.width * 0.35f, DeviceTilt.y * rectSize.height * 0.35f)
   val clip = Path().apply { addRoundRect(RoundRect(topLeft.x, topLeft.y, topLeft.x + rectSize.width, topLeft.y + rectSize.height, cr)) }
   clipPath(clip) {
     drawRect(
       brush =
         Brush.linearGradient(
           colors = listOf(Color.White.copy(alpha = 0.22f), Color.Transparent, Color.White.copy(alpha = 0.08f)),
-          start = topLeft,
-          end = Offset(topLeft.x + rectSize.width * 0.7f, topLeft.y + rectSize.height * 0.7f),
+          start = topLeft + sweep,
+          end = Offset(topLeft.x + rectSize.width * 0.7f, topLeft.y + rectSize.height * 0.7f) + sweep,
         ),
       topLeft = topLeft,
       size = rectSize,
