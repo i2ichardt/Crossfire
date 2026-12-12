@@ -5,15 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.model.ArcadeGame
@@ -131,11 +128,17 @@ import com.example.ui.nascar.NascarLobbyScreen
 import com.example.ui.nascar.NascarPauseModal
 import com.example.ui.nascar.NascarVictoryModal
 import com.example.ui.theme.CrossfireDuelTheme
+import com.example.ui.hub.HubPreferences
+import com.example.ui.parallax.DeviceTiltHost
+import com.example.ui.parallax.MotionPreferences
+import com.example.ui.parallax.ParallaxStage
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    MotionPreferences.init(applicationContext)
+    HubPreferences.init(applicationContext)
     setContent {
       var activeGame by rememberSaveable { mutableStateOf(ArcadeGame.PICKER) }
 
@@ -383,7 +386,10 @@ class MainActivity : ComponentActivity() {
       }
 
       CrossfireDuelTheme(arenaTheme = crossfireSettings.arenaTheme) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        // Every game renders inside a gyroscope/accelerometer-driven 3D parallax stage.
+        DeviceTiltHost { tiltModifier ->
+        val inGame = activeGame != ArcadeGame.PICKER
+        ParallaxStage(modifier = tiltModifier, rotateContent = inGame, showGlass = inGame) {
           when (activeGame) {
             ArcadeGame.PICKER -> {
               GamePickerScreen(
@@ -436,6 +442,7 @@ class MainActivity : ComponentActivity() {
                     fiveCardMonty = montyStats,
                   ),
                 onSelectGame = { target ->
+                  HubPreferences.recordPlayed(target)
                   resetAllToLobby()
                   activeGame = target
                 },
@@ -717,6 +724,7 @@ class MainActivity : ComponentActivity() {
             ArcadeGame.KING_GUARD -> KingGuardHost(kingGuardVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.FIVE_CARD_MONTY -> FiveCardMontyHost(montyVm) { activeGame = ArcadeGame.PICKER }
           }
+        }
         }
       }
     }
