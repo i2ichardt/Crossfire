@@ -58,6 +58,12 @@ import com.example.frogger.VehicleKind
 import com.example.model.FroggerPaletteId
 import com.example.model.FroggerSettings
 import com.example.model.GameMode
+import com.example.ui.hub.HubPreferences
+import com.example.ui.retro.RetroArtToggleChip
+import com.example.ui.retro.RetroSpriteAtlas
+import com.example.ui.retro.SpriteArtStyle
+import com.example.ui.retro.drawCrispSpriteCentered
+import com.example.ui.retro.rememberRetroSpriteAtlas
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import kotlin.math.abs
@@ -172,6 +178,7 @@ private fun FroggerPlayerHud(
       val pips = (0 until target).joinToString(" ") { idx -> if (idx < scored) "●" else "○" }
       Text(pips, style = MonoTabularStyle.copy(fontSize = 13.sp), color = gold)
       if (onPauseClick != null) {
+        RetroArtToggleChip(accent = gold)
         IconButton(
           onClick = onPauseClick,
           modifier = Modifier.minimumInteractiveComponentSize().testTag("frogger_pause_btn"),
@@ -207,6 +214,7 @@ private fun FroggerCenterBar(
       maxLines = 1,
       modifier = Modifier.weight(1f),
     )
+    RetroArtToggleChip(accent = palette.padGold)
     IconButton(
       onClick = onPauseClick,
       modifier = Modifier.minimumInteractiveComponentSize().testTag("frogger_pause_btn"),
@@ -273,6 +281,8 @@ private fun FroggerBoardCanvas(
   modifier: Modifier = Modifier,
 ) {
   var dragAccum by remember { mutableStateOf(Offset.Zero) }
+  val artStyle = HubPreferences.spriteArtStyle
+  val sprites = rememberRetroSpriteAtlas()
 
   Box(
     modifier =
@@ -364,8 +374,8 @@ private fun FroggerBoardCanvas(
       }
 
       // Draw P1 & P2 Frogs
-      drawFrogSprite(snapshot.p2Frog, cellW, cellH, palette.p2Frog)
-      drawFrogSprite(snapshot.p1Frog, cellW, cellH, palette.p1Frog)
+      drawFrogSprite(snapshot.p2Frog, cellW, cellH, palette.p2Frog, isP1 = false, artStyle = artStyle, sprites = sprites)
+      drawFrogSprite(snapshot.p1Frog, cellW, cellH, palette.p1Frog, isP1 = true, artStyle = artStyle, sprites = sprites)
     }
   }
 }
@@ -395,11 +405,42 @@ private fun DrawScope.drawFrogSprite(
   cellW: Float,
   cellH: Float,
   color: Color,
+  isP1: Boolean,
+  artStyle: SpriteArtStyle,
+  sprites: RetroSpriteAtlas,
 ) {
   val alpha = if (frog.aliveRespawnTimer > 0f) 0.38f else 1f
   val cx = (frog.x + 0.5f) * cellW
   val cy = (frog.row + 0.5f) * cellH
-  val scale = if (frog.hopAnimTimer > 0f) 1.18f else 1f
+  val hopping = frog.hopAnimTimer > 0f
+
+  if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+    val bmp = sprites.frog(artStyle, isP1)
+    val baseSize = minOf(cellW, cellH) * 0.92f
+    val rotDeg = if (frog.facingUp) 0f else 180f
+    // Dynamic leap stretch & shadow drop when hopping!
+    val sx = if (hopping) 0.88f else 1.0f
+    val sy = if (hopping) 1.24f else 1.0f
+    val liftY = if (hopping) -baseSize * 0.10f else 0f
+    drawOval(
+      color = Color.Black.copy(alpha = (if (hopping) 0.24f else 0.34f) * alpha),
+      topLeft = Offset(cx - baseSize * 0.34f, cy + baseSize * 0.22f),
+      size = Size(baseSize * 0.68f, baseSize * 0.20f),
+    )
+    drawCrispSpriteCentered(
+      bitmap = bmp,
+      center = Offset(cx, cy + liftY),
+      widthPx = baseSize,
+      heightPx = baseSize,
+      rotationDegrees = rotDeg,
+      scaleX = sx,
+      scaleY = sy,
+      alpha = alpha,
+    )
+    return
+  }
+
+  val scale = if (hopping) 1.18f else 1f
   val r = minOf(cellW, cellH) * 0.34f * scale
   val dir = if (frog.facingUp) -1f else 1f
 

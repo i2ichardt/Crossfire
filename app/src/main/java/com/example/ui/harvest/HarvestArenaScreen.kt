@@ -53,9 +53,18 @@ import com.example.model.GameMode
 import com.example.model.HarvestPaletteId
 import com.example.model.HarvestSettings
 import com.example.model.HarvestVariant
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
+import com.example.ui.hub.HubPreferences
+import com.example.ui.retro.RetroArtToggleChip
+import com.example.ui.retro.RetroSpriteAtlas
+import com.example.ui.retro.SpriteArtStyle
+import com.example.ui.retro.drawCrispSpriteCentered
+import com.example.ui.retro.rememberRetroSpriteAtlas
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import java.util.Locale
+import kotlin.math.sin
 
 @Composable
 fun HarvestArenaScreen(
@@ -68,6 +77,8 @@ fun HarvestArenaScreen(
   onPauseClick: () -> Unit,
 ) {
   val pal = settings.paletteId
+  val artStyle = HubPreferences.spriteArtStyle
+  val sprites = rememberRetroSpriteAtlas()
   val isTwoPlayer = settings.gameMode == GameMode.TWO_PLAYER_LOCAL
   val p2Label = if (isTwoPlayer) "PARTNER P2 (IRRIGATOR)" else "FARMHAND AI"
   var p2TapMode by remember { mutableStateOf(false) }
@@ -183,6 +194,9 @@ fun HarvestArenaScreen(
                 FarmPlotTile(
                   plot = plot,
                   palette = pal,
+                  timeSec = snapshot.timeLeftSec,
+                  artStyle = artStyle,
+                  sprites = sprites,
                   onClick = {
                     val useP2 = isTwoPlayer && p2TapMode
                     onTapPlot(idx, useP2)
@@ -269,8 +283,9 @@ private fun HarvestHudRow(
       style = MonoTabularStyle.copy(fontSize = 10.sp),
       color = Color(0xFFE2E8F0),
       maxLines = 1,
-      modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+      modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
     )
+    RetroArtToggleChip(accent = palette.sunGold)
     IconButton(
       onClick = onPauseClick,
       modifier = Modifier.minimumInteractiveComponentSize().testTag("harvest_pause_btn"),
@@ -325,6 +340,9 @@ private fun QuotaBoardCard(
 private fun FarmPlotTile(
   plot: FarmPlotSnapshot,
   palette: HarvestPaletteId,
+  timeSec: Float,
+  artStyle: SpriteArtStyle,
+  sprites: RetroSpriteAtlas,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -380,8 +398,20 @@ private fun FarmPlotTile(
         val r = size.minDimension * (0.14f + plot.growth * 0.22f)
         val cCol = cropVisualColor(crop)
         if (plot.hasCrow) {
-          drawCircle(Color(0xFF111827), size.minDimension * 0.24f, Offset(cx, cy))
-          drawCircle(Color(0xFFF87171), size.minDimension * 0.08f, Offset(cx + r * 0.35f, cy))
+          if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+            val anim = sprites.bird(artStyle, isP1 = false)
+            val flapDown = sin(timeSec * 14f + plot.index) > 0f
+            val bobY = sin(timeSec * 12f + plot.index) * size.minDimension * 0.06f
+            drawCrispSpriteCentered(
+              bitmap = if (flapDown) anim.wingsDown else anim.wingsUp,
+              center = Offset(cx, cy + bobY),
+              widthPx = size.minDimension * 0.72f,
+              colorFilter = ColorFilter.tint(Color(0xFF1E1B4B).copy(alpha = 0.78f), BlendMode.SrcAtop),
+            )
+          } else {
+            drawCircle(Color(0xFF111827), size.minDimension * 0.24f, Offset(cx, cy))
+            drawCircle(Color(0xFFF87171), size.minDimension * 0.08f, Offset(cx + r * 0.35f, cy))
+          }
         } else {
           drawCircle(Color(0xFF22C55E), r * 0.7f, Offset(cx, cy + r * 0.2f))
           drawCircle(cCol, r, Offset(cx, cy))

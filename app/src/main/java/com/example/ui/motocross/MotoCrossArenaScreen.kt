@@ -57,8 +57,15 @@ import com.example.motocross.MotoCrossEngine
 import com.example.motocross.MotoCrossSnapshot
 import com.example.motocross.MotoObstacleKind
 import com.example.motocross.MotoRiderSnapshot
+import com.example.ui.hub.HubPreferences
+import com.example.ui.retro.RetroArtToggleChip
+import com.example.ui.retro.RetroSpriteAtlas
+import com.example.ui.retro.SpriteArtStyle
+import com.example.ui.retro.drawCrispSpriteCentered
+import com.example.ui.retro.rememberRetroSpriteAtlas
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
+import kotlin.math.sin
 
 @Composable
 fun MotoCrossArenaScreen(
@@ -69,6 +76,8 @@ fun MotoCrossArenaScreen(
   onPauseClick: () -> Unit,
 ) {
   val pal = settings.paletteId
+  val artStyle = HubPreferences.spriteArtStyle
+  val sprites = rememberRetroSpriteAtlas()
   val isTwoPlayer = settings.gameMode == GameMode.TWO_PLAYER_LOCAL
   val oppLabel = if (isTwoPlayer) "P2" else "CPU"
 
@@ -91,10 +100,13 @@ fun MotoCrossArenaScreen(
           label = "P1",
           myRider = snapshot.p1,
           otherRider = snapshot.p2,
+          myIsP1 = true,
           myColor = pal.p1Color,
           otherColor = pal.p2Color,
           snapshot = snapshot,
           palette = pal,
+          artStyle = artStyle,
+          sprites = sprites,
           isInteractive = true,
           tagPrefix = "moto_p1",
           onShiftLane = { d -> onShiftLane(true, d) },
@@ -120,10 +132,13 @@ fun MotoCrossArenaScreen(
           label = oppLabel,
           myRider = snapshot.p2,
           otherRider = snapshot.p1,
+          myIsP1 = false,
           myColor = pal.p2Color,
           otherColor = pal.p1Color,
           snapshot = snapshot,
           palette = pal,
+          artStyle = artStyle,
+          sprites = sprites,
           isInteractive = isTwoPlayer,
           tagPrefix = "moto_p2",
           onShiftLane = { d -> onShiftLane(false, d) },
@@ -148,6 +163,11 @@ fun MotoCrossArenaScreen(
     ) {
       Icon(Icons.Filled.Pause, contentDescription = "Pause", tint = Color.White)
     }
+
+    RetroArtToggleChip(
+      accent = pal.rampStripe,
+      modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
+    )
   }
 }
 
@@ -195,10 +215,13 @@ private fun MotoSideDeckView(
   label: String,
   myRider: MotoRiderSnapshot,
   otherRider: MotoRiderSnapshot,
+  myIsP1: Boolean,
   myColor: Color,
   otherColor: Color,
   snapshot: MotoCrossSnapshot,
   palette: MotoCrossPaletteId,
+  artStyle: SpriteArtStyle,
+  sprites: RetroSpriteAtlas,
   isInteractive: Boolean,
   tagPrefix: String,
   onShiftLane: (Int) -> Unit,
@@ -538,13 +561,13 @@ private fun MotoSideDeckView(
           if (relOther in -2.2f..viewSpan) {
             val ox = ((2.3f + relOther) / viewSpan) * w
             val oy = railH + (otherRider.visualLaneX + 0.54f) * laneH
-            drawSideDirtBike(ox, oy, laneH * 0.85f, otherRider, otherColor, alphaMult = 0.82f)
+            drawSideDirtBike(ox, oy, laneH * 0.85f, otherRider, otherColor, alphaMult = 0.82f, artStyle = artStyle, sprites = sprites, isP1 = !myIsP1)
           }
 
           // Draw Player's Own Side-View Bike anchored cleanly on the left third of POV camera
           val myScreenX = (2.3f / viewSpan) * w
           val myScreenY = railH + (myRider.visualLaneX + 0.54f) * laneH
-          drawSideDirtBike(myScreenX, myScreenY, laneH * 0.92f, myRider, myColor, alphaMult = 1f)
+          drawSideDirtBike(myScreenX, myScreenY, laneH * 0.92f, myRider, myColor, alphaMult = 1f, artStyle = artStyle, sprites = sprites, isP1 = myIsP1)
         }
 
         if (myRider.statusText.isNotEmpty()) {
@@ -679,6 +702,9 @@ private fun DrawScope.drawSideDirtBike(
   rider: MotoRiderSnapshot,
   color: Color,
   alphaMult: Float,
+  artStyle: SpriteArtStyle,
+  sprites: RetroSpriteAtlas,
+  isP1: Boolean,
 ) {
   // Ground shadow stays pinned to rider's lane dirt surface while bike launches upward in air!
   val airLiftPx = rider.z * bikeScale * 1.15f
@@ -696,11 +722,31 @@ private fun DrawScope.drawSideDirtBike(
 
   // Turbo exhaust flame trailing behind rear tire
   if (rider.turboHeld && !rider.overheated && rider.stumbleTimer <= 0f) {
+    val flicker = 0.85f + 0.30f * sin(rider.totalProgressDist * 28f)
     drawCircle(
       color = Color(0xFFFACC15).copy(alpha = 0.88f * alpha),
-      radius = bikeScale * 0.18f,
-      center = Offset(cx - bikeScale * 0.62f, bikeY - bikeScale * 0.08f),
+      radius = bikeScale * 0.20f * flicker,
+      center = Offset(cx - bikeScale * 0.62f, bikeY - bikeScale * 0.12f),
     )
+    drawCircle(
+      color = Color(0xFFF97316).copy(alpha = 0.72f * alpha),
+      radius = bikeScale * 0.13f * flicker,
+      center = Offset(cx - bikeScale * 0.78f, bikeY - bikeScale * 0.10f),
+    )
+  }
+
+  if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+    val bounce = if (rider.z <= 0.02f) sin(rider.totalProgressDist * 16f) * bikeScale * 0.05f else 0f
+    val sprSize = bikeScale * 1.52f
+    drawCrispSpriteCentered(
+      bitmap = sprites.moto(artStyle, isP1),
+      center = Offset(cx, bikeY - bikeScale * 0.44f + bounce),
+      widthPx = sprSize,
+      heightPx = sprSize,
+      rotationDegrees = pitchAngleDeg,
+      alpha = alpha,
+    )
+    return
   }
 
   rotate(degrees = pitchAngleDeg, pivot = Offset(cx - bikeScale * 0.15f, bikeY)) {

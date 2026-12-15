@@ -42,12 +42,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.model.GameMode
+import com.example.model.PlumberArtStyle
 import com.example.model.PlumberDashPaletteId
 import com.example.model.PlumberDashSettings
 import com.example.model.PlumberDashStats
@@ -164,6 +174,84 @@ fun PlumberDashLobbyScreen(
             Spacer(Modifier.width(8.dp))
             Text("2P SPLIT")
           }
+        }
+      }
+
+      item {
+        val hero8 = ImageBitmap.imageResource(R.drawable.img_spr_runner_8bit_jump_p1)
+        val hero16 = ImageBitmap.imageResource(R.drawable.img_spr_runner_16bit_jump_p1)
+        OptionSectionCard(title = "SPRITE ART STYLE", borderColor = pal.coinColor.copy(alpha = 0.45f)) {
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PlumberArtStyle.entries.forEach { style ->
+              val selected = settings.artStyle == style
+              Column(
+                modifier =
+                  Modifier
+                    .weight(1f)
+                    .minimumInteractiveComponentSize()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (selected) pal.coinColor.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.35f))
+                    .border(
+                      width = if (selected) 2.dp else 1.dp,
+                      color = if (selected) pal.coinColor else Color.White.copy(alpha = 0.22f),
+                      shape = RoundedCornerShape(12.dp),
+                    )
+                    .clickable { onUpdateSettings(settings.copy(artStyle = style)) }
+                    .padding(vertical = 10.dp, horizontal = 6.dp)
+                    .testTag("plumber_art_${style.name.lowercase()}"),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+              ) {
+                Box(
+                  modifier =
+                    Modifier
+                      .size(44.dp)
+                      .clip(RoundedCornerShape(8.dp))
+                      .background(pal.skyBottom.copy(alpha = 0.55f)),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  when (style) {
+                    PlumberArtStyle.VECTOR_CLASSIC -> {
+                      Canvas(Modifier.size(34.dp)) {
+                        val w = size.width
+                        val h = size.height
+                        drawCircle(Color(0xFF451A03), w * 0.16f, Offset(w * 0.32f, h * 0.86f))
+                        drawCircle(Color(0xFF451A03), w * 0.16f, Offset(w * 0.68f, h * 0.86f))
+                        drawRect(pal.p1Color, Offset(w * 0.22f, h * 0.46f), Size(w * 0.56f, h * 0.34f))
+                        drawCircle(Color(0xFFFED7AA), w * 0.28f, Offset(w * 0.50f, h * 0.32f))
+                        drawArc(pal.p1Color, 180f, 180f, true, Offset(w * 0.16f, h * 0.04f), Size(w * 0.68f, h * 0.30f))
+                      }
+                    }
+                    PlumberArtStyle.PIXEL_8BIT -> {
+                      Image(
+                        bitmap = hero8,
+                        contentDescription = "8-Bit Sprite Preview",
+                        modifier = Modifier.size(40.dp),
+                        contentScale = ContentScale.Fit,
+                        filterQuality = FilterQuality.None,
+                      )
+                    }
+                    PlumberArtStyle.PIXEL_16BIT -> {
+                      Image(
+                        bitmap = hero16,
+                        contentDescription = "16-Bit Sprite Preview",
+                        modifier = Modifier.size(40.dp),
+                        contentScale = ContentScale.Fit,
+                        filterQuality = FilterQuality.None,
+                      )
+                    }
+                  }
+                }
+                Text(
+                  text = style.displayName.uppercase(),
+                  style = MonoTabularStyle.copy(fontSize = 11.sp),
+                  color = if (selected) pal.coinColor else Color.White,
+                  maxLines = 1,
+                )
+              }
+            }
+          }
+          Text(settings.artStyle.subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFFE2E8F0))
         }
       }
 

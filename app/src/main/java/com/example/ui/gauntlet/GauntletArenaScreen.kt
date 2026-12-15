@@ -51,6 +51,12 @@ import com.example.gauntlet.HazardKind
 import com.example.model.GameMode
 import com.example.model.GauntletPaletteId
 import com.example.model.GauntletSettings
+import com.example.ui.hub.HubPreferences
+import com.example.ui.retro.RetroArtToggleChip
+import com.example.ui.retro.RetroSpriteAtlas
+import com.example.ui.retro.SpriteArtStyle
+import com.example.ui.retro.drawAnimatedRunnerSprite
+import com.example.ui.retro.rememberRetroSpriteAtlas
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import java.util.Locale
@@ -64,6 +70,8 @@ fun GauntletArenaScreen(
   onPauseClick: () -> Unit,
 ) {
   val pal = settings.paletteId
+  val artStyle = HubPreferences.spriteArtStyle
+  val sprites = rememberRetroSpriteAtlas()
   val oppLabel = if (settings.gameMode == GameMode.ONE_PLAYER_CPU) "CPU" else "P2"
 
   Box(
@@ -85,6 +93,9 @@ fun GauntletArenaScreen(
         palette = pal,
         runner = snapshot.p2,
         snapshot = snapshot,
+        isP1 = false,
+        artStyle = artStyle,
+        sprites = sprites,
         isInteractive = settings.gameMode == GameMode.TWO_PLAYER_LOCAL,
         rotated180 = settings.gameMode == GameMode.TWO_PLAYER_LOCAL,
         testTag = "gauntlet_p2_lane",
@@ -92,7 +103,7 @@ fun GauntletArenaScreen(
         modifier = Modifier.weight(1f).fillMaxWidth(),
       )
 
-      // Center Timer + Distance Comparison + Pause
+      // Center Timer + Distance Comparison + Art Toggle + Pause
       Row(
         modifier =
           Modifier
@@ -100,24 +111,25 @@ fun GauntletArenaScreen(
             .clip(RoundedCornerShape(12.dp))
             .background(Color.Black.copy(alpha = 0.65f))
             .border(1.5.dp, pal.pathEdge.copy(alpha = 0.65f), RoundedCornerShape(12.dp))
-            .padding(horizontal = 12.dp, vertical = 4.dp),
+            .padding(horizontal = 10.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
           text = "$oppLabel ${(snapshot.p2.progress * 100).toInt()}%",
-          style = ScoreboardDisplayStyle.copy(fontSize = 15.sp),
+          style = ScoreboardDisplayStyle.copy(fontSize = 14.sp),
           color = pal.p2Color,
         )
         Text(
-          text = String.format(Locale.US, "TIME %.1fs", snapshot.timeLeftSec),
-          style = ScoreboardDisplayStyle.copy(fontSize = 16.sp),
+          text = String.format(Locale.US, "%.1fs", snapshot.timeLeftSec),
+          style = ScoreboardDisplayStyle.copy(fontSize = 15.sp),
           color = if (snapshot.timeLeftSec < 8f) pal.hazardColor else pal.finishColor,
         )
+        RetroArtToggleChip(accent = pal.finishColor)
         Row(verticalAlignment = Alignment.CenterVertically) {
           Text(
             text = "P1 ${(snapshot.p1.progress * 100).toInt()}%",
-            style = ScoreboardDisplayStyle.copy(fontSize = 15.sp),
+            style = ScoreboardDisplayStyle.copy(fontSize = 14.sp),
             color = pal.p1Color,
           )
           Spacer(Modifier.width(4.dp))
@@ -137,6 +149,9 @@ fun GauntletArenaScreen(
         palette = pal,
         runner = snapshot.p1,
         snapshot = snapshot,
+        isP1 = true,
+        artStyle = artStyle,
+        sprites = sprites,
         isInteractive = true,
         rotated180 = false,
         testTag = "gauntlet_p1_lane",
@@ -154,6 +169,9 @@ private fun GauntletLaneView(
   palette: GauntletPaletteId,
   runner: GauntletRunnerSnapshot,
   snapshot: GauntletSnapshot,
+  isP1: Boolean,
+  artStyle: SpriteArtStyle,
+  sprites: RetroSpriteAtlas,
   isInteractive: Boolean,
   rotated180: Boolean,
   testTag: String,
@@ -324,8 +342,22 @@ private fun GauntletLaneView(
       if (runner.flashTimer > 0f) {
         drawCircle(palette.hazardColor.copy(alpha = 0.45f), rr * 2.1f, rc)
       }
-      drawCircle(accent, rr, rc)
-      drawCircle(Color.White, rr, rc, style = Stroke(2.5.dp.toPx()))
+      if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+        drawAnimatedRunnerSprite(
+          animSet = sprites.runner(artStyle, isP1),
+          centerX = rc.x,
+          feetY = rc.y + rr * 1.15f,
+          spriteSize = rr * 3.1f,
+          walkPhase = (runner.x + runner.y) * 26f,
+          isMoving = true,
+          isAirborne = runner.flashTimer > 0.05f,
+          facingLeft = false,
+          tiltDegrees = if (runner.flashTimer > 0f) -14f else 0f,
+        )
+      } else {
+        drawCircle(accent, rr, rc)
+        drawCircle(Color.White, rr, rc, style = Stroke(2.5.dp.toPx()))
+      }
 
       // Floating virtual thumbstick indicator when dragging
       val o = stickOrigin

@@ -47,6 +47,14 @@ import com.example.model.GameMode
 import com.example.model.InvadersModeVariant
 import com.example.model.InvadersPaletteId
 import com.example.model.InvadersSettings
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
+import com.example.ui.hub.HubPreferences
+import com.example.ui.retro.RetroArtToggleChip
+import com.example.ui.retro.RetroSpriteAtlas
+import com.example.ui.retro.SpriteArtStyle
+import com.example.ui.retro.drawCrispSpriteCentered
+import com.example.ui.retro.rememberRetroSpriteAtlas
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 
@@ -59,6 +67,8 @@ fun InvadersArenaScreen(
 ) {
   val pal = settings.paletteId
   val oppLabel = if (settings.gameMode == GameMode.ONE_PLAYER_CPU) "CPU" else "P2"
+  val artStyle = HubPreferences.spriteArtStyle
+  val sprites = rememberRetroSpriteAtlas()
 
   Box(
     modifier =
@@ -105,9 +115,9 @@ fun InvadersArenaScreen(
         ) {
           Text("$oppLabel ${snapshot.p2Score}", style = ScoreboardDisplayStyle.copy(fontSize = 15.sp), color = pal.p2Color)
           Text("VERSUS WAVE ${snapshot.currentWave}/${snapshot.targetWaves}", style = MonoTabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold), color = pal.ufoColor)
-          Row(verticalAlignment = Alignment.CenterVertically) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            RetroArtToggleChip(accent = pal.ufoColor)
             Text("P1 ${snapshot.p1Score}", style = ScoreboardDisplayStyle.copy(fontSize = 15.sp), color = pal.p1Color)
-            Spacer(Modifier.width(4.dp))
             IconButton(onClick = onPauseClick, modifier = Modifier.minimumInteractiveComponentSize().testTag("invaders_pause_btn")) {
               Icon(Icons.Filled.Pause, contentDescription = "Pause Match", tint = Color.White)
             }
@@ -191,6 +201,8 @@ fun InvadersArenaScreen(
               showP1Ship = true,
               showP2Ship = true,
               palette = pal,
+              artStyle = artStyle,
+              sprites = sprites,
             )
           }
 
@@ -203,6 +215,7 @@ fun InvadersArenaScreen(
                 .background(Color.Black.copy(alpha = 0.60f))
                 .padding(horizontal = 10.dp, vertical = 3.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
           ) {
             Text(
               text = if (isCoop) "CO-OP WAVE ${snapshot.currentWave}/${snapshot.targetWaves}" else "WAVE ${snapshot.currentWave}/${snapshot.targetWaves}",
@@ -212,6 +225,7 @@ fun InvadersArenaScreen(
             if (isCoop) {
               Text("SQUAD ${snapshot.teamScore}", style = MonoTabularStyle.copy(fontSize = 11.sp), color = pal.alienBot)
             }
+            RetroArtToggleChip(accent = pal.ufoColor)
           }
         }
 
@@ -311,6 +325,8 @@ private fun SectorCanvasPanel(
   onPilotInput: (targetX: Float?, firing: Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val artStyle = HubPreferences.spriteArtStyle
+  val sprites = rememberRetroSpriteAtlas()
   Box(
     modifier =
       modifier
@@ -346,6 +362,8 @@ private fun SectorCanvasPanel(
         showP1Ship = showP1Ship,
         showP2Ship = showP2Ship,
         palette = palette,
+        artStyle = artStyle,
+        sprites = sprites,
       )
     }
 
@@ -372,6 +390,8 @@ private fun DrawScope.drawSectorContents(
   showP1Ship: Boolean,
   showP2Ship: Boolean,
   palette: InvadersPaletteId,
+  artStyle: SpriteArtStyle,
+  sprites: RetroSpriteAtlas,
 ) {
   val w = size.width
   val h = size.height
@@ -381,15 +401,31 @@ private fun DrawScope.drawSectorContents(
   for (i in 0..16) {
     val sx = ((i * 73 + 19) % 100) / 100f * w
     val sy = ((i * 41 + 11) % 100) / 100f * h
-    drawCircle(Color.White.copy(alpha = 0.25f), 1.5.dp.toPx(), Offset(sx, sy))
+    if (artStyle == SpriteArtStyle.VECTOR_CLASSIC) {
+      drawCircle(Color.White.copy(alpha = 0.25f), 1.5.dp.toPx(), Offset(sx, sy))
+    } else {
+      val s = if (artStyle == SpriteArtStyle.PIXEL_8BIT) 3.dp.toPx() else 2.dp.toPx()
+      drawRect(Color.White.copy(alpha = 0.30f), Offset(sx, sy), Size(s, s))
+    }
   }
 
   // Mystery UFO
   sector.ufoX?.let { ux ->
     val cx = ux * w
     val cy = 0.055f * scaleY
-    drawOval(palette.ufoColor, Offset(cx - 18.dp.toPx(), cy - 7.dp.toPx()), Size(36.dp.toPx(), 14.dp.toPx()))
-    drawCircle(Color.White, 5.dp.toPx(), Offset(cx, cy - 5.dp.toPx()))
+    if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+      drawCrispSpriteCentered(
+        bitmap = sprites.alien(artStyle),
+        center = Offset(cx, cy),
+        widthPx = 38.dp.toPx(),
+        heightPx = 30.dp.toPx(),
+        rotationDegrees = if (sector.animFrame == 0) -6f else 6f,
+        colorFilter = ColorFilter.tint(palette.ufoColor.copy(alpha = 0.55f), BlendMode.SrcAtop),
+      )
+    } else {
+      drawOval(palette.ufoColor, Offset(cx - 18.dp.toPx(), cy - 7.dp.toPx()), Size(36.dp.toPx(), 14.dp.toPx()))
+      drawCircle(Color.White, 5.dp.toPx(), Offset(cx, cy - 5.dp.toPx()))
+    }
   }
 
   // Destructible shields
@@ -415,15 +451,28 @@ private fun DrawScope.drawSectorContents(
     val ay = a.y * scaleY
     val aw = InvadersEngine.ALIEN_W * w * 0.85f
     val ah = InvadersEngine.ALIEN_H * scaleY * 0.85f
-    // Pixel-block invader silhouette with animated legs
-    drawRect(col, Offset(ax - aw * 0.5f, ay - ah * 0.35f), Size(aw, ah * 0.55f))
-    drawRect(col, Offset(ax - aw * 0.3f, ay - ah * 0.52f), Size(aw * 0.6f, ah * 0.22f))
-    val legShift = if (sector.animFrame == 0) 0.35f else 0.18f
-    drawRect(col, Offset(ax - aw * legShift, ay + ah * 0.20f), Size(aw * 0.16f, ah * 0.22f))
-    drawRect(col, Offset(ax + aw * (legShift - 0.16f), ay + ah * 0.20f), Size(aw * 0.16f, ah * 0.22f))
-    // Eyes
-    drawRect(Color.Black, Offset(ax - aw * 0.22f, ay - ah * 0.16f), Size(aw * 0.14f, ah * 0.16f))
-    drawRect(Color.Black, Offset(ax + aw * 0.08f, ay - ah * 0.16f), Size(aw * 0.14f, ah * 0.16f))
+    if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+      val flipX = if (sector.animFrame == 0) 1f else -1f
+      val bobY = if (sector.animFrame == 0) -1.5f else 1.5f
+      val tint = if (a.tier == 2) null else ColorFilter.tint(col.copy(alpha = 0.42f), BlendMode.SrcAtop)
+      drawCrispSpriteCentered(
+        bitmap = sprites.alien(artStyle),
+        center = Offset(ax, ay + bobY),
+        widthPx = maxOf(aw * 1.38f, ah * 1.28f),
+        heightPx = maxOf(aw * 1.38f, ah * 1.28f),
+        scaleX = flipX,
+        scaleY = 1f,
+        colorFilter = tint,
+      )
+    } else {
+      drawRect(col, Offset(ax - aw * 0.5f, ay - ah * 0.35f), Size(aw, ah * 0.55f))
+      drawRect(col, Offset(ax - aw * 0.3f, ay - ah * 0.52f), Size(aw * 0.6f, ah * 0.22f))
+      val legShift = if (sector.animFrame == 0) 0.35f else 0.18f
+      drawRect(col, Offset(ax - aw * legShift, ay + ah * 0.20f), Size(aw * 0.16f, ah * 0.22f))
+      drawRect(col, Offset(ax + aw * (legShift - 0.16f), ay + ah * 0.20f), Size(aw * 0.16f, ah * 0.22f))
+      drawRect(Color.Black, Offset(ax - aw * 0.22f, ay - ah * 0.16f), Size(aw * 0.14f, ah * 0.16f))
+      drawRect(Color.Black, Offset(ax + aw * 0.08f, ay - ah * 0.16f), Size(aw * 0.14f, ah * 0.16f))
+    }
   }
 
   // Laser bolts
@@ -439,18 +488,32 @@ private fun DrawScope.drawSectorContents(
     drawRect(col, Offset(bx - 2.dp.toPx(), by - 7.dp.toPx()), Size(4.dp.toPx(), 14.dp.toPx()))
   }
 
-  // Player Cannons
-  fun drawCannon(cxNorm: Float, lives: Int, invuln: Float, color: Color) {
+  // Player Starfighters / Cannons
+  fun drawCannon(cxNorm: Float, lives: Int, invuln: Float, color: Color, isP1: Boolean) {
     if (lives <= 0) return
     if (invuln > 0f && ((invuln * 16f).toInt() % 2 == 0)) return
     val cx = cxNorm * w
     val cy = InvadersEngine.SHIP_Y * scaleY
     val sw = InvadersEngine.SHIP_W * w
-    drawRect(color, Offset(cx - sw * 0.5f, cy), Size(sw, 11.dp.toPx()))
-    drawRect(color, Offset(cx - sw * 0.18f, cy - 8.dp.toPx()), Size(sw * 0.36f, 8.dp.toPx()))
-    drawRect(Color.White, Offset(cx - 2.dp.toPx(), cy - 13.dp.toPx()), Size(4.dp.toPx(), 6.dp.toPx()))
+    if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+      val shipSize = maxOf(sw * 1.45f, 36.dp.toPx())
+      // Animated retro thruster flame behind tail
+      val flameH = if (sector.animFrame == 0) 9.dp.toPx() else 14.dp.toPx()
+      drawRect(Color(0xFFF97316), Offset(cx - 5.dp.toPx(), cy + shipSize * 0.34f), Size(10.dp.toPx(), flameH))
+      drawRect(Color(0xFFFDE047), Offset(cx - 2.5.dp.toPx(), cy + shipSize * 0.34f), Size(5.dp.toPx(), flameH * 0.6f))
+      drawCrispSpriteCentered(
+        bitmap = sprites.ship(artStyle, isP1),
+        center = Offset(cx, cy),
+        widthPx = shipSize,
+        heightPx = shipSize,
+      )
+    } else {
+      drawRect(color, Offset(cx - sw * 0.5f, cy), Size(sw, 11.dp.toPx()))
+      drawRect(color, Offset(cx - sw * 0.18f, cy - 8.dp.toPx()), Size(sw * 0.36f, 8.dp.toPx()))
+      drawRect(Color.White, Offset(cx - 2.dp.toPx(), cy - 13.dp.toPx()), Size(4.dp.toPx(), 6.dp.toPx()))
+    }
   }
 
-  if (showP1Ship) drawCannon(sector.p1X, sector.p1Lives, sector.invulnP1, palette.p1Color)
-  if (showP2Ship) drawCannon(sector.p2X, sector.p2Lives, sector.invulnP2, palette.p2Color)
+  if (showP1Ship) drawCannon(sector.p1X, sector.p1Lives, sector.invulnP1, palette.p1Color, isP1 = true)
+  if (showP2Ship) drawCannon(sector.p2X, sector.p2Lives, sector.invulnP2, palette.p2Color, isP1 = false)
 }

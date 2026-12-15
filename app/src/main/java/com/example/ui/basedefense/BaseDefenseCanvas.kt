@@ -22,8 +22,16 @@ import com.example.basedefense.BaseDefenseGeometry
 import com.example.basedefense.BaseDefenseSnapshot
 import com.example.basedefense.BaseEnemy
 import com.example.basedefense.EnemyType
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
 import com.example.model.BaseDefensePaletteId
+import com.example.ui.hub.HubPreferences
+import com.example.ui.retro.RetroSpriteAtlas
+import com.example.ui.retro.SpriteArtStyle
+import com.example.ui.retro.drawCrispSpriteCentered
+import com.example.ui.retro.rememberRetroSpriteAtlas
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -35,6 +43,8 @@ fun BaseDefenseCanvas(
   onArenaTap: (Float, Float) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val artStyle = HubPreferences.spriteArtStyle
+  val sprites = rememberRetroSpriteAtlas()
   Canvas(
     modifier =
       modifier
@@ -131,6 +141,8 @@ fun BaseDefenseCanvas(
       unit = unit,
       sx = ::sx,
       sy = ::sy,
+      artStyle = artStyle,
+      sprites = sprites,
     )
     drawCommandBase(
       isP1 = true,
@@ -142,6 +154,8 @@ fun BaseDefenseCanvas(
       unit = unit,
       sx = ::sx,
       sy = ::sy,
+      artStyle = artStyle,
+      sprites = sprites,
     )
 
     // 4. Optional Map Barriers & Pylons
@@ -177,7 +191,7 @@ fun BaseDefenseCanvas(
           else -> palette.p1BaseColor.copy(alpha = 0.92f)
         }
       val core = if (e.targetIsP1) palette.riftColor else Color(0xFFFFFFFF)
-      drawEnemyUnit(e, fill, core, unit, ::sx, ::sy)
+      drawEnemyUnit(e, fill, core, unit, ::sx, ::sy, artStyle, sprites, snapshot.metrics.elapsedSec)
     }
 
     // 6. Tap Laser Zap Beams & Rings
@@ -228,6 +242,8 @@ private fun DrawScope.drawCommandBase(
   unit: Float,
   sx: (Float) -> Float,
   sy: (Float) -> Float,
+  artStyle: SpriteArtStyle,
+  sprites: RetroSpriteAtlas,
 ) {
   val lineColor = if (hitFlash > 0.02f) Color(0xFFFF3B30) else accent
   val yPx = sy(baseY)
@@ -255,13 +271,25 @@ private fun DrawScope.drawCommandBase(
     cap = StrokeCap.Round,
   )
 
-  // Command Turret Core
+  // Command Turret Core (8-bit/16-bit starfighter turret or vector core)
   val coreCenter = Offset(sx(0.50f), yPx)
   val r = 0.042f * unit
-  drawCircle(color = Color(0xFF0B1120), radius = r, center = coreCenter)
-  drawCircle(color = lineColor, radius = r, center = coreCenter, style = Stroke(3f))
-  val hpRatio = (hp.toFloat() / maxHp.coerceAtLeast(1)).coerceIn(0f, 1f)
-  drawCircle(color = lineColor.copy(alpha = 0.35f + 0.65f * hpRatio), radius = r * 0.55f, center = coreCenter)
+  if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+    drawCircle(color = lineColor.copy(alpha = 0.22f), radius = r * 1.35f, center = coreCenter)
+    drawCrispSpriteCentered(
+      bitmap = sprites.ship(artStyle, isP1),
+      center = coreCenter,
+      widthPx = r * 2.65f,
+      heightPx = r * 2.65f,
+      rotationDegrees = if (isP1) 0f else 180f,
+      colorFilter = if (hitFlash > 0.02f) ColorFilter.tint(Color(0xFFFF3B30), BlendMode.SrcAtop) else null,
+    )
+  } else {
+    drawCircle(color = Color(0xFF0B1120), radius = r, center = coreCenter)
+    drawCircle(color = lineColor, radius = r, center = coreCenter, style = Stroke(3f))
+    val hpRatio = (hp.toFloat() / maxHp.coerceAtLeast(1)).coerceIn(0f, 1f)
+    drawCircle(color = lineColor.copy(alpha = 0.35f + 0.65f * hpRatio), radius = r * 0.55f, center = coreCenter)
+  }
 }
 
 private fun DrawScope.drawEnemyUnit(
@@ -271,11 +299,65 @@ private fun DrawScope.drawEnemyUnit(
   unit: Float,
   sx: (Float) -> Float,
   sy: (Float) -> Float,
+  artStyle: SpriteArtStyle,
+  sprites: RetroSpriteAtlas,
+  timeSec: Float,
 ) {
   val cx = sx(e.x)
   val cy = sy(e.y)
   val r = e.radius * unit
   val dir = if (e.targetIsP1) 1f else -1f
+
+  if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+    val walkTick = ((timeSec * 6f + e.id * 0.7f).toInt() % 2)
+    val flipX = if (walkTick == 0) 1f else -1f
+    val bob = -abs(sin(timeSec * 8f + e.id)) * r * 0.22f
+    val tintFilter =
+      if (e.hitFlashSec > 0f) ColorFilter.tint(Color.White, BlendMode.SrcAtop)
+      else ColorFilter.tint(fill.copy(alpha = 0.45f), BlendMode.SrcAtop)
+
+    when (e.type) {
+      EnemyType.SCOUT -> {
+        drawCrispSpriteCentered(
+          bitmap = sprites.alien(artStyle),
+          center = Offset(cx, cy + bob),
+          widthPx = r * 2.45f,
+          scaleX = flipX,
+          rotationDegrees = if (e.targetIsP1) 0f else 180f,
+          colorFilter = tintFilter,
+        )
+      }
+      EnemyType.RUSHER -> {
+        drawCrispSpriteCentered(
+          bitmap = sprites.ship(artStyle, isP1 = !e.targetIsP1),
+          center = Offset(cx, cy),
+          widthPx = r * 2.55f,
+          rotationDegrees = if (e.targetIsP1) 180f else 0f,
+          colorFilter = if (e.hitFlashSec > 0f) ColorFilter.tint(Color.White, BlendMode.SrcAtop) else null,
+        )
+      }
+      EnemyType.BRUISER -> {
+        drawCrispSpriteCentered(
+          bitmap = sprites.mushroom(artStyle),
+          center = Offset(cx, cy + bob * 0.6f),
+          widthPx = r * 2.60f,
+          scaleX = flipX,
+          colorFilter = tintFilter,
+        )
+        // Armor HP pips above bruiser sprite
+        val pipSpacing = r * 0.48f
+        val startX = cx - ((e.hp - 1) * pipSpacing) * 0.5f
+        for (i in 0 until e.hp) {
+          drawCircle(
+            color = Color.White,
+            radius = r * 0.16f,
+            center = Offset(startX + i * pipSpacing, cy - r * 1.1f),
+          )
+        }
+      }
+    }
+    return
+  }
 
   when (e.type) {
     EnemyType.SCOUT -> {

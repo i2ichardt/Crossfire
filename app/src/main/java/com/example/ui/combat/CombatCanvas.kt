@@ -14,11 +14,18 @@ import com.example.combat.CombatGeometry
 import com.example.combat.CombatSnapshot
 import com.example.combat.TankState
 import com.example.model.CombatPaletteId
+import com.example.ui.hub.HubPreferences
+import com.example.ui.retro.RetroSpriteAtlas
+import com.example.ui.retro.SpriteArtStyle
+import com.example.ui.retro.drawCrispSpriteCentered
+import com.example.ui.retro.rememberRetroSpriteAtlas
 import com.example.ui.textures.PbrMaterialKind
 import com.example.ui.textures.drawPbrBeveledBlock
 import com.example.ui.textures.drawPbrTiledSurface
 import com.example.ui.textures.rememberPbrMaterials
 import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
 
 @Composable
@@ -29,6 +36,8 @@ fun CombatCanvas(
   modifier: Modifier = Modifier,
 ) {
   val pbr = rememberPbrMaterials()
+  val artStyle = HubPreferences.spriteArtStyle
+  val sprites = rememberRetroSpriteAtlas()
   Canvas(modifier = modifier.fillMaxSize().clipToBounds()) {
     val scaleX = size.width / CombatGeometry.WIDTH
     val scaleY = size.height / CombatGeometry.HEIGHT
@@ -87,7 +96,7 @@ fun CombatCanvas(
       )
     }
 
-    // 3. Tanks (with authentic notched-tread Atari silhouette)
+    // 3. Tanks (8-bit/16-bit pixel tank sprites or authentic notched-tread Atari silhouette)
     drawAtariTank(
       tank = snapshot.p1Tank,
       cx = sx(snapshot.p1Tank.x),
@@ -95,6 +104,9 @@ fun CombatCanvas(
       unit = unit,
       color = palette.p1TankColor,
       invisibleMode = invisibleMode,
+      isP1 = true,
+      artStyle = artStyle,
+      sprites = sprites,
     )
     drawAtariTank(
       tank = snapshot.p2Tank,
@@ -103,6 +115,9 @@ fun CombatCanvas(
       unit = unit,
       color = palette.p2TankColor,
       invisibleMode = invisibleMode,
+      isP1 = false,
+      artStyle = artStyle,
+      sprites = sprites,
     )
 
     // 4. Pixel Shells
@@ -165,6 +180,9 @@ private fun DrawScope.drawAtariTank(
   unit: Float,
   color: Color,
   invisibleMode: Boolean,
+  isP1: Boolean,
+  artStyle: SpriteArtStyle,
+  sprites: RetroSpriteAtlas,
 ) {
   val alpha =
     if (!invisibleMode) 1f
@@ -183,6 +201,30 @@ private fun DrawScope.drawAtariTank(
   val r = CombatGeometry.TANK_RADIUS * unit
   val deg = tank.angleRad * (180f / PI.toFloat())
   val recoilOffset = tank.recoil * r * 0.16f
+
+  if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+    val kickX = -sin(tank.angleRad) * recoilOffset * 1.4f
+    val kickY = cos(tank.angleRad) * recoilOffset * 1.4f
+    val sprSize = r * 2.75f
+    drawCrispSpriteCentered(
+      bitmap = sprites.tank(artStyle, isP1),
+      center = Offset(cx + kickX, cy + kickY),
+      widthPx = sprSize,
+      heightPx = sprSize,
+      rotationDegrees = deg,
+      alpha = alpha,
+    )
+    // Bright pixel muzzle flash burst on firing
+    if (tank.recoil > 0.55f) {
+      val muzzleX = cx + sin(tank.angleRad) * r * 1.35f
+      val muzzleY = cy - cos(tank.angleRad) * r * 1.35f
+      val flashR = r * 0.48f * tank.recoil
+      drawCircle(Color(0xFFFACC15).copy(alpha = 0.90f * alpha), flashR, Offset(muzzleX, muzzleY))
+      drawCircle(Color.White.copy(alpha = 0.95f * alpha), flashR * 0.52f, Offset(muzzleX, muzzleY))
+    }
+    return
+  }
+
   val c = color.copy(alpha = alpha)
 
   rotate(degrees = deg, pivot = Offset(cx, cy)) {

@@ -67,6 +67,12 @@ import com.example.model.GallerySettings
 import com.example.model.GalleryVariant
 import com.example.model.GalleryWinRule
 import com.example.model.GameMode
+import com.example.ui.hub.HubPreferences
+import com.example.ui.retro.RetroArtToggleChip
+import com.example.ui.retro.RetroSpriteAtlas
+import com.example.ui.retro.SpriteArtStyle
+import com.example.ui.retro.drawAnimatedBirdSprite
+import com.example.ui.retro.rememberRetroSpriteAtlas
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import java.util.Locale
@@ -422,8 +428,9 @@ private fun GalleryCenterHud(
       style = MonoTabularStyle.copy(fontSize = 10.sp),
       color = Color(0xFFE2E8F0),
       maxLines = 1,
-      modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+      modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
     )
+    RetroArtToggleChip(accent = palette.goldColor)
     IconButton(
       onClick = onPauseClick,
       modifier = Modifier.minimumInteractiveComponentSize().testTag("gallery_pause_btn"),
@@ -523,6 +530,8 @@ private fun GalleryStageCanvas(
   modifier: Modifier = Modifier,
 ) {
   val textMeasurer = rememberTextMeasurer()
+  val artStyle = HubPreferences.spriteArtStyle
+  val sprites = rememberRetroSpriteAtlas()
   val isWestern = variant == GalleryVariant.WESTERN_SALOON
   val isFixedGun = controlMode == GalleryControlMode.FIXED_CANNON
 
@@ -608,7 +617,7 @@ private fun GalleryStageCanvas(
 
       // Targets on shelves
       range.targets.forEach { t ->
-        drawGalleryTarget(t = t, isWestern = isWestern, palette = palette, textMeasurer = textMeasurer)
+        drawGalleryTarget(t = t, isWestern = isWestern, palette = palette, textMeasurer = textMeasurer, artStyle = artStyle, sprites = sprites)
       }
 
       // Flying projectiles in Fixed Gun mode
@@ -747,6 +756,8 @@ private fun DrawScope.drawGalleryTarget(
   isWestern: Boolean,
   palette: GalleryPaletteId,
   textMeasurer: TextMeasurer,
+  artStyle: SpriteArtStyle,
+  sprites: RetroSpriteAtlas,
 ) {
   val cx = t.x * size.width
   val baseRailY = t.y * size.height + size.height * 0.055f
@@ -780,6 +791,17 @@ private fun DrawScope.drawGalleryTarget(
           Color(0xFFFDE68A).copy(alpha = alpha),
           Offset(cx - bodyW * 0.36f, baseRailY - bodyH * 0.65f),
           Size(bodyW * 0.72f, bodyH * 0.34f),
+        )
+      } else if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+        // Animated 8-bit / 16-bit flapping carnival bird target
+        drawAnimatedBirdSprite(
+          animSet = sprites.bird(artStyle, isP1 = t.facingRight),
+          center = Offset(cx, cy),
+          spriteSize = r * 2.35f * scaleY.coerceAtLeast(0.45f),
+          flapPhase = t.x * 26f,
+          pitchDegrees = if (t.knockedDown) (if (t.facingRight) -65f else 65f) else 0f,
+          facingLeft = !t.facingRight,
+          alpha = alpha,
         )
       } else {
         // Carnival yellow duck

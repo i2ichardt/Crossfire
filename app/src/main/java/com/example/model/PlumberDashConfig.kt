@@ -73,10 +73,20 @@ enum class PlumberDashPaletteId(
   ),
 }
 
+enum class PlumberArtStyle(
+  val displayName: String,
+  val subtitle: String,
+) {
+  VECTOR_CLASSIC("Vector", "Clean modern vector shapes & smooth gradients"),
+  PIXEL_8BIT("8-Bit", "Chunky classic 8-bit pixel sprites & riveted retro tiles"),
+  PIXEL_16BIT("16-Bit", "Richly shaded 16-bit pixel sprites & beveled glossy worlds"),
+}
+
 data class PlumberDashSettings(
   val gameMode: GameMode = GameMode.ONE_PLAYER_CPU,
   val variant: PlumberWorldVariant = PlumberWorldVariant.OVERWORLD_RUN,
   val paletteId: PlumberDashPaletteId = PlumberDashPaletteId.MUSHROOM_KINGDOM,
+  val artStyle: PlumberArtStyle = PlumberArtStyle.PIXEL_16BIT,
   val cpuDifficulty: CpuDifficulty = CpuDifficulty.CHALLENGER,
   val targetLevels: Int = 3,
   val soundEnabled: Boolean = true,

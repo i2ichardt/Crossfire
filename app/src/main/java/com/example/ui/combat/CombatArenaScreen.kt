@@ -45,6 +45,7 @@ import com.example.combat.CombatSnapshot
 import com.example.model.CombatSettings
 import com.example.model.GameMode
 import com.example.model.MatchScreen
+import com.example.ui.retro.RetroArtToggleChip
 import com.example.ui.theme.ScoreboardDisplayStyle
 
 @Composable
@@ -117,6 +118,11 @@ fun CombatArenaScreen(
           palette = palette,
           invisibleMode = settings.invisibleMode,
           modifier = Modifier.aspectRatio(ratio, matchHeightConstraintsFirst = true),
+        )
+
+        RetroArtToggleChip(
+          accent = palette.wallColor,
+          modifier = Modifier.align(Alignment.CenterStart).padding(start = 4.dp),
         )
 
         // Centered Side Pause Button

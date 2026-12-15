@@ -240,9 +240,9 @@ fun BowlingHowToPlayDialog(
     title = { Text("How to Play Strike Duel", color = palette.strikeGold) },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("1. Line Up & Spin: Slide POS to move along the approach and set HOOK to curve your ball into the 1-3 pocket!", color = Color.White)
-        Text("2. Pull Back to Bowl: Touch anywhere on the lane and pull backward like a slingshot, then release to hurl the ball.", color = Color.White)
-        Text("3. Rotate or Pass & Play: Switch between Pass & Play (fixed upright alley) or Rotate 180° (lane rotates to face each bowler on their frame).", color = Color.White)
+        Text("1. Line Up & Hook: Slide the AIM bar (or drag horizontally near the ball) and dial HOOK to curve into the 1-3 pocket!", color = Color.White)
+        Text("2. Swipe Up OR Pull Back: Flick straight up toward the pins for realistic arcade bowling, or pull back for a slingshot curve preview.", color = Color.White)
+        Text("3. Full-Screen 180° Flip: In 2P Rotate mode, each bowler gets the full screen and the entire alley smoothly flips around to face the other player on their turn!", color = Color.White)
       }
     },
     confirmButton = {

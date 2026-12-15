@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.GameMode
+import com.example.model.PlumberArtStyle
 import com.example.model.PlumberDashPaletteId
 import com.example.model.PlumberDashSettings
 import com.example.model.PlumberWorldVariant
@@ -47,6 +48,7 @@ import com.example.ui.theme.MonoTabularStyle
 @Composable
 fun PlumberDashPauseModal(
   settings: PlumberDashSettings,
+  onSelectArtStyle: (PlumberArtStyle) -> Unit,
   onSelectPalette: (PlumberDashPaletteId) -> Unit,
   onSelectVariant: (PlumberWorldVariant) -> Unit,
   onToggleSound: (Boolean) -> Unit,
@@ -72,6 +74,19 @@ fun PlumberDashPauseModal(
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Text("PLUMBER DASH PAUSED", style = MaterialTheme.typography.headlineSmall, color = pal.coinColor)
+
+      Text("SPRITE ART STYLE", style = MonoTabularStyle.copy(fontSize = 11.sp), color = Color(0xFF94A3B8))
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PlumberArtStyle.entries.forEach { style ->
+          SelectablePill(
+            label = style.displayName.uppercase(),
+            selected = settings.artStyle == style,
+            accent = pal.coinColor,
+            onClick = { onSelectArtStyle(style) },
+            modifier = Modifier.weight(1f),
+          )
+        }
+      }
 
       Text("COURSE STYLE", style = MonoTabularStyle.copy(fontSize = 11.sp), color = Color(0xFF94A3B8))
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

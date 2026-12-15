@@ -49,6 +49,11 @@ import com.example.model.RedLightPaletteId
 import com.example.model.RedLightSettings
 import com.example.redlight.LightState
 import com.example.redlight.RedLightSnapshot
+import com.example.ui.hub.HubPreferences
+import com.example.ui.retro.RetroArtToggleChip
+import com.example.ui.retro.SpriteArtStyle
+import com.example.ui.retro.drawAnimatedRunnerSprite
+import com.example.ui.retro.rememberRetroSpriteAtlas
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import kotlin.math.sin
@@ -61,6 +66,8 @@ fun RedLightArenaScreen(
   onPauseClick: () -> Unit,
 ) {
   val pal = settings.paletteId
+  val artStyle = HubPreferences.spriteArtStyle
+  val sprites = rememberRetroSpriteAtlas()
   val oppLabel = if (settings.gameMode == GameMode.ONE_PLAYER_CPU) "CPU" else "P2"
   val lightColor =
     when (snapshot.lightState) {
@@ -168,7 +175,7 @@ fun RedLightArenaScreen(
           drawCircle(Color.White.copy(alpha = 0.35f), 26.dp.toPx(), sentinelC, style = Stroke(3.dp.toPx()))
 
           // Runner 1 (Left lane) & Runner 2 (Right lane)
-          fun drawRunner(laneX: Float, progress: Float, color: Color, caughtFlash: Float, stunned: Boolean, speed: Float) {
+          fun drawRunner(laneX: Float, progress: Float, color: Color, caughtFlash: Float, stunned: Boolean, speed: Float, isP1: Boolean) {
             val ry = startY - (startY - finishY) * progress
             val rad = 16.dp.toPx()
             if (caughtFlash > 0f) {
@@ -177,16 +184,39 @@ fun RedLightArenaScreen(
             if (speed > 0.02f) {
               drawLine(color.copy(alpha = 0.45f), Offset(laneX, ry + rad), Offset(laneX, ry + rad * 2.2f), 6.dp.toPx(), StrokeCap.Round)
             }
-            val bodyColor = if (stunned) Color(0xFF64748B) else color
-            drawCircle(bodyColor, rad, Offset(laneX, ry))
-            drawCircle(Color.White, rad, Offset(laneX, ry), style = Stroke(2.5.dp.toPx()))
+            if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+              val isRunning = speed > 0.015f && !stunned
+              val spriteSize = rad * 2.95f
+              val tilt =
+                when {
+                  stunned -> if (isP1) -14f else 14f
+                  isRunning -> if (isP1) -6f else 6f
+                  else -> 0f
+                }
+              drawAnimatedRunnerSprite(
+                animSet = sprites.runner(artStyle, isP1),
+                centerX = laneX,
+                feetY = ry + rad * 1.15f,
+                spriteSize = spriteSize,
+                walkPhase = progress * 46f,
+                isMoving = isRunning,
+                isAirborne = stunned,
+                facingLeft = !isP1,
+                tiltDegrees = tilt,
+                alpha = if (stunned) 0.62f else 1f,
+              )
+            } else {
+              val bodyColor = if (stunned) Color(0xFF64748B) else color
+              drawCircle(bodyColor, rad, Offset(laneX, ry))
+              drawCircle(Color.White, rad, Offset(laneX, ry), style = Stroke(2.5.dp.toPx()))
+            }
           }
 
-          drawRunner(w * 0.28f, snapshot.p1Progress, pal.p1Color, snapshot.p1CaughtFlash, snapshot.p1StunTimer > 0f, snapshot.p1Speed)
-          drawRunner(w * 0.72f, snapshot.p2Progress, pal.p2Color, snapshot.p2CaughtFlash, snapshot.p2StunTimer > 0f, snapshot.p2Speed)
+          drawRunner(w * 0.28f, snapshot.p1Progress, pal.p1Color, snapshot.p1CaughtFlash, snapshot.p1StunTimer > 0f, snapshot.p1Speed, isP1 = true)
+          drawRunner(w * 0.72f, snapshot.p2Progress, pal.p2Color, snapshot.p2CaughtFlash, snapshot.p2StunTimer > 0f, snapshot.p2Speed, isP1 = false)
         }
 
-        // Top-left Round badge & Center Status Banner
+        // Top-left Round badge & Top-right Retro Art Switcher
         Text(
           text = "RND ${snapshot.roundNumber}",
           style = MonoTabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
@@ -198,6 +228,11 @@ fun RedLightArenaScreen(
               .clip(RoundedCornerShape(8.dp))
               .background(Color.Black.copy(alpha = 0.55f))
               .padding(horizontal = 8.dp, vertical = 4.dp),
+        )
+
+        RetroArtToggleChip(
+          accent = lightColor,
+          modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
         )
 
         Box(

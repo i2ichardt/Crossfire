@@ -197,6 +197,81 @@ import com.example.model.MontyPaletteId
 import com.example.model.MontySpeedTier
 import com.example.model.MontyTurnMode
 import com.example.model.MontyVariant
+import com.example.model.BossArenaVariant
+import com.example.model.BossBarragePaletteId
+import com.example.model.BossBarrageSettings
+import com.example.model.BossBarrageStats
+import com.example.model.BossFightSpeed
+import com.example.model.FloorDropPaletteId
+import com.example.model.FloorDropSettings
+import com.example.model.FloorDropStats
+import com.example.model.FloorDropVariant
+import com.example.model.FloorGridSize
+import com.example.model.GuitarChartDifficulty
+import com.example.model.GuitarDuelPaletteId
+import com.example.model.GuitarDuelSettings
+import com.example.model.GuitarDuelStats
+import com.example.model.GuitarTrackId
+import com.example.model.GateRushCourseLength
+import com.example.model.SkeeballFormat
+import com.example.model.SkeeballPaletteId
+import com.example.model.SkeeballSettings
+import com.example.model.SkeeballStats
+import com.example.model.SkeeballVariant
+import com.example.model.LawnMowerPaletteId
+import com.example.model.LawnMowerSettings
+import com.example.model.LawnMowerStats
+import com.example.model.LawnMowerVariant
+import com.example.model.LawnYardLayout
+import com.example.model.ChessPaletteId
+import com.example.model.ChessSettings
+import com.example.model.ChessStats
+import com.example.model.ChessTimeControl
+import com.example.model.ChessTurnView
+import com.example.model.GateRushPaletteId
+import com.example.model.GateRushSettings
+import com.example.model.GateRushStats
+import com.example.model.GateRushVariant
+import com.example.model.JumpRopePaletteId
+import com.example.model.JumpRopeSettings
+import com.example.model.JumpRopeStats
+import com.example.model.JumpRopeTempo
+import com.example.model.JumpRopeVariant
+import com.example.model.EggHuntCount
+import com.example.model.EggHuntPaletteId
+import com.example.model.EggHuntSettings
+import com.example.model.EggHuntStats
+import com.example.model.EggHuntVariant
+import com.example.model.FlappyCoopGoal
+import com.example.model.FlappyPaletteId
+import com.example.model.FlappySettings
+import com.example.model.FlappySpeedTier
+import com.example.model.FlappyStats
+import com.example.model.FlappyVariant
+import com.example.model.CraftBenchSettings
+import com.example.model.CraftBenchStats
+import com.example.model.CraftHintMode
+import com.example.model.CraftOrderCount
+import com.example.model.CraftPaletteId
+import com.example.model.ArcadeHoopsSettings
+import com.example.model.ArcadeHoopsStats
+import com.example.model.HoopsPaletteId
+import com.example.model.HoopsSpeedTier
+import com.example.model.HoopsTimerOption
+import com.example.model.HoopsVariant
+import com.example.model.CoinPusherCardGoal
+import com.example.model.CoinPusherDuration
+import com.example.model.CoinPusherPaletteId
+import com.example.model.CoinPusherSettings
+import com.example.model.CoinPusherStats
+import com.example.model.CoinPusherVariant
+import com.example.model.WhackCoopGoal
+import com.example.model.WhackMoleSettings
+import com.example.model.WhackMoleStats
+import com.example.model.WhackPaletteId
+import com.example.model.WhackSpeedTier
+import com.example.model.WhackTimerOption
+import com.example.model.WhackVariant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -430,6 +505,7 @@ class PreferencesRepository(private val context: Context) {
     val PLUMB_MODE = stringPreferencesKey("plumb_mode")
     val PLUMB_VAR = stringPreferencesKey("plumb_var")
     val PLUMB_PAL = stringPreferencesKey("plumb_pal")
+    val PLUMB_ART = stringPreferencesKey("plumb_art")
     val PLUMB_DIFF = stringPreferencesKey("plumb_diff")
     val PLUMB_TARGET = intPreferencesKey("plumb_target")
     val PLUMB_SOUND = booleanPreferencesKey("plumb_sound")
@@ -812,6 +888,227 @@ class PreferencesRepository(private val context: Context) {
     val MONTY_CPU = intPreferencesKey("monty_cpu")
     val MONTY_TOT = intPreferencesKey("monty_tot")
     val MONTY_ELIMS = intPreferencesKey("monty_elims")
+
+    // Boss Barrage (Competitive Boss Projectile Dodge)
+    val BOSS_MODE = stringPreferencesKey("boss_mode")
+    val BOSS_VAR = stringPreferencesKey("boss_var")
+    val BOSS_SPD = stringPreferencesKey("boss_spd")
+    val BOSS_PAL = stringPreferencesKey("boss_pal")
+    val BOSS_LIVES = intPreferencesKey("boss_lives")
+    val BOSS_DIFF = stringPreferencesKey("boss_diff")
+    val BOSS_SOUND = booleanPreferencesKey("boss_sound")
+    val BOSS_HAPTICS = booleanPreferencesKey("boss_haptics")
+    val BOSS_P1 = intPreferencesKey("boss_p1")
+    val BOSS_P2 = intPreferencesKey("boss_p2")
+    val BOSS_CPU = intPreferencesKey("boss_cpu")
+    val BOSS_TOT = intPreferencesKey("boss_tot")
+    val BOSS_BEST_SEC = intPreferencesKey("boss_best_sec")
+
+    // Trapfloor Run (Floor Drop Survival)
+    val FLOOR_MODE = stringPreferencesKey("floor_mode")
+    val FLOOR_VAR = stringPreferencesKey("floor_var")
+    val FLOOR_SIZE = stringPreferencesKey("floor_size")
+    val FLOOR_PAL = stringPreferencesKey("floor_pal")
+    val FLOOR_LIVES = intPreferencesKey("floor_lives")
+    val FLOOR_DIFF = stringPreferencesKey("floor_diff")
+    val FLOOR_SOUND = booleanPreferencesKey("floor_sound")
+    val FLOOR_HAPTICS = booleanPreferencesKey("floor_haptics")
+    val FLOOR_P1 = intPreferencesKey("floor_p1")
+    val FLOOR_P2 = intPreferencesKey("floor_p2")
+    val FLOOR_CPU = intPreferencesKey("floor_cpu")
+    val FLOOR_TOT = intPreferencesKey("floor_tot")
+    val FLOOR_BEST_SEC = intPreferencesKey("floor_best_sec")
+
+    // Fret Shredder (Guitar Rhythm Duel)
+    val GUITAR_MODE = stringPreferencesKey("guitar_mode")
+    val GUITAR_TRACK = stringPreferencesKey("guitar_track")
+    val GUITAR_CHART = stringPreferencesKey("guitar_chart")
+    val GUITAR_PAL = stringPreferencesKey("guitar_pal")
+    val GUITAR_DIFF = stringPreferencesKey("guitar_diff")
+    val GUITAR_SOUND = booleanPreferencesKey("guitar_sound")
+    val GUITAR_HAPTICS = booleanPreferencesKey("guitar_haptics")
+    val GUITAR_P1 = intPreferencesKey("guitar_p1")
+    val GUITAR_P2 = intPreferencesKey("guitar_p2")
+    val GUITAR_CPU = intPreferencesKey("guitar_cpu")
+    val GUITAR_TOT = intPreferencesKey("guitar_tot")
+    val GUITAR_HIGH = intPreferencesKey("guitar_high")
+    val GUITAR_STREAK = intPreferencesKey("guitar_streak")
+
+    // Crowd Rush 3D (Auto-Runner Gate & Boss Battle)
+    val GATE_MODE = stringPreferencesKey("gate_mode")
+    val GATE_VAR = stringPreferencesKey("gate_var")
+    val GATE_LEN = stringPreferencesKey("gate_len")
+    val GATE_PAL = stringPreferencesKey("gate_pal")
+    val GATE_DIFF = stringPreferencesKey("gate_diff")
+    val GATE_SOUND = booleanPreferencesKey("gate_sound")
+    val GATE_HAPTICS = booleanPreferencesKey("gate_haptics")
+    val GATE_P1 = intPreferencesKey("gate_p1")
+    val GATE_P2 = intPreferencesKey("gate_p2")
+    val GATE_CPU = intPreferencesKey("gate_cpu")
+    val GATE_TOT = intPreferencesKey("gate_tot")
+    val GATE_BEST_ARMY = intPreferencesKey("gate_best_army")
+
+    // Rope Rivals (Competitive Jump Rope)
+    val ROPE_MODE = stringPreferencesKey("rope_mode")
+    val ROPE_VAR = stringPreferencesKey("rope_var")
+    val ROPE_TEMPO = stringPreferencesKey("rope_tempo")
+    val ROPE_PAL = stringPreferencesKey("rope_pal")
+    val ROPE_LIVES = intPreferencesKey("rope_lives")
+    val ROPE_DIFF = stringPreferencesKey("rope_diff")
+    val ROPE_SOUND = booleanPreferencesKey("rope_sound")
+    val ROPE_HAPTICS = booleanPreferencesKey("rope_haptics")
+    val ROPE_P1 = intPreferencesKey("rope_p1")
+    val ROPE_P2 = intPreferencesKey("rope_p2")
+    val ROPE_CPU = intPreferencesKey("rope_cpu")
+    val ROPE_TOT = intPreferencesKey("rope_tot")
+    val ROPE_BEST_STREAK = intPreferencesKey("rope_best_streak")
+
+    // Easter Egg Hunt
+    val EGG_MODE = stringPreferencesKey("egg_mode")
+    val EGG_VAR = stringPreferencesKey("egg_var")
+    val EGG_COUNT = stringPreferencesKey("egg_count")
+    val EGG_TIME = intPreferencesKey("egg_time")
+    val EGG_PAL = stringPreferencesKey("egg_pal")
+    val EGG_DIFF = stringPreferencesKey("egg_diff")
+    val EGG_SOUND = booleanPreferencesKey("egg_sound")
+    val EGG_HAPTICS = booleanPreferencesKey("egg_haptics")
+    val EGG_P1 = intPreferencesKey("egg_p1")
+    val EGG_P2 = intPreferencesKey("egg_p2")
+    val EGG_CPU = intPreferencesKey("egg_cpu")
+    val EGG_TOT = intPreferencesKey("egg_tot")
+    val EGG_TOT_FOUND = intPreferencesKey("egg_tot_found")
+    val EGG_BEST_HAUL = intPreferencesKey("egg_best_haul")
+
+    // Boardwalk Skeeball
+    val SKEE_MODE = stringPreferencesKey("skee_mode")
+    val SKEE_VAR = stringPreferencesKey("skee_var")
+    val SKEE_FMT = stringPreferencesKey("skee_fmt")
+    val SKEE_PAL = stringPreferencesKey("skee_pal")
+    val SKEE_DIFF = stringPreferencesKey("skee_diff")
+    val SKEE_SOUND = booleanPreferencesKey("skee_sound")
+    val SKEE_HAPTICS = booleanPreferencesKey("skee_haptics")
+    val SKEE_P1 = intPreferencesKey("skee_p1")
+    val SKEE_P2 = intPreferencesKey("skee_p2")
+    val SKEE_CPU = intPreferencesKey("skee_cpu")
+    val SKEE_TOT = intPreferencesKey("skee_tot")
+    val SKEE_HIGH = intPreferencesKey("skee_high")
+    val SKEE_HUNDREDS = intPreferencesKey("skee_hundreds")
+
+    // Turf Mowers
+    val MOW_MODE = stringPreferencesKey("mow_mode")
+    val MOW_VAR = stringPreferencesKey("mow_var")
+    val MOW_LAYOUT = stringPreferencesKey("mow_layout")
+    val MOW_TIME = intPreferencesKey("mow_time")
+    val MOW_PAL = stringPreferencesKey("mow_pal")
+    val MOW_DIFF = stringPreferencesKey("mow_diff")
+    val MOW_SOUND = booleanPreferencesKey("mow_sound")
+    val MOW_HAPTICS = booleanPreferencesKey("mow_haptics")
+    val MOW_P1 = intPreferencesKey("mow_p1")
+    val MOW_P2 = intPreferencesKey("mow_p2")
+    val MOW_CPU = intPreferencesKey("mow_cpu")
+    val MOW_COOP_CLEARS = intPreferencesKey("mow_coop_clears")
+    val MOW_TOT = intPreferencesKey("mow_tot")
+    val MOW_BEST_COV = intPreferencesKey("mow_best_cov")
+
+    // Classic Chess
+    val CHESS_MODE = stringPreferencesKey("chess_mode")
+    val CHESS_TC = stringPreferencesKey("chess_tc")
+    val CHESS_VIEW = stringPreferencesKey("chess_view")
+    val CHESS_PAL = stringPreferencesKey("chess_pal")
+    val CHESS_DIFF = stringPreferencesKey("chess_diff")
+    val CHESS_HINTS = booleanPreferencesKey("chess_hints")
+    val CHESS_SOUND = booleanPreferencesKey("chess_sound")
+    val CHESS_HAPTICS = booleanPreferencesKey("chess_haptics")
+    val CHESS_P1 = intPreferencesKey("chess_p1")
+    val CHESS_P2 = intPreferencesKey("chess_p2")
+    val CHESS_CPU = intPreferencesKey("chess_cpu")
+    val CHESS_DRAWS = intPreferencesKey("chess_draws")
+    val CHESS_TOT = intPreferencesKey("chess_tot")
+    val CHESS_MATES = intPreferencesKey("chess_mates")
+
+    // Flap Rivals
+    val FLAP_MODE = stringPreferencesKey("flap_mode")
+    val FLAP_VAR = stringPreferencesKey("flap_var")
+    val FLAP_SPD = stringPreferencesKey("flap_spd")
+    val FLAP_GOAL = stringPreferencesKey("flap_goal")
+    val FLAP_LIVES = intPreferencesKey("flap_lives")
+    val FLAP_PAL = stringPreferencesKey("flap_pal")
+    val FLAP_DIFF = stringPreferencesKey("flap_diff")
+    val FLAP_SOUND = booleanPreferencesKey("flap_sound")
+    val FLAP_HAPTICS = booleanPreferencesKey("flap_haptics")
+    val FLAP_P1 = intPreferencesKey("flap_p1")
+    val FLAP_P2 = intPreferencesKey("flap_p2")
+    val FLAP_CPU = intPreferencesKey("flap_cpu")
+    val FLAP_COOP_CLEARS = intPreferencesKey("flap_coop_clears")
+    val FLAP_HIGH = intPreferencesKey("flap_high")
+    val FLAP_BEST_COOP = intPreferencesKey("flap_best_coop")
+    val FLAP_TOT = intPreferencesKey("flap_tot")
+
+    // Craft Bench Duel
+    val CRAFT_MODE = stringPreferencesKey("craft_mode")
+    val CRAFT_HINT = stringPreferencesKey("craft_hint")
+    val CRAFT_ORDERS = stringPreferencesKey("craft_orders")
+    val CRAFT_PAL = stringPreferencesKey("craft_pal")
+    val CRAFT_DIFF = stringPreferencesKey("craft_diff")
+    val CRAFT_SOUND = booleanPreferencesKey("craft_sound")
+    val CRAFT_HAPTICS = booleanPreferencesKey("craft_haptics")
+    val CRAFT_P1 = intPreferencesKey("craft_p1")
+    val CRAFT_P2 = intPreferencesKey("craft_p2")
+    val CRAFT_CPU = intPreferencesKey("craft_cpu")
+    val CRAFT_TOT = intPreferencesKey("craft_tot")
+    val CRAFT_ITEMS = intPreferencesKey("craft_items")
+    val CRAFT_FAST = intPreferencesKey("craft_fast")
+
+    // Arcade Hoops
+    val HOOPS_MODE = stringPreferencesKey("hoops_mode")
+    val HOOPS_VAR = stringPreferencesKey("hoops_var")
+    val HOOPS_TIME = stringPreferencesKey("hoops_time")
+    val HOOPS_SPD = stringPreferencesKey("hoops_spd")
+    val HOOPS_PAL = stringPreferencesKey("hoops_pal")
+    val HOOPS_DIFF = stringPreferencesKey("hoops_diff")
+    val HOOPS_SOUND = booleanPreferencesKey("hoops_sound")
+    val HOOPS_HAPTICS = booleanPreferencesKey("hoops_haptics")
+    val HOOPS_P1 = intPreferencesKey("hoops_p1")
+    val HOOPS_P2 = intPreferencesKey("hoops_p2")
+    val HOOPS_CPU = intPreferencesKey("hoops_cpu")
+    val HOOPS_HIGH = intPreferencesKey("hoops_high")
+    val HOOPS_SWISH = intPreferencesKey("hoops_swish")
+    val HOOPS_TOT = intPreferencesKey("hoops_tot")
+
+    // Coin Pusher 3D
+    val PUSH_MODE = stringPreferencesKey("push_mode")
+    val PUSH_VAR = stringPreferencesKey("push_var")
+    val PUSH_DUR = stringPreferencesKey("push_dur")
+    val PUSH_CARDS = stringPreferencesKey("push_cards")
+    val PUSH_PAL = stringPreferencesKey("push_pal")
+    val PUSH_DIFF = stringPreferencesKey("push_diff")
+    val PUSH_SOUND = booleanPreferencesKey("push_sound")
+    val PUSH_HAPTICS = booleanPreferencesKey("push_haptics")
+    val PUSH_P1 = intPreferencesKey("push_p1")
+    val PUSH_P2 = intPreferencesKey("push_p2")
+    val PUSH_CPU = intPreferencesKey("push_cpu")
+    val PUSH_HIGH = intPreferencesKey("push_high")
+    val PUSH_TOWERS = intPreferencesKey("push_towers")
+    val PUSH_SETS = intPreferencesKey("push_sets")
+    val PUSH_TOT = intPreferencesKey("push_tot")
+
+    // Whack Rivals
+    val WHACK_MODE = stringPreferencesKey("whack_mode")
+    val WHACK_VAR = stringPreferencesKey("whack_var")
+    val WHACK_TIME = stringPreferencesKey("whack_time")
+    val WHACK_GOAL = stringPreferencesKey("whack_goal")
+    val WHACK_SPD = stringPreferencesKey("whack_spd")
+    val WHACK_PAL = stringPreferencesKey("whack_pal")
+    val WHACK_DIFF = stringPreferencesKey("whack_diff")
+    val WHACK_SOUND = booleanPreferencesKey("whack_sound")
+    val WHACK_HAPTICS = booleanPreferencesKey("whack_haptics")
+    val WHACK_P1 = intPreferencesKey("whack_p1")
+    val WHACK_P2 = intPreferencesKey("whack_p2")
+    val WHACK_CPU = intPreferencesKey("whack_cpu")
+    val WHACK_COOP = intPreferencesKey("whack_coop")
+    val WHACK_HIGH = intPreferencesKey("whack_high")
+    val WHACK_HITS = intPreferencesKey("whack_hits")
+    val WHACK_TOT = intPreferencesKey("whack_tot")
   }
 
   val settingsFlow: Flow<MatchSettings> =
@@ -1189,6 +1486,7 @@ class PreferencesRepository(private val context: Context) {
         gameMode = enumValueOrDefault(prefs[Keys.PLUMB_MODE], GameMode.ONE_PLAYER_CPU),
         variant = enumValueOrDefault(prefs[Keys.PLUMB_VAR], PlumberWorldVariant.OVERWORLD_RUN),
         paletteId = enumValueOrDefault(prefs[Keys.PLUMB_PAL], PlumberDashPaletteId.MUSHROOM_KINGDOM),
+        artStyle = enumValueOrDefault(prefs[Keys.PLUMB_ART], com.example.model.PlumberArtStyle.PIXEL_16BIT),
         cpuDifficulty = enumValueOrDefault(prefs[Keys.PLUMB_DIFF], CpuDifficulty.CHALLENGER),
         targetLevels = (prefs[Keys.PLUMB_TARGET] ?: 3).takeIf { it in listOf(1, 3, 5) } ?: 3,
         soundEnabled = prefs[Keys.PLUMB_SOUND] ?: true,
@@ -1830,6 +2128,367 @@ class PreferencesRepository(private val context: Context) {
       )
     }
 
+  val bossBarrageSettingsFlow: Flow<BossBarrageSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      BossBarrageSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.BOSS_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.BOSS_VAR], BossArenaVariant.CENTRAL_TITAN),
+        speedTier = enumValueOrDefault(prefs[Keys.BOSS_SPD], BossFightSpeed.OVERDRIVE),
+        paletteId = enumValueOrDefault(prefs[Keys.BOSS_PAL], BossBarragePaletteId.CYBER_CITADEL),
+        startingLives = (prefs[Keys.BOSS_LIVES] ?: 3).takeIf { it in listOf(1, 3, 5) } ?: 3,
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.BOSS_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.BOSS_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.BOSS_HAPTICS] ?: true,
+      )
+    }
+
+  val bossBarrageStatsFlow: Flow<BossBarrageStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      BossBarrageStats(
+        p1Wins = prefs[Keys.BOSS_P1] ?: 0,
+        p2Wins = prefs[Keys.BOSS_P2] ?: 0,
+        cpuWins = prefs[Keys.BOSS_CPU] ?: 0,
+        totalMatches = prefs[Keys.BOSS_TOT] ?: 0,
+        bestSurvivalSec = prefs[Keys.BOSS_BEST_SEC] ?: 0,
+      )
+    }
+
+  val floorDropSettingsFlow: Flow<FloorDropSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      FloorDropSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.FLOOR_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.FLOOR_VAR], FloorDropVariant.RANDOM_QUAKE),
+        gridSize = enumValueOrDefault(prefs[Keys.FLOOR_SIZE], FloorGridSize.GRID_6X6),
+        paletteId = enumValueOrDefault(prefs[Keys.FLOOR_PAL], FloorDropPaletteId.TEMPLE_LAVA),
+        startingLives = (prefs[Keys.FLOOR_LIVES] ?: 3).takeIf { it in listOf(1, 3, 5) } ?: 3,
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.FLOOR_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.FLOOR_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.FLOOR_HAPTICS] ?: true,
+      )
+    }
+
+  val floorDropStatsFlow: Flow<FloorDropStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      FloorDropStats(
+        p1Wins = prefs[Keys.FLOOR_P1] ?: 0,
+        p2Wins = prefs[Keys.FLOOR_P2] ?: 0,
+        cpuWins = prefs[Keys.FLOOR_CPU] ?: 0,
+        totalMatches = prefs[Keys.FLOOR_TOT] ?: 0,
+        bestSurvivalSec = prefs[Keys.FLOOR_BEST_SEC] ?: 0,
+      )
+    }
+
+  val guitarDuelSettingsFlow: Flow<GuitarDuelSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      GuitarDuelSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.GUITAR_MODE], GameMode.ONE_PLAYER_CPU),
+        trackId = enumValueOrDefault(prefs[Keys.GUITAR_TRACK], GuitarTrackId.NEON_OVERDRIVE),
+        chartDifficulty = enumValueOrDefault(prefs[Keys.GUITAR_CHART], GuitarChartDifficulty.ROCKER),
+        paletteId = enumValueOrDefault(prefs[Keys.GUITAR_PAL], GuitarDuelPaletteId.ARENA_STAGE),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.GUITAR_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.GUITAR_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.GUITAR_HAPTICS] ?: true,
+      )
+    }
+
+  val guitarDuelStatsFlow: Flow<GuitarDuelStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      GuitarDuelStats(
+        p1Wins = prefs[Keys.GUITAR_P1] ?: 0,
+        p2Wins = prefs[Keys.GUITAR_P2] ?: 0,
+        cpuWins = prefs[Keys.GUITAR_CPU] ?: 0,
+        totalMatches = prefs[Keys.GUITAR_TOT] ?: 0,
+        highScore = prefs[Keys.GUITAR_HIGH] ?: 0,
+        bestStreak = prefs[Keys.GUITAR_STREAK] ?: 0,
+      )
+    }
+
+  val gateRushSettingsFlow: Flow<GateRushSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      GateRushSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.GATE_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.GATE_VAR], GateRushVariant.STICK_AND_SQUAD),
+        courseLength = enumValueOrDefault(prefs[Keys.GATE_LEN], GateRushCourseLength.STANDARD),
+        paletteId = enumValueOrDefault(prefs[Keys.GATE_PAL], GateRushPaletteId.SKY_CITADEL),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.GATE_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.GATE_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.GATE_HAPTICS] ?: true,
+      )
+    }
+
+  val gateRushStatsFlow: Flow<GateRushStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      GateRushStats(
+        p1Wins = prefs[Keys.GATE_P1] ?: 0,
+        p2Wins = prefs[Keys.GATE_P2] ?: 0,
+        cpuWins = prefs[Keys.GATE_CPU] ?: 0,
+        totalMatches = prefs[Keys.GATE_TOT] ?: 0,
+        bestArmyCount = prefs[Keys.GATE_BEST_ARMY] ?: 0,
+      )
+    }
+
+  val jumpRopeSettingsFlow: Flow<JumpRopeSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      JumpRopeSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.ROPE_MODE], GameMode.ONE_PLAYER_CPU),
+        variant = enumValueOrDefault(prefs[Keys.ROPE_VAR], JumpRopeVariant.DOUBLE_DUTCH_TWIST),
+        tempo = enumValueOrDefault(prefs[Keys.ROPE_TEMPO], JumpRopeTempo.ARCADE),
+        paletteId = enumValueOrDefault(prefs[Keys.ROPE_PAL], JumpRopePaletteId.SCHOOLYARD_BLACKTOP),
+        startingLives = (prefs[Keys.ROPE_LIVES] ?: 3).takeIf { it in listOf(1, 3, 5) } ?: 3,
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.ROPE_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.ROPE_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.ROPE_HAPTICS] ?: true,
+      )
+    }
+
+  val jumpRopeStatsFlow: Flow<JumpRopeStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      JumpRopeStats(
+        p1Wins = prefs[Keys.ROPE_P1] ?: 0,
+        p2Wins = prefs[Keys.ROPE_P2] ?: 0,
+        cpuWins = prefs[Keys.ROPE_CPU] ?: 0,
+        totalMatches = prefs[Keys.ROPE_TOT] ?: 0,
+        bestStreak = prefs[Keys.ROPE_BEST_STREAK] ?: 0,
+      )
+    }
+
+  val eggHuntSettingsFlow: Flow<EggHuntSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      EggHuntSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.EGG_MODE], GameMode.TWO_PLAYER_LOCAL),
+        variant = enumValueOrDefault(prefs[Keys.EGG_VAR], EggHuntVariant.CLASSIC_HUNT),
+        eggCount = enumValueOrDefault(prefs[Keys.EGG_COUNT], EggHuntCount.STANDARD_21),
+        timeLimitSec = (prefs[Keys.EGG_TIME] ?: 60).takeIf { it in listOf(45, 60, 90) } ?: 60,
+        paletteId = enumValueOrDefault(prefs[Keys.EGG_PAL], EggHuntPaletteId.SPRING_MEADOW),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.EGG_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.EGG_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.EGG_HAPTICS] ?: true,
+      )
+    }
+
+  val eggHuntStatsFlow: Flow<EggHuntStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      EggHuntStats(
+        p1Wins = prefs[Keys.EGG_P1] ?: 0,
+        p2Wins = prefs[Keys.EGG_P2] ?: 0,
+        cpuWins = prefs[Keys.EGG_CPU] ?: 0,
+        totalMatches = prefs[Keys.EGG_TOT] ?: 0,
+        totalEggsCollected = prefs[Keys.EGG_TOT_FOUND] ?: 0,
+        bestSingleMatchEggs = prefs[Keys.EGG_BEST_HAUL] ?: 0,
+      )
+    }
+
+  val skeeballSettingsFlow: Flow<SkeeballSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      SkeeballSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.SKEE_MODE], GameMode.TWO_PLAYER_LOCAL),
+        variant = enumValueOrDefault(prefs[Keys.SKEE_VAR], SkeeballVariant.FULL_SCREEN_FLIP),
+        format = enumValueOrDefault(prefs[Keys.SKEE_FMT], SkeeballFormat.CLASSIC_9),
+        paletteId = enumValueOrDefault(prefs[Keys.SKEE_PAL], SkeeballPaletteId.BOARDWALK_CLASSIC),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.SKEE_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.SKEE_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.SKEE_HAPTICS] ?: true,
+      )
+    }
+
+  val skeeballStatsFlow: Flow<SkeeballStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      SkeeballStats(
+        p1Wins = prefs[Keys.SKEE_P1] ?: 0,
+        p2Wins = prefs[Keys.SKEE_P2] ?: 0,
+        cpuWins = prefs[Keys.SKEE_CPU] ?: 0,
+        totalMatches = prefs[Keys.SKEE_TOT] ?: 0,
+        highScore = prefs[Keys.SKEE_HIGH] ?: 0,
+        totalHundredPockets = prefs[Keys.SKEE_HUNDREDS] ?: 0,
+      )
+    }
+
+  val lawnMowerSettingsFlow: Flow<LawnMowerSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      LawnMowerSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.MOW_MODE], GameMode.TWO_PLAYER_LOCAL),
+        variant = enumValueOrDefault(prefs[Keys.MOW_VAR], LawnMowerVariant.COMPETITIVE_TURF),
+        layout = enumValueOrDefault(prefs[Keys.MOW_LAYOUT], LawnYardLayout.SUBURBAN_LAWN),
+        timeLimitSec = (prefs[Keys.MOW_TIME] ?: 60).takeIf { it in listOf(45, 60, 75) } ?: 60,
+        paletteId = enumValueOrDefault(prefs[Keys.MOW_PAL], LawnMowerPaletteId.SUNNY_SUBURB),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.MOW_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.MOW_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.MOW_HAPTICS] ?: true,
+      )
+    }
+
+  val lawnMowerStatsFlow: Flow<LawnMowerStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      LawnMowerStats(
+        p1Wins = prefs[Keys.MOW_P1] ?: 0,
+        p2Wins = prefs[Keys.MOW_P2] ?: 0,
+        cpuWins = prefs[Keys.MOW_CPU] ?: 0,
+        coopClears = prefs[Keys.MOW_COOP_CLEARS] ?: 0,
+        totalMatches = prefs[Keys.MOW_TOT] ?: 0,
+        bestCoveragePct = prefs[Keys.MOW_BEST_COV] ?: 0,
+      )
+    }
+
+  val chessSettingsFlow: Flow<ChessSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      ChessSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.CHESS_MODE], GameMode.TWO_PLAYER_LOCAL),
+        timeControl = enumValueOrDefault(prefs[Keys.CHESS_TC], ChessTimeControl.RAPID_5),
+        turnView = enumValueOrDefault(prefs[Keys.CHESS_VIEW], ChessTurnView.FIXED_BOARD),
+        paletteId = enumValueOrDefault(prefs[Keys.CHESS_PAL], ChessPaletteId.TOURNAMENT_WALNUT),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.CHESS_DIFF], CpuDifficulty.CHALLENGER),
+        showLegalHints = prefs[Keys.CHESS_HINTS] ?: true,
+        soundEnabled = prefs[Keys.CHESS_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.CHESS_HAPTICS] ?: true,
+      )
+    }
+
+  val chessStatsFlow: Flow<ChessStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      ChessStats(
+        p1Wins = prefs[Keys.CHESS_P1] ?: 0,
+        p2Wins = prefs[Keys.CHESS_P2] ?: 0,
+        cpuWins = prefs[Keys.CHESS_CPU] ?: 0,
+        draws = prefs[Keys.CHESS_DRAWS] ?: 0,
+        totalMatches = prefs[Keys.CHESS_TOT] ?: 0,
+        checkmates = prefs[Keys.CHESS_MATES] ?: 0,
+      )
+    }
+
+  val flappySettingsFlow: Flow<FlappySettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      FlappySettings(
+        gameMode = enumValueOrDefault(prefs[Keys.FLAP_MODE], GameMode.TWO_PLAYER_LOCAL),
+        variant = enumValueOrDefault(prefs[Keys.FLAP_VAR], FlappyVariant.COMPETITIVE_RACE),
+        speedTier = enumValueOrDefault(prefs[Keys.FLAP_SPD], FlappySpeedTier.ARCADE),
+        coopGoal = enumValueOrDefault(prefs[Keys.FLAP_GOAL], FlappyCoopGoal.SPRINT_15),
+        startingLives = (prefs[Keys.FLAP_LIVES] ?: 3).coerceIn(1, 5),
+        paletteId = enumValueOrDefault(prefs[Keys.FLAP_PAL], FlappyPaletteId.SUNLIT_MEADOW),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.FLAP_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.FLAP_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.FLAP_HAPTICS] ?: true,
+      )
+    }
+
+  val flappyStatsFlow: Flow<FlappyStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      FlappyStats(
+        p1Wins = prefs[Keys.FLAP_P1] ?: 0,
+        p2Wins = prefs[Keys.FLAP_P2] ?: 0,
+        cpuWins = prefs[Keys.FLAP_CPU] ?: 0,
+        coopClears = prefs[Keys.FLAP_COOP_CLEARS] ?: 0,
+        highScore = prefs[Keys.FLAP_HIGH] ?: 0,
+        bestCoopGates = prefs[Keys.FLAP_BEST_COOP] ?: 0,
+        totalMatches = prefs[Keys.FLAP_TOT] ?: 0,
+      )
+    }
+
+  val craftBenchSettingsFlow: Flow<CraftBenchSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      CraftBenchSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.CRAFT_MODE], GameMode.TWO_PLAYER_LOCAL),
+        hintMode = enumValueOrDefault(prefs[Keys.CRAFT_HINT], CraftHintMode.PURE_MEMORY),
+        orderCount = enumValueOrDefault(prefs[Keys.CRAFT_ORDERS], CraftOrderCount.STANDARD_8),
+        paletteId = enumValueOrDefault(prefs[Keys.CRAFT_PAL], CraftPaletteId.OAK_WORKSHOP),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.CRAFT_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.CRAFT_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.CRAFT_HAPTICS] ?: true,
+      )
+    }
+
+  val craftBenchStatsFlow: Flow<CraftBenchStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      CraftBenchStats(
+        p1Wins = prefs[Keys.CRAFT_P1] ?: 0,
+        p2Wins = prefs[Keys.CRAFT_P2] ?: 0,
+        cpuWins = prefs[Keys.CRAFT_CPU] ?: 0,
+        totalMatches = prefs[Keys.CRAFT_TOT] ?: 0,
+        totalItemsCrafted = prefs[Keys.CRAFT_ITEMS] ?: 0,
+        fastestWinSec = prefs[Keys.CRAFT_FAST] ?: 0,
+      )
+    }
+
+  val arcadeHoopsSettingsFlow: Flow<ArcadeHoopsSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      ArcadeHoopsSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.HOOPS_MODE], GameMode.TWO_PLAYER_LOCAL),
+        variant = enumValueOrDefault(prefs[Keys.HOOPS_VAR], HoopsVariant.CLASSIC_ARCADE),
+        timerOption = enumValueOrDefault(prefs[Keys.HOOPS_TIME], HoopsTimerOption.ARCADE_60),
+        speedTier = enumValueOrDefault(prefs[Keys.HOOPS_SPD], HoopsSpeedTier.ARCADE),
+        paletteId = enumValueOrDefault(prefs[Keys.HOOPS_PAL], HoopsPaletteId.BOARDWALK_NEON),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.HOOPS_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.HOOPS_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.HOOPS_HAPTICS] ?: true,
+      )
+    }
+
+  val arcadeHoopsStatsFlow: Flow<ArcadeHoopsStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      ArcadeHoopsStats(
+        p1Wins = prefs[Keys.HOOPS_P1] ?: 0,
+        p2Wins = prefs[Keys.HOOPS_P2] ?: 0,
+        cpuWins = prefs[Keys.HOOPS_CPU] ?: 0,
+        highScore = prefs[Keys.HOOPS_HIGH] ?: 0,
+        totalSwishes = prefs[Keys.HOOPS_SWISH] ?: 0,
+        totalMatches = prefs[Keys.HOOPS_TOT] ?: 0,
+      )
+    }
+
+  val coinPusherSettingsFlow: Flow<CoinPusherSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      CoinPusherSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.PUSH_MODE], GameMode.TWO_PLAYER_LOCAL),
+        variant = enumValueOrDefault(prefs[Keys.PUSH_VAR], CoinPusherVariant.SCORE_RUSH),
+        duration = enumValueOrDefault(prefs[Keys.PUSH_DUR], CoinPusherDuration.ARCADE_90),
+        cardGoal = enumValueOrDefault(prefs[Keys.PUSH_CARDS], CoinPusherCardGoal.SET_4),
+        paletteId = enumValueOrDefault(prefs[Keys.PUSH_PAL], CoinPusherPaletteId.BOARDWALK_GOLD),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.PUSH_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.PUSH_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.PUSH_HAPTICS] ?: true,
+      )
+    }
+
+  val coinPusherStatsFlow: Flow<CoinPusherStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      CoinPusherStats(
+        p1Wins = prefs[Keys.PUSH_P1] ?: 0,
+        p2Wins = prefs[Keys.PUSH_P2] ?: 0,
+        cpuWins = prefs[Keys.PUSH_CPU] ?: 0,
+        highScore = prefs[Keys.PUSH_HIGH] ?: 0,
+        towersToppled = prefs[Keys.PUSH_TOWERS] ?: 0,
+        cardSetsCompleted = prefs[Keys.PUSH_SETS] ?: 0,
+        totalMatches = prefs[Keys.PUSH_TOT] ?: 0,
+      )
+    }
+
+  val whackMoleSettingsFlow: Flow<WhackMoleSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      WhackMoleSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.WHACK_MODE], GameMode.TWO_PLAYER_LOCAL),
+        variant = enumValueOrDefault(prefs[Keys.WHACK_VAR], WhackVariant.COMPETITIVE_DUEL),
+        timerOption = enumValueOrDefault(prefs[Keys.WHACK_TIME], WhackTimerOption.ARCADE_60),
+        coopGoal = enumValueOrDefault(prefs[Keys.WHACK_GOAL], WhackCoopGoal.GOAL_750),
+        speedTier = enumValueOrDefault(prefs[Keys.WHACK_SPD], WhackSpeedTier.ARCADE),
+        paletteId = enumValueOrDefault(prefs[Keys.WHACK_PAL], WhackPaletteId.CARNIVAL_MEADOW),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.WHACK_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.WHACK_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.WHACK_HAPTICS] ?: true,
+      )
+    }
+
+  val whackMoleStatsFlow: Flow<WhackMoleStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      WhackMoleStats(
+        p1Wins = prefs[Keys.WHACK_P1] ?: 0,
+        p2Wins = prefs[Keys.WHACK_P2] ?: 0,
+        cpuWins = prefs[Keys.WHACK_CPU] ?: 0,
+        coopClears = prefs[Keys.WHACK_COOP] ?: 0,
+        highScore = prefs[Keys.WHACK_HIGH] ?: 0,
+        totalWhacks = prefs[Keys.WHACK_HITS] ?: 0,
+        totalMatches = prefs[Keys.WHACK_TOT] ?: 0,
+      )
+    }
+
   fun boardSettingsFlow(prefix: String): Flow<BoardGameSettings> =
     context.crossfireDataStore.data.map { prefs ->
       BoardGameSettings(
@@ -2363,6 +3022,7 @@ class PreferencesRepository(private val context: Context) {
       prefs[Keys.PLUMB_MODE] = settings.gameMode.name
       prefs[Keys.PLUMB_VAR] = settings.variant.name
       prefs[Keys.PLUMB_PAL] = settings.paletteId.name
+      prefs[Keys.PLUMB_ART] = settings.artStyle.name
       prefs[Keys.PLUMB_DIFF] = settings.cpuDifficulty.name
       prefs[Keys.PLUMB_TARGET] = settings.targetLevels
       prefs[Keys.PLUMB_SOUND] = settings.soundEnabled
@@ -3065,6 +3725,517 @@ class PreferencesRepository(private val context: Context) {
         winnerIsP1 -> prefs[Keys.MONTY_P1] = (prefs[Keys.MONTY_P1] ?: 0) + 1
         winnerIsHumanP2 -> prefs[Keys.MONTY_P2] = (prefs[Keys.MONTY_P2] ?: 0) + 1
         else -> prefs[Keys.MONTY_CPU] = (prefs[Keys.MONTY_CPU] ?: 0) + 1
+      }
+    }
+  }
+
+  suspend fun saveBossBarrageSettings(settings: BossBarrageSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.BOSS_MODE] = settings.gameMode.name
+      prefs[Keys.BOSS_VAR] = settings.variant.name
+      prefs[Keys.BOSS_SPD] = settings.speedTier.name
+      prefs[Keys.BOSS_PAL] = settings.paletteId.name
+      prefs[Keys.BOSS_LIVES] = settings.startingLives
+      prefs[Keys.BOSS_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.BOSS_SOUND] = settings.soundEnabled
+      prefs[Keys.BOSS_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordBossBarrageResult(
+    winnerIsP1: Boolean,
+    gameMode: GameMode,
+    survivalSec: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.BOSS_TOT] = (prefs[Keys.BOSS_TOT] ?: 0) + 1
+      val prevBest = prefs[Keys.BOSS_BEST_SEC] ?: 0
+      if (survivalSec > prevBest) prefs[Keys.BOSS_BEST_SEC] = survivalSec
+      if (winnerIsP1) {
+        prefs[Keys.BOSS_P1] = (prefs[Keys.BOSS_P1] ?: 0) + 1
+      } else {
+        when (gameMode) {
+          GameMode.ONE_PLAYER_CPU -> prefs[Keys.BOSS_CPU] = (prefs[Keys.BOSS_CPU] ?: 0) + 1
+          GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.BOSS_P2] = (prefs[Keys.BOSS_P2] ?: 0) + 1
+        }
+      }
+    }
+  }
+
+  suspend fun saveFloorDropSettings(settings: FloorDropSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.FLOOR_MODE] = settings.gameMode.name
+      prefs[Keys.FLOOR_VAR] = settings.variant.name
+      prefs[Keys.FLOOR_SIZE] = settings.gridSize.name
+      prefs[Keys.FLOOR_PAL] = settings.paletteId.name
+      prefs[Keys.FLOOR_LIVES] = settings.startingLives
+      prefs[Keys.FLOOR_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.FLOOR_SOUND] = settings.soundEnabled
+      prefs[Keys.FLOOR_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordFloorDropResult(
+    winnerIsP1: Boolean,
+    gameMode: GameMode,
+    survivalSec: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.FLOOR_TOT] = (prefs[Keys.FLOOR_TOT] ?: 0) + 1
+      val prevBest = prefs[Keys.FLOOR_BEST_SEC] ?: 0
+      if (survivalSec > prevBest) prefs[Keys.FLOOR_BEST_SEC] = survivalSec
+      if (winnerIsP1) {
+        prefs[Keys.FLOOR_P1] = (prefs[Keys.FLOOR_P1] ?: 0) + 1
+      } else {
+        when (gameMode) {
+          GameMode.ONE_PLAYER_CPU -> prefs[Keys.FLOOR_CPU] = (prefs[Keys.FLOOR_CPU] ?: 0) + 1
+          GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.FLOOR_P2] = (prefs[Keys.FLOOR_P2] ?: 0) + 1
+        }
+      }
+    }
+  }
+
+  suspend fun saveGuitarDuelSettings(settings: GuitarDuelSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.GUITAR_MODE] = settings.gameMode.name
+      prefs[Keys.GUITAR_TRACK] = settings.trackId.name
+      prefs[Keys.GUITAR_CHART] = settings.chartDifficulty.name
+      prefs[Keys.GUITAR_PAL] = settings.paletteId.name
+      prefs[Keys.GUITAR_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.GUITAR_SOUND] = settings.soundEnabled
+      prefs[Keys.GUITAR_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordGuitarDuelResult(
+    winnerIsP1: Boolean,
+    gameMode: GameMode,
+    bestScoreInMatch: Int,
+    bestStreakInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.GUITAR_TOT] = (prefs[Keys.GUITAR_TOT] ?: 0) + 1
+      val prevHigh = prefs[Keys.GUITAR_HIGH] ?: 0
+      if (bestScoreInMatch > prevHigh) prefs[Keys.GUITAR_HIGH] = bestScoreInMatch
+      val prevStreak = prefs[Keys.GUITAR_STREAK] ?: 0
+      if (bestStreakInMatch > prevStreak) prefs[Keys.GUITAR_STREAK] = bestStreakInMatch
+      if (winnerIsP1) {
+        prefs[Keys.GUITAR_P1] = (prefs[Keys.GUITAR_P1] ?: 0) + 1
+      } else {
+        when (gameMode) {
+          GameMode.ONE_PLAYER_CPU -> prefs[Keys.GUITAR_CPU] = (prefs[Keys.GUITAR_CPU] ?: 0) + 1
+          GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.GUITAR_P2] = (prefs[Keys.GUITAR_P2] ?: 0) + 1
+        }
+      }
+    }
+  }
+
+  suspend fun saveGateRushSettings(settings: GateRushSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.GATE_MODE] = settings.gameMode.name
+      prefs[Keys.GATE_VAR] = settings.variant.name
+      prefs[Keys.GATE_LEN] = settings.courseLength.name
+      prefs[Keys.GATE_PAL] = settings.paletteId.name
+      prefs[Keys.GATE_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.GATE_SOUND] = settings.soundEnabled
+      prefs[Keys.GATE_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordGateRushResult(
+    winnerIsP1: Boolean,
+    gameMode: GameMode,
+    peakArmyCount: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.GATE_TOT] = (prefs[Keys.GATE_TOT] ?: 0) + 1
+      val prevBest = prefs[Keys.GATE_BEST_ARMY] ?: 0
+      if (peakArmyCount > prevBest) prefs[Keys.GATE_BEST_ARMY] = peakArmyCount
+      if (winnerIsP1) {
+        prefs[Keys.GATE_P1] = (prefs[Keys.GATE_P1] ?: 0) + 1
+      } else {
+        when (gameMode) {
+          GameMode.ONE_PLAYER_CPU -> prefs[Keys.GATE_CPU] = (prefs[Keys.GATE_CPU] ?: 0) + 1
+          GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.GATE_P2] = (prefs[Keys.GATE_P2] ?: 0) + 1
+        }
+      }
+    }
+  }
+
+  suspend fun saveJumpRopeSettings(settings: JumpRopeSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.ROPE_MODE] = settings.gameMode.name
+      prefs[Keys.ROPE_VAR] = settings.variant.name
+      prefs[Keys.ROPE_TEMPO] = settings.tempo.name
+      prefs[Keys.ROPE_PAL] = settings.paletteId.name
+      prefs[Keys.ROPE_LIVES] = settings.startingLives
+      prefs[Keys.ROPE_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.ROPE_SOUND] = settings.soundEnabled
+      prefs[Keys.ROPE_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordJumpRopeResult(
+    winnerIsP1: Boolean,
+    gameMode: GameMode,
+    bestStreakInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.ROPE_TOT] = (prefs[Keys.ROPE_TOT] ?: 0) + 1
+      val prevBest = prefs[Keys.ROPE_BEST_STREAK] ?: 0
+      if (bestStreakInMatch > prevBest) prefs[Keys.ROPE_BEST_STREAK] = bestStreakInMatch
+      if (winnerIsP1) {
+        prefs[Keys.ROPE_P1] = (prefs[Keys.ROPE_P1] ?: 0) + 1
+      } else {
+        when (gameMode) {
+          GameMode.ONE_PLAYER_CPU -> prefs[Keys.ROPE_CPU] = (prefs[Keys.ROPE_CPU] ?: 0) + 1
+          GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.ROPE_P2] = (prefs[Keys.ROPE_P2] ?: 0) + 1
+        }
+      }
+    }
+  }
+
+  suspend fun saveEggHuntSettings(settings: EggHuntSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.EGG_MODE] = settings.gameMode.name
+      prefs[Keys.EGG_VAR] = settings.variant.name
+      prefs[Keys.EGG_COUNT] = settings.eggCount.name
+      prefs[Keys.EGG_TIME] = settings.timeLimitSec
+      prefs[Keys.EGG_PAL] = settings.paletteId.name
+      prefs[Keys.EGG_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.EGG_SOUND] = settings.soundEnabled
+      prefs[Keys.EGG_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordEggHuntResult(
+    winnerIsP1: Boolean,
+    gameMode: GameMode,
+    totalEggsFoundInMatch: Int,
+    bestPlayerHaulInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.EGG_TOT] = (prefs[Keys.EGG_TOT] ?: 0) + 1
+      prefs[Keys.EGG_TOT_FOUND] = (prefs[Keys.EGG_TOT_FOUND] ?: 0) + totalEggsFoundInMatch
+      val prevBest = prefs[Keys.EGG_BEST_HAUL] ?: 0
+      if (bestPlayerHaulInMatch > prevBest) prefs[Keys.EGG_BEST_HAUL] = bestPlayerHaulInMatch
+      if (winnerIsP1) {
+        prefs[Keys.EGG_P1] = (prefs[Keys.EGG_P1] ?: 0) + 1
+      } else {
+        when (gameMode) {
+          GameMode.ONE_PLAYER_CPU -> prefs[Keys.EGG_CPU] = (prefs[Keys.EGG_CPU] ?: 0) + 1
+          GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.EGG_P2] = (prefs[Keys.EGG_P2] ?: 0) + 1
+        }
+      }
+    }
+  }
+
+  suspend fun saveSkeeballSettings(settings: SkeeballSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.SKEE_MODE] = settings.gameMode.name
+      prefs[Keys.SKEE_VAR] = settings.variant.name
+      prefs[Keys.SKEE_FMT] = settings.format.name
+      prefs[Keys.SKEE_PAL] = settings.paletteId.name
+      prefs[Keys.SKEE_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.SKEE_SOUND] = settings.soundEnabled
+      prefs[Keys.SKEE_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordSkeeballResult(
+    winnerIsP1: Boolean?,
+    gameMode: GameMode,
+    bestScoreInMatch: Int,
+    hundredPocketsInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.SKEE_TOT] = (prefs[Keys.SKEE_TOT] ?: 0) + 1
+      prefs[Keys.SKEE_HUNDREDS] = (prefs[Keys.SKEE_HUNDREDS] ?: 0) + hundredPocketsInMatch
+      val prevHigh = prefs[Keys.SKEE_HIGH] ?: 0
+      if (bestScoreInMatch > prevHigh) prefs[Keys.SKEE_HIGH] = bestScoreInMatch
+      when (winnerIsP1) {
+        true -> prefs[Keys.SKEE_P1] = (prefs[Keys.SKEE_P1] ?: 0) + 1
+        false ->
+          when (gameMode) {
+            GameMode.ONE_PLAYER_CPU -> prefs[Keys.SKEE_CPU] = (prefs[Keys.SKEE_CPU] ?: 0) + 1
+            GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.SKEE_P2] = (prefs[Keys.SKEE_P2] ?: 0) + 1
+          }
+        null -> Unit
+      }
+    }
+  }
+
+  suspend fun saveLawnMowerSettings(settings: LawnMowerSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.MOW_MODE] = settings.gameMode.name
+      prefs[Keys.MOW_VAR] = settings.variant.name
+      prefs[Keys.MOW_LAYOUT] = settings.layout.name
+      prefs[Keys.MOW_TIME] = settings.timeLimitSec
+      prefs[Keys.MOW_PAL] = settings.paletteId.name
+      prefs[Keys.MOW_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.MOW_SOUND] = settings.soundEnabled
+      prefs[Keys.MOW_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordLawnMowerResult(
+    isCoop: Boolean,
+    coopVictory: Boolean,
+    winnerIsP1: Boolean?,
+    gameMode: GameMode,
+    coveragePct: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.MOW_TOT] = (prefs[Keys.MOW_TOT] ?: 0) + 1
+      val prevBest = prefs[Keys.MOW_BEST_COV] ?: 0
+      if (coveragePct > prevBest) prefs[Keys.MOW_BEST_COV] = coveragePct
+      if (isCoop) {
+        if (coopVictory) prefs[Keys.MOW_COOP_CLEARS] = (prefs[Keys.MOW_COOP_CLEARS] ?: 0) + 1
+      } else {
+        when (winnerIsP1) {
+          true -> prefs[Keys.MOW_P1] = (prefs[Keys.MOW_P1] ?: 0) + 1
+          false ->
+            when (gameMode) {
+              GameMode.ONE_PLAYER_CPU -> prefs[Keys.MOW_CPU] = (prefs[Keys.MOW_CPU] ?: 0) + 1
+              GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.MOW_P2] = (prefs[Keys.MOW_P2] ?: 0) + 1
+            }
+          null -> Unit
+        }
+      }
+    }
+  }
+
+  suspend fun saveChessSettings(settings: ChessSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.CHESS_MODE] = settings.gameMode.name
+      prefs[Keys.CHESS_TC] = settings.timeControl.name
+      prefs[Keys.CHESS_VIEW] = settings.turnView.name
+      prefs[Keys.CHESS_PAL] = settings.paletteId.name
+      prefs[Keys.CHESS_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.CHESS_HINTS] = settings.showLegalHints
+      prefs[Keys.CHESS_SOUND] = settings.soundEnabled
+      prefs[Keys.CHESS_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordChessResult(
+    winnerIsWhite: Boolean?,
+    isDraw: Boolean,
+    isCheckmate: Boolean,
+    gameMode: GameMode,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.CHESS_TOT] = (prefs[Keys.CHESS_TOT] ?: 0) + 1
+      if (isCheckmate) prefs[Keys.CHESS_MATES] = (prefs[Keys.CHESS_MATES] ?: 0) + 1
+      if (isDraw) {
+        prefs[Keys.CHESS_DRAWS] = (prefs[Keys.CHESS_DRAWS] ?: 0) + 1
+      } else {
+        when (winnerIsWhite) {
+          true -> prefs[Keys.CHESS_P1] = (prefs[Keys.CHESS_P1] ?: 0) + 1
+          false ->
+            when (gameMode) {
+              GameMode.ONE_PLAYER_CPU -> prefs[Keys.CHESS_CPU] = (prefs[Keys.CHESS_CPU] ?: 0) + 1
+              GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.CHESS_P2] = (prefs[Keys.CHESS_P2] ?: 0) + 1
+            }
+          null -> Unit
+        }
+      }
+    }
+  }
+
+  suspend fun saveFlappySettings(settings: FlappySettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.FLAP_MODE] = settings.gameMode.name
+      prefs[Keys.FLAP_VAR] = settings.variant.name
+      prefs[Keys.FLAP_SPD] = settings.speedTier.name
+      prefs[Keys.FLAP_GOAL] = settings.coopGoal.name
+      prefs[Keys.FLAP_LIVES] = settings.startingLives
+      prefs[Keys.FLAP_PAL] = settings.paletteId.name
+      prefs[Keys.FLAP_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.FLAP_SOUND] = settings.soundEnabled
+      prefs[Keys.FLAP_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordFlappyResult(
+    isCoop: Boolean,
+    coopVictory: Boolean,
+    coopGatesCleared: Int,
+    winnerIsP1: Boolean?,
+    gameMode: GameMode,
+    bestScoreInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.FLAP_TOT] = (prefs[Keys.FLAP_TOT] ?: 0) + 1
+      if (isCoop) {
+        if (coopVictory) prefs[Keys.FLAP_COOP_CLEARS] = (prefs[Keys.FLAP_COOP_CLEARS] ?: 0) + 1
+        val prevBestCoop = prefs[Keys.FLAP_BEST_COOP] ?: 0
+        if (coopGatesCleared > prevBestCoop) prefs[Keys.FLAP_BEST_COOP] = coopGatesCleared
+      } else {
+        val prevHigh = prefs[Keys.FLAP_HIGH] ?: 0
+        if (bestScoreInMatch > prevHigh) prefs[Keys.FLAP_HIGH] = bestScoreInMatch
+        when (winnerIsP1) {
+          true -> prefs[Keys.FLAP_P1] = (prefs[Keys.FLAP_P1] ?: 0) + 1
+          false ->
+            when (gameMode) {
+              GameMode.ONE_PLAYER_CPU -> prefs[Keys.FLAP_CPU] = (prefs[Keys.FLAP_CPU] ?: 0) + 1
+              GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.FLAP_P2] = (prefs[Keys.FLAP_P2] ?: 0) + 1
+            }
+          null -> Unit
+        }
+      }
+    }
+  }
+
+  suspend fun saveCraftBenchSettings(settings: CraftBenchSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.CRAFT_MODE] = settings.gameMode.name
+      prefs[Keys.CRAFT_HINT] = settings.hintMode.name
+      prefs[Keys.CRAFT_ORDERS] = settings.orderCount.name
+      prefs[Keys.CRAFT_PAL] = settings.paletteId.name
+      prefs[Keys.CRAFT_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.CRAFT_SOUND] = settings.soundEnabled
+      prefs[Keys.CRAFT_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordCraftBenchResult(
+    winnerIsP1: Boolean,
+    gameMode: GameMode,
+    itemsCraftedInMatch: Int,
+    elapsedSec: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.CRAFT_TOT] = (prefs[Keys.CRAFT_TOT] ?: 0) + 1
+      prefs[Keys.CRAFT_ITEMS] = (prefs[Keys.CRAFT_ITEMS] ?: 0) + itemsCraftedInMatch
+      val prevFastest = prefs[Keys.CRAFT_FAST] ?: 0
+      if (elapsedSec > 0 && (prevFastest == 0 || elapsedSec < prevFastest)) {
+        prefs[Keys.CRAFT_FAST] = elapsedSec
+      }
+      if (winnerIsP1) {
+        prefs[Keys.CRAFT_P1] = (prefs[Keys.CRAFT_P1] ?: 0) + 1
+      } else {
+        when (gameMode) {
+          GameMode.ONE_PLAYER_CPU -> prefs[Keys.CRAFT_CPU] = (prefs[Keys.CRAFT_CPU] ?: 0) + 1
+          GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.CRAFT_P2] = (prefs[Keys.CRAFT_P2] ?: 0) + 1
+        }
+      }
+    }
+  }
+
+  suspend fun saveArcadeHoopsSettings(settings: ArcadeHoopsSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.HOOPS_MODE] = settings.gameMode.name
+      prefs[Keys.HOOPS_VAR] = settings.variant.name
+      prefs[Keys.HOOPS_TIME] = settings.timerOption.name
+      prefs[Keys.HOOPS_SPD] = settings.speedTier.name
+      prefs[Keys.HOOPS_PAL] = settings.paletteId.name
+      prefs[Keys.HOOPS_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.HOOPS_SOUND] = settings.soundEnabled
+      prefs[Keys.HOOPS_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordArcadeHoopsResult(
+    winnerIsP1: Boolean?,
+    gameMode: GameMode,
+    bestScoreInMatch: Int,
+    swishesInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.HOOPS_TOT] = (prefs[Keys.HOOPS_TOT] ?: 0) + 1
+      prefs[Keys.HOOPS_SWISH] = (prefs[Keys.HOOPS_SWISH] ?: 0) + swishesInMatch
+      val prevHigh = prefs[Keys.HOOPS_HIGH] ?: 0
+      if (bestScoreInMatch > prevHigh) prefs[Keys.HOOPS_HIGH] = bestScoreInMatch
+      when (winnerIsP1) {
+        true -> prefs[Keys.HOOPS_P1] = (prefs[Keys.HOOPS_P1] ?: 0) + 1
+        false ->
+          when (gameMode) {
+            GameMode.ONE_PLAYER_CPU -> prefs[Keys.HOOPS_CPU] = (prefs[Keys.HOOPS_CPU] ?: 0) + 1
+            GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.HOOPS_P2] = (prefs[Keys.HOOPS_P2] ?: 0) + 1
+          }
+        null -> Unit
+      }
+    }
+  }
+
+  suspend fun saveCoinPusherSettings(settings: CoinPusherSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.PUSH_MODE] = settings.gameMode.name
+      prefs[Keys.PUSH_VAR] = settings.variant.name
+      prefs[Keys.PUSH_DUR] = settings.duration.name
+      prefs[Keys.PUSH_CARDS] = settings.cardGoal.name
+      prefs[Keys.PUSH_PAL] = settings.paletteId.name
+      prefs[Keys.PUSH_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.PUSH_SOUND] = settings.soundEnabled
+      prefs[Keys.PUSH_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordCoinPusherResult(
+    winnerIsP1: Boolean?,
+    gameMode: GameMode,
+    bestScoreInMatch: Int,
+    towersInMatch: Int,
+    setsInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.PUSH_TOT] = (prefs[Keys.PUSH_TOT] ?: 0) + 1
+      prefs[Keys.PUSH_TOWERS] = (prefs[Keys.PUSH_TOWERS] ?: 0) + towersInMatch
+      prefs[Keys.PUSH_SETS] = (prefs[Keys.PUSH_SETS] ?: 0) + setsInMatch
+      val prevHigh = prefs[Keys.PUSH_HIGH] ?: 0
+      if (bestScoreInMatch > prevHigh) prefs[Keys.PUSH_HIGH] = bestScoreInMatch
+      when (winnerIsP1) {
+        true -> prefs[Keys.PUSH_P1] = (prefs[Keys.PUSH_P1] ?: 0) + 1
+        false ->
+          when (gameMode) {
+            GameMode.ONE_PLAYER_CPU -> prefs[Keys.PUSH_CPU] = (prefs[Keys.PUSH_CPU] ?: 0) + 1
+            GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.PUSH_P2] = (prefs[Keys.PUSH_P2] ?: 0) + 1
+          }
+        null -> Unit
+      }
+    }
+  }
+
+  suspend fun saveWhackMoleSettings(settings: WhackMoleSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.WHACK_MODE] = settings.gameMode.name
+      prefs[Keys.WHACK_VAR] = settings.variant.name
+      prefs[Keys.WHACK_TIME] = settings.timerOption.name
+      prefs[Keys.WHACK_GOAL] = settings.coopGoal.name
+      prefs[Keys.WHACK_SPD] = settings.speedTier.name
+      prefs[Keys.WHACK_PAL] = settings.paletteId.name
+      prefs[Keys.WHACK_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.WHACK_SOUND] = settings.soundEnabled
+      prefs[Keys.WHACK_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordWhackMoleResult(
+    isCoop: Boolean,
+    coopVictory: Boolean,
+    winnerIsP1: Boolean?,
+    gameMode: GameMode,
+    bestScoreInMatch: Int,
+    whacksInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.WHACK_TOT] = (prefs[Keys.WHACK_TOT] ?: 0) + 1
+      prefs[Keys.WHACK_HITS] = (prefs[Keys.WHACK_HITS] ?: 0) + whacksInMatch
+      val prevHigh = prefs[Keys.WHACK_HIGH] ?: 0
+      if (bestScoreInMatch > prevHigh) prefs[Keys.WHACK_HIGH] = bestScoreInMatch
+      if (isCoop) {
+        if (coopVictory) prefs[Keys.WHACK_COOP] = (prefs[Keys.WHACK_COOP] ?: 0) + 1
+      } else {
+        when (winnerIsP1) {
+          true -> prefs[Keys.WHACK_P1] = (prefs[Keys.WHACK_P1] ?: 0) + 1
+          false ->
+            when (gameMode) {
+              GameMode.ONE_PLAYER_CPU -> prefs[Keys.WHACK_CPU] = (prefs[Keys.WHACK_CPU] ?: 0) + 1
+              GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.WHACK_P2] = (prefs[Keys.WHACK_P2] ?: 0) + 1
+            }
+          null -> Unit
+        }
       }
     }
   }

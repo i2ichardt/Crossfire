@@ -5,15 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.model.ArcadeGame
@@ -63,6 +60,20 @@ import com.example.ui.BowlingViewModel
 import com.example.ui.MemoryMatchViewModel
 import com.example.ui.KingGuardViewModel
 import com.example.ui.FiveCardMontyViewModel
+import com.example.ui.BossBarrageViewModel
+import com.example.ui.FloorDropViewModel
+import com.example.ui.GuitarDuelViewModel
+import com.example.ui.GateRushViewModel
+import com.example.ui.JumpRopeViewModel
+import com.example.ui.EggHuntViewModel
+import com.example.ui.SkeeballViewModel
+import com.example.ui.LawnMowerViewModel
+import com.example.ui.ChessViewModel
+import com.example.ui.FlappyViewModel
+import com.example.ui.CraftBenchViewModel
+import com.example.ui.ArcadeHoopsViewModel
+import com.example.ui.CoinPusherViewModel
+import com.example.ui.WhackMoleViewModel
 import com.example.ui.arena.GameArenaScreen
 import com.example.ui.basedefense.BaseDefenseArenaScreen
 import com.example.ui.basedefense.BaseDefenseHowToPlayDialog
@@ -121,6 +132,20 @@ import com.example.ui.hub.BowlingHost
 import com.example.ui.hub.MemoryMatchHost
 import com.example.ui.hub.KingGuardHost
 import com.example.ui.hub.FiveCardMontyHost
+import com.example.ui.hub.BossBarrageHost
+import com.example.ui.hub.FloorDropHost
+import com.example.ui.hub.GuitarDuelHost
+import com.example.ui.hub.GateRushHost
+import com.example.ui.hub.JumpRopeHost
+import com.example.ui.hub.EggHuntHost
+import com.example.ui.hub.SkeeballHost
+import com.example.ui.hub.LawnMowerHost
+import com.example.ui.hub.ChessHost
+import com.example.ui.hub.FlappyHost
+import com.example.ui.hub.CraftBenchHost
+import com.example.ui.hub.ArcadeHoopsHost
+import com.example.ui.hub.CoinPusherHost
+import com.example.ui.hub.WhackMoleHost
 import com.example.ui.lobby.LobbyScreen
 import com.example.ui.modals.HowToPlayDialog
 import com.example.ui.modals.PauseModalOverlay
@@ -131,11 +156,17 @@ import com.example.ui.nascar.NascarLobbyScreen
 import com.example.ui.nascar.NascarPauseModal
 import com.example.ui.nascar.NascarVictoryModal
 import com.example.ui.theme.CrossfireDuelTheme
+import com.example.ui.hub.HubPreferences
+import com.example.ui.parallax.DeviceTiltHost
+import com.example.ui.parallax.MotionPreferences
+import com.example.ui.parallax.ParallaxStage
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    MotionPreferences.init(applicationContext)
+    HubPreferences.init(applicationContext)
     setContent {
       var activeGame by rememberSaveable { mutableStateOf(ArcadeGame.PICKER) }
 
@@ -259,6 +290,34 @@ class MainActivity : ComponentActivity() {
       val kingGuardStats by kingGuardVm.stats.collectAsStateWithLifecycle()
       val montyVm: FiveCardMontyViewModel = viewModel()
       val montyStats by montyVm.stats.collectAsStateWithLifecycle()
+      val bossBarrageVm: BossBarrageViewModel = viewModel()
+      val bossBarrageStats by bossBarrageVm.stats.collectAsStateWithLifecycle()
+      val floorDropVm: FloorDropViewModel = viewModel()
+      val floorDropStats by floorDropVm.stats.collectAsStateWithLifecycle()
+      val guitarDuelVm: GuitarDuelViewModel = viewModel()
+      val guitarDuelStats by guitarDuelVm.stats.collectAsStateWithLifecycle()
+      val gateRushVm: GateRushViewModel = viewModel()
+      val gateRushStats by gateRushVm.stats.collectAsStateWithLifecycle()
+      val jumpRopeVm: JumpRopeViewModel = viewModel()
+      val jumpRopeStats by jumpRopeVm.stats.collectAsStateWithLifecycle()
+      val eggHuntVm: EggHuntViewModel = viewModel()
+      val eggHuntStats by eggHuntVm.stats.collectAsStateWithLifecycle()
+      val skeeballVm: SkeeballViewModel = viewModel()
+      val skeeballStats by skeeballVm.stats.collectAsStateWithLifecycle()
+      val lawnMowerVm: LawnMowerViewModel = viewModel()
+      val lawnMowerStats by lawnMowerVm.stats.collectAsStateWithLifecycle()
+      val chessVm: ChessViewModel = viewModel()
+      val chessStats by chessVm.stats.collectAsStateWithLifecycle()
+      val flappyVm: FlappyViewModel = viewModel()
+      val flappyStats by flappyVm.stats.collectAsStateWithLifecycle()
+      val craftBenchVm: CraftBenchViewModel = viewModel()
+      val craftBenchStats by craftBenchVm.stats.collectAsStateWithLifecycle()
+      val arcadeHoopsVm: ArcadeHoopsViewModel = viewModel()
+      val arcadeHoopsStats by arcadeHoopsVm.stats.collectAsStateWithLifecycle()
+      val coinPusherVm: CoinPusherViewModel = viewModel()
+      val coinPusherStats by coinPusherVm.stats.collectAsStateWithLifecycle()
+      val whackMoleVm: WhackMoleViewModel = viewModel()
+      val whackMoleStats by whackMoleVm.stats.collectAsStateWithLifecycle()
 
       // Frame loops for first 5 core games
       LaunchedEffect(activeGame, crossfireScreen) {
@@ -380,10 +439,27 @@ class MainActivity : ComponentActivity() {
         memoryVm.returnToLobby()
         kingGuardVm.returnToLobby()
         montyVm.returnToLobby()
+        bossBarrageVm.returnToLobby()
+        floorDropVm.returnToLobby()
+        guitarDuelVm.returnToLobby()
+        gateRushVm.returnToLobby()
+        jumpRopeVm.returnToLobby()
+        eggHuntVm.returnToLobby()
+        skeeballVm.returnToLobby()
+        lawnMowerVm.returnToLobby()
+        chessVm.returnToLobby()
+        flappyVm.returnToLobby()
+        craftBenchVm.returnToLobby()
+        arcadeHoopsVm.returnToLobby()
+        coinPusherVm.returnToLobby()
+        whackMoleVm.returnToLobby()
       }
 
       CrossfireDuelTheme(arenaTheme = crossfireSettings.arenaTheme) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        // Every game renders inside a gyroscope/accelerometer-driven 3D parallax stage.
+        DeviceTiltHost { tiltModifier ->
+        val inGame = activeGame != ArcadeGame.PICKER
+        ParallaxStage(modifier = tiltModifier, rotateContent = inGame, showGlass = inGame) {
           when (activeGame) {
             ArcadeGame.PICKER -> {
               GamePickerScreen(
@@ -434,8 +510,23 @@ class MainActivity : ComponentActivity() {
                     memoryMatch = memoryStats,
                     kingGuard = kingGuardStats,
                     fiveCardMonty = montyStats,
+                    bossBarrage = bossBarrageStats,
+                    floorDrop = floorDropStats,
+                    guitarDuel = guitarDuelStats,
+                    gateRush = gateRushStats,
+                    jumpRope = jumpRopeStats,
+                    eggHunt = eggHuntStats,
+                    skeeball = skeeballStats,
+                    lawnMower = lawnMowerStats,
+                    chess = chessStats,
+                    flappy = flappyStats,
+                    craftBench = craftBenchStats,
+                    arcadeHoops = arcadeHoopsStats,
+                    coinPusher = coinPusherStats,
+                    whackMole = whackMoleStats,
                   ),
                 onSelectGame = { target ->
+                  HubPreferences.recordPlayed(target)
                   resetAllToLobby()
                   activeGame = target
                 },
@@ -716,7 +807,22 @@ class MainActivity : ComponentActivity() {
             ArcadeGame.MEMORY_MATCH -> MemoryMatchHost(memoryVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.KING_GUARD -> KingGuardHost(kingGuardVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.FIVE_CARD_MONTY -> FiveCardMontyHost(montyVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.BOSS_BARRAGE -> BossBarrageHost(bossBarrageVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.FLOOR_DROP -> FloorDropHost(floorDropVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.GUITAR_DUEL -> GuitarDuelHost(guitarDuelVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.GATE_RUSH_3D -> GateRushHost(gateRushVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.JUMP_ROPE -> JumpRopeHost(jumpRopeVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.EGG_HUNT -> EggHuntHost(eggHuntVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.SKEEBALL -> SkeeballHost(skeeballVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.LAWN_MOWER -> LawnMowerHost(lawnMowerVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.CHESS -> ChessHost(chessVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.FLAPPY_DUEL -> FlappyHost(flappyVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.CRAFT_BENCH -> CraftBenchHost(craftBenchVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.ARCADE_HOOPS -> ArcadeHoopsHost(arcadeHoopsVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.COIN_PUSHER -> CoinPusherHost(coinPusherVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.WHACK_A_MOLE -> WhackMoleHost(whackMoleVm) { activeGame = ArcadeGame.PICKER }
           }
+        }
         }
       }
     }

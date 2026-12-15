@@ -803,4 +803,164 @@ class SoundEngine {
     spawnVoice(Waveform.SQUARE, freqStart = 210f, freqEnd = 68f, durationMs = 260, gain = 0.25f, decayRate = 4.0f)
     spawnVoice(Waveform.NOISE_BURST, freqStart = 900f, freqEnd = 140f, durationMs = 190, gain = 0.18f, decayRate = 5.2f)
   }
+
+  fun playGuitarNote(freqHz: Float, sustain: Boolean) {
+    val dur = if (sustain) 340 else 155
+    val decay = if (sustain) 3.4f else 6.8f
+    // Pick transient + rich rock overdrive fundamental + octave harmonic
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 2100f, freqEnd = 750f, durationMs = 24, gain = 0.08f, decayRate = 16.0f)
+    spawnVoice(Waveform.SQUARE, freqStart = freqHz, freqEnd = freqHz * 0.996f, durationMs = dur, gain = 0.18f, decayRate = decay)
+    spawnVoice(Waveform.TRIANGLE, freqStart = freqHz * 2f, freqEnd = freqHz * 1.99f, durationMs = dur, gain = 0.11f, decayRate = decay + 1.2f)
+  }
+
+  fun playGuitarMiss() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 520f, freqEnd = 160f, durationMs = 65, gain = 0.14f, decayRate = 11.0f)
+    spawnVoice(Waveform.SQUARE, freqStart = 118f, freqEnd = 76f, durationMs = 80, gain = 0.14f, decayRate = 10.0f)
+  }
+
+  fun playGateGood() {
+    spawnVoice(Waveform.TRIANGLE, freqStart = 523.25f, freqEnd = 783.99f, durationMs = 90, gain = 0.17f, decayRate = 6.5f)
+    spawnVoice(Waveform.SINE, freqStart = 1046.5f, freqEnd = 1318.51f, durationMs = 100, gain = 0.13f, decayRate = 6.0f, delayMs = 35)
+  }
+
+  fun playGateBad() {
+    spawnVoice(Waveform.SQUARE, freqStart = 210f, freqEnd = 92f, durationMs = 135, gain = 0.20f, decayRate = 6.2f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 760f, freqEnd = 180f, durationMs = 85, gain = 0.12f, decayRate = 8.5f)
+  }
+
+  fun playRopeWhoosh() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 880f, freqEnd = 360f, durationMs = 55, gain = 0.08f, decayRate = 12.0f)
+  }
+
+  fun playRopeJump() {
+    spawnVoice(Waveform.SINE, freqStart = 310f, freqEnd = 620f, durationMs = 58, gain = 0.13f, decayRate = 11.5f)
+  }
+
+  fun playRopeTrip() {
+    spawnVoice(Waveform.SQUARE, freqStart = 185f, freqEnd = 68f, durationMs = 175, gain = 0.22f, decayRate = 5.4f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 920f, freqEnd = 160f, durationMs = 115, gain = 0.14f, decayRate = 7.5f)
+  }
+
+  fun playEggReveal() {
+    spawnVoice(Waveform.SINE, freqStart = 880f, freqEnd = 1318.51f, durationMs = 70, gain = 0.12f, decayRate = 10.5f)
+  }
+
+  fun playEggCollect(isGolden: Boolean) {
+    if (isGolden) {
+      val notes = listOf(659.25f, 880f, 1174.66f, 1567.98f)
+      notes.forEachIndexed { idx, f ->
+        spawnVoice(Waveform.TRIANGLE, freqStart = f, freqEnd = f * 1.02f, durationMs = 135, gain = 0.18f, decayRate = 5.5f, delayMs = idx * 38)
+      }
+    } else {
+      spawnVoice(Waveform.TRIANGLE, freqStart = 587.33f, freqEnd = 880f, durationMs = 90, gain = 0.17f, decayRate = 6.5f)
+      spawnVoice(Waveform.SINE, freqStart = 1174.66f, freqEnd = 1396.91f, durationMs = 95, gain = 0.13f, decayRate = 6.2f, delayMs = 40)
+    }
+  }
+
+  fun playProximityHot() {
+    spawnVoice(Waveform.SINE, freqStart = 740f, freqEnd = 920f, durationMs = 42, gain = 0.08f, decayRate = 14.0f)
+  }
+
+  fun playSkeeballRoll() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 420f, freqEnd = 240f, durationMs = 130, gain = 0.10f, decayRate = 6.5f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = 180f, freqEnd = 130f, durationMs = 95, gain = 0.09f, decayRate = 9.0f)
+  }
+
+  fun playSkeeballRimClack() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 1850f, freqEnd = 920f, durationMs = 36, gain = 0.14f, decayRate = 16.0f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = 640f, freqEnd = 360f, durationMs = 44, gain = 0.11f, decayRate = 14.0f)
+  }
+
+  fun playSkeeballScore(points: Int) {
+    if (points >= 100) {
+      val notes = listOf(587.33f, 880f, 1174.66f, 1567.98f)
+      notes.forEachIndexed { idx, f ->
+        spawnVoice(Waveform.TRIANGLE, freqStart = f, freqEnd = f * 1.02f, durationMs = 150, gain = 0.19f, decayRate = 5.0f, delayMs = idx * 42)
+      }
+    } else if (points >= 40) {
+      spawnVoice(Waveform.TRIANGLE, freqStart = 523.25f, freqEnd = 783.99f, durationMs = 110, gain = 0.18f, decayRate = 6.0f)
+      spawnVoice(Waveform.SINE, freqStart = 1046.5f, freqEnd = 1318.51f, durationMs = 115, gain = 0.14f, decayRate = 6.0f, delayMs = 38)
+    } else if (points > 0) {
+      spawnVoice(Waveform.TRIANGLE, freqStart = 440f, freqEnd = 587.33f, durationMs = 85, gain = 0.15f, decayRate = 8.0f)
+    } else {
+      spawnVoice(Waveform.SQUARE, freqStart = 180f, freqEnd = 115f, durationMs = 95, gain = 0.12f, decayRate = 9.0f)
+    }
+  }
+
+  fun playMowerTrim() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 960f, freqEnd = 420f, durationMs = 48, gain = 0.08f, decayRate = 13.0f)
+    spawnVoice(Waveform.SQUARE, freqStart = 115f, freqEnd = 132f, durationMs = 52, gain = 0.06f, decayRate = 12.0f)
+  }
+
+  fun playChessMove() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 920f, freqEnd = 280f, durationMs = 28, gain = 0.14f, decayRate = 18.0f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = 240f, freqEnd = 140f, durationMs = 42, gain = 0.13f, decayRate = 15.0f)
+  }
+
+  fun playChessCapture() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 1480f, freqEnd = 360f, durationMs = 46, gain = 0.19f, decayRate = 13.0f)
+    spawnVoice(Waveform.SQUARE, freqStart = 310f, freqEnd = 120f, durationMs = 68, gain = 0.15f, decayRate = 11.0f)
+  }
+
+  fun playChessCheck() {
+    spawnVoice(Waveform.TRIANGLE, freqStart = 659.25f, freqEnd = 880f, durationMs = 95, gain = 0.18f, decayRate = 7.0f)
+    spawnVoice(Waveform.SINE, freqStart = 987.77f, freqEnd = 1174.66f, durationMs = 110, gain = 0.15f, decayRate = 6.5f, delayMs = 48)
+  }
+
+  fun playFlappyWing() {
+    spawnVoice(Waveform.TRIANGLE, freqStart = 340f, freqEnd = 680f, durationMs = 62, gain = 0.14f, decayRate = 11.0f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 1200f, freqEnd = 520f, durationMs = 38, gain = 0.08f, decayRate = 15.0f)
+  }
+
+  fun playCraftPlace() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 1080f, freqEnd = 360f, durationMs = 26, gain = 0.15f, decayRate = 18.0f)
+    spawnVoice(Waveform.SQUARE, freqStart = 290f, freqEnd = 190f, durationMs = 34, gain = 0.12f, decayRate = 16.0f)
+  }
+
+  fun playCraftSuccess() {
+    val notes = listOf(523.25f, 659.25f, 783.99f, 1046.50f)
+    notes.forEachIndexed { idx, f ->
+      spawnVoice(Waveform.TRIANGLE, freqStart = f, freqEnd = f * 1.015f, durationMs = 120, gain = 0.18f, decayRate = 6.0f, delayMs = idx * 36)
+    }
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 2200f, freqEnd = 900f, durationMs = 42, gain = 0.12f, decayRate = 14.0f)
+  }
+
+  fun playHoopsLaunch() {
+    spawnVoice(Waveform.TRIANGLE, freqStart = 220f, freqEnd = 520f, durationMs = 74, gain = 0.15f, decayRate = 10.0f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 900f, freqEnd = 380f, durationMs = 42, gain = 0.09f, decayRate = 14.0f)
+  }
+
+  fun playHoopsSwish() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 2600f, freqEnd = 1100f, durationMs = 110, gain = 0.17f, decayRate = 9.0f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = 783.99f, freqEnd = 1046.50f, durationMs = 115, gain = 0.16f, decayRate = 7.0f, delayMs = 28)
+    spawnVoice(Waveform.SINE, freqStart = 1318.51f, freqEnd = 1567.98f, durationMs = 120, gain = 0.13f, decayRate = 6.5f, delayMs = 66)
+  }
+
+  fun playHoopsRimClank() {
+    spawnVoice(Waveform.SQUARE, freqStart = 410f, freqEnd = 185f, durationMs = 65, gain = 0.15f, decayRate = 14.0f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 1600f, freqEnd = 420f, durationMs = 48, gain = 0.13f, decayRate = 15.0f)
+  }
+
+  fun playCoinDrop() {
+    spawnVoice(Waveform.SINE, freqStart = 1860f, freqEnd = 2240f, durationMs = 42, gain = 0.12f, decayRate = 16.0f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = 1240f, freqEnd = 980f, durationMs = 36, gain = 0.08f, decayRate = 18.0f)
+  }
+
+  fun playCoinCollect() {
+    spawnVoice(Waveform.SINE, freqStart = 1318.5f, freqEnd = 1760f, durationMs = 62, gain = 0.14f, decayRate = 11.0f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = 2093f, freqEnd = 2349f, durationMs = 74, gain = 0.11f, decayRate = 10.0f, delayMs = 24)
+  }
+
+  fun playCoinTowerTopple() {
+    val notes = listOf(880f, 1174.66f, 1567.98f, 2093f, 2637f)
+    notes.forEachIndexed { idx, f ->
+      spawnVoice(Waveform.SINE, freqStart = f, freqEnd = f * 1.02f, durationMs = 110, gain = 0.16f, decayRate = 7.5f, delayMs = idx * 32)
+    }
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 2400f, freqEnd = 800f, durationMs = 95, gain = 0.13f, decayRate = 10.0f)
+  }
+
+  fun playMoleBonk() {
+    spawnVoice(Waveform.TRIANGLE, freqStart = 380f, freqEnd = 150f, durationMs = 58, gain = 0.19f, decayRate = 13.0f)
+    spawnVoice(Waveform.SINE, freqStart = 760f, freqEnd = 1120f, durationMs = 52, gain = 0.14f, decayRate = 12.0f, delayMs = 18)
+  }
 }

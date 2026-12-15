@@ -61,6 +61,14 @@ import com.example.kingguard.KingGuardSnapshot
 import com.example.kingguard.KingUpgradeType
 import com.example.model.GameMode
 import com.example.model.KingGuardSettings
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
+import com.example.ui.hub.HubPreferences
+import com.example.ui.retro.RetroArtToggleChip
+import com.example.ui.retro.SpriteArtStyle
+import com.example.ui.retro.drawAnimatedRunnerSprite
+import com.example.ui.retro.drawCrispSpriteCentered
+import com.example.ui.retro.rememberRetroSpriteAtlas
 import com.example.ui.textures.PbrMaterialKind
 import com.example.ui.textures.drawPbrBeveledBlock
 import com.example.ui.textures.drawPbrSphere
@@ -69,6 +77,7 @@ import com.example.ui.textures.rememberPbrMaterials
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -84,6 +93,8 @@ fun KingGuardArenaScreen(
   val pal = settings.paletteId
   val isTwoPlayer = settings.gameMode == GameMode.TWO_PLAYER_LOCAL
   val pbr = rememberPbrMaterials()
+  val artStyle = HubPreferences.spriteArtStyle
+  val sprites = rememberRetroSpriteAtlas()
 
   Box(
     modifier =
@@ -170,11 +181,14 @@ fun KingGuardArenaScreen(
               Text("+${snapshot.kingShield}", style = MonoTabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold), color = Color(0xFF38BDF8))
             }
           }
-          Text(
-            "LV ${snapshot.upgradeLevel} · UPGRADE ${snapshot.killsTowardUpgrade}/${snapshot.killsNeededForUpgrade}",
-            style = MonoTabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
-            color = pal.kingGold,
-          )
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+              "LV ${snapshot.upgradeLevel} · ${snapshot.killsTowardUpgrade}/${snapshot.killsNeededForUpgrade}",
+              style = MonoTabularStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+              color = pal.kingGold,
+            )
+            RetroArtToggleChip(accent = pal.kingGold)
+          }
         }
         LinearProgressIndicator(
           progress = { (snapshot.kingHp.toFloat() / snapshot.kingMaxHp.coerceAtLeast(1)).coerceIn(0f, 1f) },
@@ -310,7 +324,7 @@ fun KingGuardArenaScreen(
             drawCircle(if (b.isGold) pal.kingGold else Color(0xFFE0F2FE), 7.5f, bc)
           }
 
-          // 6. 3D PBR Marching Enemies + HP mini-bars
+          // 6. Marching Enemies (Animated 8-bit/16-bit sprites or 3D PBR Spheres) + HP mini-bars
           for (e in snapshot.enemies) {
             val ec = Offset(e.x * sx, e.y * sy)
             val er = e.kind.radius * sx
@@ -322,13 +336,34 @@ fun KingGuardArenaScreen(
                 KingEnemyKind.ORC_BRUTE -> pal.enemyRed
                 KingEnemyKind.WARLORD -> Color(0xFFC026D3)
               }
-            drawPbrSphere(
-              center = ec,
-              radius = er,
-              baseColor = eCol,
-              metallic = e.kind == KingEnemyKind.WARLORD,
-              rimColor = if (e.kind == KingEnemyKind.WARLORD) pal.kingGold else Color(0xFF0F172A),
-            )
+            if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+              val bmp =
+                when (e.kind) {
+                  KingEnemyKind.GOBLIN, KingEnemyKind.ORC_BRUTE -> sprites.mushroom(artStyle)
+                  KingEnemyKind.SKELETON, KingEnemyKind.WARLORD -> sprites.alien(artStyle)
+                }
+              val stepPhase = (e.x + e.y) * 26f
+              val flipX = if (((stepPhase.toInt() % 2) + 2) % 2 == 0) 1f else -1f
+              val bob = -abs(sin(stepPhase)) * er * 0.28f
+              val tintFilter =
+                if (e.hitFlash > 0f) ColorFilter.tint(Color.White, BlendMode.SrcAtop)
+                else ColorFilter.tint(eCol.copy(alpha = 0.55f), BlendMode.SrcAtop)
+              drawCrispSpriteCentered(
+                bitmap = bmp,
+                center = Offset(ec.x, ec.y + bob),
+                widthPx = er * 2.55f,
+                scaleX = flipX,
+                colorFilter = tintFilter,
+              )
+            } else {
+              drawPbrSphere(
+                center = ec,
+                radius = er,
+                baseColor = eCol,
+                metallic = e.kind == KingEnemyKind.WARLORD,
+                rimColor = if (e.kind == KingEnemyKind.WARLORD) pal.kingGold else Color(0xFF0F172A),
+              )
+            }
             // Enemy mini HP bar
             if (e.hp < e.maxHp) {
               val bw = er * 2.2f
@@ -338,7 +373,7 @@ fun KingGuardArenaScreen(
             }
           }
 
-          // 7. Co-Op Metallic Vanguard Knights + Orbiting Paladin Shields
+          // 7. Co-Op Vanguard Knights + Orbiting Paladin Shields
           for (hero in snapshot.heroes) {
             val hc = Offset(hero.x * sx, hero.y * sy)
             val hr = KingGuardEngine.HERO_RADIUS * sx
@@ -346,8 +381,21 @@ fun KingGuardArenaScreen(
 
             // Auto-attack aura ring
             drawCircle(hCol.copy(alpha = 0.18f), hr * 2.2f, hc, style = Stroke(2f))
-            drawPbrSphere(center = hc, radius = hr, baseColor = hCol, metallic = true, rimColor = Color.White)
-            val swordTip = Offset(hc.x + cos(hero.facingAngleRad) * hr * 1.55f, hc.y + sin(hero.facingAngleRad) * hr * 1.55f)
+            if (artStyle != SpriteArtStyle.VECTOR_CLASSIC) {
+              drawAnimatedRunnerSprite(
+                animSet = sprites.runner(artStyle, hero.isP1),
+                centerX = hc.x,
+                feetY = hc.y + hr * 1.15f,
+                spriteSize = hr * 3.05f,
+                walkPhase = (hero.x + hero.y) * 24f,
+                isMoving = true,
+                isAirborne = false,
+                facingLeft = cos(hero.facingAngleRad) < 0f,
+              )
+            } else {
+              drawPbrSphere(center = hc, radius = hr, baseColor = hCol, metallic = true, rimColor = Color.White)
+            }
+            val swordTip = Offset(hc.x + cos(hero.facingAngleRad) * hr * 1.65f, hc.y + sin(hero.facingAngleRad) * hr * 1.65f)
             drawLine(Color(0xFF0F172A), hc + Offset(1.5f, 2f), swordTip + Offset(1.5f, 2f), strokeWidth = 6f, cap = StrokeCap.Round)
             drawLine(Color(0xFFF8FAFC), hc, swordTip, strokeWidth = 4.5f, cap = StrokeCap.Round)
 

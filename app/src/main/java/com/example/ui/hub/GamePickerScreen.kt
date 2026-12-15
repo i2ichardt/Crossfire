@@ -19,7 +19,58 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import com.example.ui.parallax.DeviceTilt
+import com.example.ui.parallax.MotionPreferences
+import com.example.ui.parallax.MotionSettingsDialog
+import com.example.ui.parallax.ParallaxIntensity
+import com.example.ui.parallax.tiltCard
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -131,6 +182,34 @@ import com.example.model.KingGuardPaletteId
 import com.example.model.KingGuardStats
 import com.example.model.FiveCardMontyStats
 import com.example.model.MontyPaletteId
+import com.example.model.BossBarragePaletteId
+import com.example.model.BossBarrageStats
+import com.example.model.FloorDropPaletteId
+import com.example.model.FloorDropStats
+import com.example.model.GuitarDuelPaletteId
+import com.example.model.GuitarDuelStats
+import com.example.model.GateRushPaletteId
+import com.example.model.GateRushStats
+import com.example.model.JumpRopePaletteId
+import com.example.model.JumpRopeStats
+import com.example.model.EggHuntPaletteId
+import com.example.model.EggHuntStats
+import com.example.model.SkeeballPaletteId
+import com.example.model.SkeeballStats
+import com.example.model.LawnMowerPaletteId
+import com.example.model.LawnMowerStats
+import com.example.model.ChessPaletteId
+import com.example.model.ChessStats
+import com.example.model.FlappyPaletteId
+import com.example.model.FlappyStats
+import com.example.model.CraftPaletteId
+import com.example.model.CraftBenchStats
+import com.example.model.HoopsPaletteId
+import com.example.model.ArcadeHoopsStats
+import com.example.model.CoinPusherPaletteId
+import com.example.model.CoinPusherStats
+import com.example.model.WhackPaletteId
+import com.example.model.WhackMoleStats
 import com.example.nascar.NascarGeometry
 import com.example.nascar.NascarTrackRegistry
 import com.example.ui.textures.PbrMaterialKind
@@ -188,6 +267,20 @@ data class HubStatsBundle(
   val memoryMatch: MemoryMatchStats,
   val kingGuard: KingGuardStats,
   val fiveCardMonty: FiveCardMontyStats,
+  val bossBarrage: BossBarrageStats,
+  val floorDrop: FloorDropStats,
+  val guitarDuel: GuitarDuelStats,
+  val gateRush: GateRushStats,
+  val jumpRope: JumpRopeStats,
+  val eggHunt: EggHuntStats,
+  val skeeball: SkeeballStats,
+  val lawnMower: LawnMowerStats,
+  val chess: ChessStats,
+  val flappy: FlappyStats,
+  val craftBench: CraftBenchStats,
+  val arcadeHoops: ArcadeHoopsStats,
+  val coinPusher: CoinPusherStats,
+  val whackMole: WhackMoleStats,
 )
 
 @Composable
@@ -196,6 +289,17 @@ fun GamePickerScreen(
   onSelectGame: (ArcadeGame) -> Unit,
 ) {
   val palette = LocalArenaPalette.current
+  var query by rememberSaveable { mutableStateOf("") }
+  var categoryName by rememberSaveable { mutableStateOf<String?>(null) }
+  var favoritesOnly by rememberSaveable { mutableStateOf(false) }
+  val category = categoryName?.let { name -> HubCategory.entries.firstOrNull { it.name == name } }
+  val favorites = HubPreferences.favorites
+  val compact = HubPreferences.compactGrid
+  val visible = remember(query, category, favoritesOnly, favorites) {
+    HubCatalog.filter(query, category, favoritesOnly, favorites)
+  }
+  val gridState = rememberLazyGridState()
+  val focusManager = LocalFocusManager.current
 
   Box(
     modifier =
@@ -205,24 +309,54 @@ fun GamePickerScreen(
         .windowInsetsPadding(WindowInsets.safeDrawing),
     contentAlignment = Alignment.TopCenter,
   ) {
-    LazyColumn(
-      modifier = Modifier.fillMaxSize().widthIn(max = 600.dp),
+    HubAmbientBackdrop(Modifier.matchParentSize())
+    LazyVerticalGrid(
+      state = gridState,
+      columns = GridCells.Adaptive(minSize = if (compact) 156.dp else 340.dp),
+      modifier = Modifier.fillMaxSize().widthIn(max = 1100.dp),
       contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+      verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
+      horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
     ) {
-      item {
-        Column {
-          Text("ARCADE DUEL HUB", style = MaterialTheme.typography.displayMedium, color = palette.textPrimary)
-          Text(
-            "45 tabletop, puzzle, co-op, survival & split-screen duel games — 1P vs CPU/AI or 2P local",
-            style = MaterialTheme.typography.bodyLarge,
-            color = palette.textSecondary,
+      fun LazyGridScope.gameItem(game: ArcadeGame, content: @Composable () -> Unit) {
+        if (game in visible) {
+          item(key = game.name, contentType = if (compact) "compact" else "card") {
+            CompositionLocalProvider(LocalHubCardGame provides game, LocalHubCompact provides compact) { content() }
+          }
+        }
+      }
+
+      item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
+        HubHeader(
+          query = query,
+          onQueryChange = { query = it },
+          category = category,
+          onCategoryChange = { categoryName = it?.name },
+          favoritesOnly = favoritesOnly,
+          onFavoritesOnlyChange = { favoritesOnly = it },
+          visibleCount = visible.size,
+          compact = compact,
+          onToggleCompact = { HubPreferences.updateCompactGrid(!compact) },
+          onSelectGame = { focusManager.clearFocus(); onSelectGame(it) },
+          onSearchDone = { focusManager.clearFocus() },
+        )
+      }
+
+      if (visible.isEmpty()) {
+        item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
+          HubEmptyState(
+            favoritesOnly = favoritesOnly,
+            onClear = {
+              query = ""
+              categoryName = null
+              favoritesOnly = false
+            },
           )
         }
       }
 
       // 1. Crossfire Duel
-      item {
+      gameItem(ArcadeGame.CROSSFIRE) {
         ArcadeGameCard(
           title = "CROSSFIRE DUEL",
           description = "Blast steel ball bearings at 120Hz to drive Star & Triangle pucks into your rival's goal.",
@@ -240,7 +374,7 @@ fun GamePickerScreen(
       }
 
       // 2. Atari Combat
-      item {
+      gameItem(ArcadeGame.COMBAT) {
         val c = CombatPaletteId.ATARI_CLASSIC
         ArcadeGameCard(
           title = "ATARI COMBAT",
@@ -259,7 +393,7 @@ fun GamePickerScreen(
       }
 
       // 3. Stock Car 500
-      item {
+      gameItem(ArcadeGame.NASCAR) {
         val d = NascarPaletteId.DAYTONA_NIGHT
         ArcadeGameCard(
           title = "STOCK CAR 500",
@@ -278,7 +412,7 @@ fun GamePickerScreen(
       }
 
       // 4. Base Siege
-      item {
+      gameItem(ArcadeGame.BASE_DEFENSE) {
         val b = BaseDefensePaletteId.ORBITAL_GRID
         ArcadeGameCard(
           title = "BASE SIEGE",
@@ -297,7 +431,7 @@ fun GamePickerScreen(
       }
 
       // 5. Hold The Line
-      item {
+      gameItem(ArcadeGame.HOLD_STEADY) {
         val hv = HoldSteadyPaletteId.HIGH_VOLTAGE
         ArcadeGameCard(
           title = "HOLD THE LINE",
@@ -316,7 +450,7 @@ fun GamePickerScreen(
       }
 
       // 6. Drift Road
-      item {
+      gameItem(ArcadeGame.ROAD_RUNNER) {
         val rr = RoadRunnerPaletteId.MIDNIGHT_HIGHWAY
         ArcadeGameCard(
           title = "DRIFT ROAD",
@@ -335,7 +469,7 @@ fun GamePickerScreen(
       }
 
       // 7. Knockout Bots
-      item {
+      gameItem(ArcadeGame.ROBOT_BOXING) {
         val rb = RobotBoxingPaletteId.TOYBOX_CLASSIC
         ArcadeGameCard(
           title = "KNOCKOUT BOTS",
@@ -354,7 +488,7 @@ fun GamePickerScreen(
       }
 
       // 8. Solitaire Race
-      item {
+      gameItem(ArcadeGame.SOLITAIRE_RACE) {
         val sol = SolitairePaletteId.CASINO_FELT
         ArcadeGameCard(
           title = "SOLITAIRE RACE",
@@ -373,7 +507,7 @@ fun GamePickerScreen(
       }
 
       // 9. Sand Sieve
-      item {
+      gameItem(ArcadeGame.SAND_DRAIN) {
         val sand = SandDrainPaletteId.TROPIC_SANDS
         ArcadeGameCard(
           title = "SAND SIEVE",
@@ -392,7 +526,7 @@ fun GamePickerScreen(
       }
 
       // 10. Scratch Dash
-      item {
+      gameItem(ArcadeGame.SCRATCH_RACE) {
         val scr = ScratchPaletteId.FOIL_VAULT
         ArcadeGameCard(
           title = "SCRATCH DASH",
@@ -411,7 +545,7 @@ fun GamePickerScreen(
       }
 
       // 11. Competitive Dot Link
-      item {
+      gameItem(ArcadeGame.DOT_LINK) {
         val bp = BoardPaletteId.NEON_TABLE
         ArcadeGameCard(
           title = "COMPETITIVE DOT LINK",
@@ -430,7 +564,7 @@ fun GamePickerScreen(
       }
 
       // 12. Connect Four
-      item {
+      gameItem(ArcadeGame.CONNECT_FOUR) {
         val bp = BoardPaletteId.ARCADE_CLASSIC
         ArcadeGameCard(
           title = "CONNECT FOUR",
@@ -449,7 +583,7 @@ fun GamePickerScreen(
       }
 
       // 13. Checkers
-      item {
+      gameItem(ArcadeGame.CHECKERS) {
         val bp = BoardPaletteId.WALNUT_CLUB
         ArcadeGameCard(
           title = "CHECKERS",
@@ -468,7 +602,7 @@ fun GamePickerScreen(
       }
 
       // 14. Tic Tac Toe
-      item {
+      gameItem(ArcadeGame.TIC_TAC_TOE) {
         val bp = BoardPaletteId.NEON_TABLE
         ArcadeGameCard(
           title = "TIC TAC TOE",
@@ -487,7 +621,7 @@ fun GamePickerScreen(
       }
 
       // 15. Dots & Boxes
-      item {
+      gameItem(ArcadeGame.DOTS_BOXES) {
         val bp = BoardPaletteId.EMERALD_LOUNGE
         ArcadeGameCard(
           title = "DOTS & BOXES",
@@ -506,7 +640,7 @@ fun GamePickerScreen(
       }
 
       // 16. Flick Shuffleboard
-      item {
+      gameItem(ArcadeGame.FLICK_SHUFFLE) {
         val fp = FlickShufflePaletteId.MAPLE_LOUNGE
         ArcadeGameCard(
           title = "FLICK SHUFFLEBOARD",
@@ -525,7 +659,7 @@ fun GamePickerScreen(
       }
 
       // 17. Flick Soccer
-      item {
+      gameItem(ArcadeGame.FLICK_SOCCER) {
         val sp = FlickSoccerPaletteId.STADIUM_TURF
         ArcadeGameCard(
           title = "FLICK SOCCER",
@@ -544,7 +678,7 @@ fun GamePickerScreen(
       }
 
       // 18. Slingshot Siege
-      item {
+      gameItem(ArcadeGame.SLINGSHOT_SIEGE) {
         val sg = SlingshotSiegePaletteId.SUNSET_CANYON
         ArcadeGameCard(
           title = "SLINGSHOT SIEGE",
@@ -563,7 +697,7 @@ fun GamePickerScreen(
       }
 
       // 19. Sling Puck
-      item {
+      gameItem(ArcadeGame.SLING_PUCK) {
         val sl = SlingPuckPaletteId.WALNUT_STUDIO
         ArcadeGameCard(
           title = "SLING PUCK",
@@ -582,7 +716,7 @@ fun GamePickerScreen(
       }
 
       // 20. Plumber Dash
-      item {
+      gameItem(ArcadeGame.PLUMBER_DASH) {
         val pb = PlumberDashPaletteId.MUSHROOM_KINGDOM
         ArcadeGameCard(
           title = "PLUMBER DASH",
@@ -601,7 +735,7 @@ fun GamePickerScreen(
       }
 
       // 21. Red Light, Green Light
-      item {
+      gameItem(ArcadeGame.RED_LIGHT_GREEN_LIGHT) {
         val rl = RedLightPaletteId.ARENA_NEON
         ArcadeGameCard(
           title = "RED LIGHT, GREEN LIGHT",
@@ -620,7 +754,7 @@ fun GamePickerScreen(
       }
 
       // 22. Simon Blitz
-      item {
+      gameItem(ArcadeGame.SIMON_BLITZ) {
         val sb = SimonBlitzPaletteId.ARCADE_ORIGINAL
         ArcadeGameCard(
           title = "SIMON BLITZ",
@@ -639,7 +773,7 @@ fun GamePickerScreen(
       }
 
       // 23. Cornhole Toss
-      item {
+      gameItem(ArcadeGame.CORNHOLE_TOSS) {
         val ch = CornholePaletteId.BACKYARD_TURF
         ArcadeGameCard(
           title = "CORNHOLE TOSS",
@@ -658,7 +792,7 @@ fun GamePickerScreen(
       }
 
       // 24. Cliff Gauntlet
-      item {
+      gameItem(ArcadeGame.GAUNTLET_MAZE) {
         val g = GauntletPaletteId.WATER_WIPEOUT
         ArcadeGameCard(
           title = "CLIFF GAUNTLET",
@@ -677,7 +811,7 @@ fun GamePickerScreen(
       }
 
       // 25. Galactic Invaders
-      item {
+      gameItem(ArcadeGame.SPACE_INVADERS) {
         val iv = InvadersPaletteId.ARCADE_CRT
         ArcadeGameCard(
           title = "GALACTIC INVADERS",
@@ -696,7 +830,7 @@ fun GamePickerScreen(
       }
 
       // 26. Snap Match
-      item {
+      gameItem(ArcadeGame.SNAP_MATCH) {
         val sn = SnapMatchPaletteId.ARCADE_POP
         ArcadeGameCard(
           title = "SNAP MATCH",
@@ -715,7 +849,7 @@ fun GamePickerScreen(
       }
 
       // 27. Wooden Labyrinth
-      item {
+      gameItem(ArcadeGame.WOODEN_MAZE) {
         val wz = WoodenMazePaletteId.HERITAGE_BRIO
         ArcadeGameCard(
           title = "WOODEN LABYRINTH",
@@ -734,7 +868,7 @@ fun GamePickerScreen(
       }
 
       // 28. Nitro Moto
-      item {
+      gameItem(ArcadeGame.MOTO_CROSS) {
         val mt = MotoCrossPaletteId.NES_STADIUM
         ArcadeGameCard(
           title = "NITRO MOTO",
@@ -753,7 +887,7 @@ fun GamePickerScreen(
       }
 
       // 29. Pocket Kick Foosball
-      item {
+      gameItem(ArcadeGame.FOOS_KICK) {
         val fk = FoosKickPaletteId.CLUB_WALNUT
         ArcadeGameCard(
           title = "POCKET KICK FOOSBALL",
@@ -772,7 +906,7 @@ fun GamePickerScreen(
       }
 
       // 30. Mine Sweep Duel
-      item {
+      gameItem(ArcadeGame.MINESWEEPER) {
         val ms = MinesweeperPaletteId.RETRO_WINDOWS
         ArcadeGameCard(
           title = "MINE SWEEP DUEL",
@@ -791,7 +925,7 @@ fun GamePickerScreen(
       }
 
       // 31. High Noon Gallery
-      item {
+      gameItem(ArcadeGame.GALLERY_SHOOT) {
         val gl = GalleryPaletteId.CARNIVAL_MIDWAY
         ArcadeGameCard(
           title = "HIGH NOON GALLERY",
@@ -810,7 +944,7 @@ fun GamePickerScreen(
       }
 
       // 32. Zipper Blitz
-      item {
+      gameItem(ArcadeGame.ZIPPER_BLITZ) {
         val zp = ZipperPaletteId.DENIM_GOLD
         ArcadeGameCard(
           title = "ZIPPER BLITZ",
@@ -829,7 +963,7 @@ fun GamePickerScreen(
       }
 
       // 33. Fruit Slice Duel
-      item {
+      gameItem(ArcadeGame.FRUIT_SLICE) {
         val fs = FruitSlicePaletteId.BAMBOO_DOJO
         ArcadeGameCard(
           title = "FRUIT SLICE DUEL",
@@ -848,7 +982,7 @@ fun GamePickerScreen(
       }
 
       // 34. Derby Logic
-      item {
+      gameItem(ArcadeGame.DERBY_LOGIC) {
         val db = DerbyPaletteId.CHURCHILL_TURF
         ArcadeGameCard(
           title = "DERBY LOGIC",
@@ -867,7 +1001,7 @@ fun GamePickerScreen(
       }
 
       // 35. Hop Rivals
-      item {
+      gameItem(ArcadeGame.FROGGER_DUEL) {
         val fg = FroggerPaletteId.CLASSIC_POND
         ArcadeGameCard(
           title = "HOP RIVALS",
@@ -886,7 +1020,7 @@ fun GamePickerScreen(
       }
 
       // 36. Bistro Crew
-      item {
+      gameItem(ArcadeGame.BISTRO_COOP) {
         val bs = BistroPaletteId.WARM_DINER
         ArcadeGameCard(
           title = "BISTRO CREW",
@@ -905,7 +1039,7 @@ fun GamePickerScreen(
       }
 
       // 37. Harvest Partners
-      item {
+      gameItem(ArcadeGame.HARVEST_COOP) {
         val hv = HarvestPaletteId.SUNNY_MEADOW
         ArcadeGameCard(
           title = "HARVEST PARTNERS",
@@ -924,7 +1058,7 @@ fun GamePickerScreen(
       }
 
       // 38. Tile Sprint (Competitive Sliding Puzzle)
-      item {
+      gameItem(ArcadeGame.SLIDE_PUZZLE) {
         val sl = SlidePuzzlePaletteId.WOODEN_NOOK
         ArcadeGameCard(
           title = "TILE SPRINT",
@@ -943,7 +1077,7 @@ fun GamePickerScreen(
       }
 
       // 39. Pixel Palette (Competitive & Co-Op Color By Number)
-      item {
+      gameItem(ArcadeGame.COLOR_BY_NUMBER) {
         val cn = ColorNumberPaletteId.STUDIO_CANVAS
         ArcadeGameCard(
           title = "PIXEL PALETTE",
@@ -962,7 +1096,7 @@ fun GamePickerScreen(
       }
 
       // 40. Prism Mirrors (Competitive Mirror-Laser Puzzle)
-      item {
+      gameItem(ArcadeGame.MIRROR_LASER) {
         val mr = MirrorLaserPaletteId.NEON_OPTICS
         ArcadeGameCard(
           title = "PRISM MIRRORS",
@@ -981,7 +1115,7 @@ fun GamePickerScreen(
       }
 
       // 41. Putt Rivals (Mini Golf)
-      item {
+      gameItem(ArcadeGame.MINI_GOLF) {
         val mg = MiniGolfPaletteId.AUGUSTA_GARDEN
         ArcadeGameCard(
           title = "PUTT RIVALS GOLF",
@@ -1000,11 +1134,11 @@ fun GamePickerScreen(
       }
 
       // 42. Strike Duel (Bowling)
-      item {
+      gameItem(ArcadeGame.BOWLING) {
         val bw = BowlingPaletteId.COSMIC_LANES
         ArcadeGameCard(
           title = "STRIKE DUEL BOWLING",
-          description = "10-pin physics bowling with lane aim, hook spin, strikes/spares & Bumper Rails! Includes Pass & Play or 180° Rotate-to-Face.",
+          description = "Full-screen 10-pin bowling that flips 180° to face each player on their turn! Swipe-up or slingshot hook throws & Bumper Rails.",
           leftStat = "HIGH ${stats.bowling.highScore} · STRIKES ${stats.bowling.totalStrikes}",
           rightStat = "P1 ${stats.bowling.p1Wins} · P2 ${stats.bowling.p2Wins} · CPU ${stats.bowling.cpuWins}",
           buttonLabel = "BOWL STRIKE DUEL",
@@ -1019,7 +1153,7 @@ fun GamePickerScreen(
       }
 
       // 43. Flip Memory
-      item {
+      gameItem(ArcadeGame.MEMORY_MATCH) {
         val mm = MemoryPaletteId.STORYBOOK_WOOD
         ArcadeGameCard(
           title = "FLIP MEMORY",
@@ -1038,7 +1172,7 @@ fun GamePickerScreen(
       }
 
       // 44. King's Vanguard (Co-op Auto-Attack Horde Defense)
-      item {
+      gameItem(ArcadeGame.KING_GUARD) {
         val kg = KingGuardPaletteId.ROYAL_CITADEL
         ArcadeGameCard(
           title = "KING'S VANGUARD",
@@ -1057,7 +1191,7 @@ fun GamePickerScreen(
       }
 
       // 45. 5-Card Monty (Last One Standing)
-      item {
+      gameItem(ArcadeGame.FIVE_CARD_MONTY) {
         val mt = MontyPaletteId.EMERALD_PARLOR
         ArcadeGameCard(
           title = "5-CARD MONTY",
@@ -1074,9 +1208,279 @@ fun GamePickerScreen(
           badge = { FiveCardMontyPreviewBadge(Modifier.size(80.dp)) },
         )
       }
+
+      // 46. Boss Barrage (Competitive Boss Projectile Dodge)
+      gameItem(ArcadeGame.BOSS_BARRAGE) {
+        val bb = BossBarragePaletteId.CYBER_CITADEL
+        ArcadeGameCard(
+          title = "BOSS BARRAGE",
+          description = "Move left & right to dodge plasma fans, bouncing meteors & orbital lasers in a competitive boss fight — last fighter standing wins!",
+          leftStat = "BEST ${stats.bossBarrage.bestSurvivalSec}s · FIGHTS ${stats.bossBarrage.totalMatches}",
+          rightStat = "P1 ${stats.bossBarrage.p1Wins} · P2 ${stats.bossBarrage.p2Wins} · CPU ${stats.bossBarrage.cpuWins}",
+          buttonLabel = "PLAY BOSS BARRAGE",
+          testTag = "pick_boss_barrage_button",
+          bgTop = bb.arenaTop,
+          bgBottom = bb.arenaBot,
+          accent = bb.bossCore,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.BOSS_BARRAGE) },
+          badge = { BossBarragePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 47. Trapfloor Run (Random Floor Drop Survival)
+      gameItem(ArcadeGame.FLOOR_DROP) {
+        val fd = FloorDropPaletteId.TEMPLE_LAVA
+        ArcadeGameCard(
+          title = "TRAPFLOOR RUN",
+          description = "Random stone floor tiles crack and drop into the abyss! Keep running to safe tiles and grab stars — last survivor wins!",
+          leftStat = "BEST ${stats.floorDrop.bestSurvivalSec}s · RUNS ${stats.floorDrop.totalMatches}",
+          rightStat = "P1 ${stats.floorDrop.p1Wins} · P2 ${stats.floorDrop.p2Wins} · CPU ${stats.floorDrop.cpuWins}",
+          buttonLabel = "PLAY TRAPFLOOR RUN",
+          testTag = "pick_floor_drop_button",
+          bgTop = fd.abyssTop,
+          bgBottom = fd.abyssBot,
+          accent = fd.goldAccent,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.FLOOR_DROP) },
+          badge = { FloorDropPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 48. Fret Shredder (Guitar Hero Rhythm Duel)
+      gameItem(ArcadeGame.GUITAR_DUEL) {
+        val gd = GuitarDuelPaletteId.ARENA_STAGE
+        ArcadeGameCard(
+          title = "FRET SHREDDER",
+          description = "4-lane Guitar Hero rhythm duel! Strike scrolling notes & hold sustains across 3 rock tracks for 4x streak multipliers!",
+          leftStat = "HIGH ${stats.guitarDuel.highScore} · STREAK ${stats.guitarDuel.bestStreak}",
+          rightStat = "P1 ${stats.guitarDuel.p1Wins} · P2 ${stats.guitarDuel.p2Wins} · CPU ${stats.guitarDuel.cpuWins}",
+          buttonLabel = "PLAY FRET SHREDDER",
+          testTag = "pick_guitar_duel_button",
+          bgTop = gd.stageTop,
+          bgBottom = gd.stageBot,
+          accent = gd.goldAccent,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.GUITAR_DUEL) },
+          badge = { GuitarDuelPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 49. Crowd Rush 3D (3D Auto-Run Gate Multiplier & Boss Clash)
+      gameItem(ArcadeGame.GATE_RUSH_3D) {
+        val gr = GateRushPaletteId.SKY_CITADEL
+        ArcadeGameCard(
+          title = "CROWD RUSH 3D",
+          description = "3D auto-runner through ×2 & ÷2 math gates to grow your stick & minion squad, then battle the Boss Titan — last one standing wins!",
+          leftStat = "PEAK ×${stats.gateRush.bestArmyCount} · RUNS ${stats.gateRush.totalMatches}",
+          rightStat = "P1 ${stats.gateRush.p1Wins} · P2 ${stats.gateRush.p2Wins} · CPU ${stats.gateRush.cpuWins}",
+          buttonLabel = "PLAY CROWD RUSH 3D",
+          testTag = "pick_gate_rush_3d_button",
+          bgTop = gr.skyTop,
+          bgBottom = gr.skyHorizon,
+          accent = gr.stickGateColor,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.GATE_RUSH_3D) },
+          badge = { GateRush3DPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 50. Rope Rivals (Competitive Jump Rope Duel)
+      gameItem(ArcadeGame.JUMP_ROPE) {
+        val jr = JumpRopePaletteId.SCHOOLYARD_BLACKTOP
+        ArcadeGameCard(
+          title = "ROPE RIVALS",
+          description = "Competitive jump rope duel! Time leaps over spinning ropes, survive Double-Dutch speed surges & spin reversals — last jumper standing wins!",
+          leftStat = "BEST STREAK ${stats.jumpRope.bestStreak} · DUELS ${stats.jumpRope.totalMatches}",
+          rightStat = "P1 ${stats.jumpRope.p1Wins} · P2 ${stats.jumpRope.p2Wins} · CPU ${stats.jumpRope.cpuWins}",
+          buttonLabel = "PLAY ROPE RIVALS",
+          testTag = "pick_jump_rope_button",
+          bgTop = jr.bgTop,
+          bgBottom = jr.bgBot,
+          accent = jr.ropeColor,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.JUMP_ROPE) },
+          badge = { JumpRopePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 51. Easter Egg Hunt (Shared Screen Hidden Egg Proximity Hunt)
+      gameItem(ArcadeGame.EGG_HUNT) {
+        val eh = EggHuntPaletteId.SPRING_MEADOW
+        ArcadeGameCard(
+          title = "EASTER EGG HUNT",
+          description = "Shared-screen Easter egg hunt! Eggs stay hidden until you get close — follow hot/cold proximity icons & collect the most before time runs out!",
+          leftStat = "BEST ${stats.eggHunt.bestSingleMatchEggs} · EGGS ${stats.eggHunt.totalEggsCollected}",
+          rightStat = "P1 ${stats.eggHunt.p1Wins} · P2 ${stats.eggHunt.p2Wins} · CPU ${stats.eggHunt.cpuWins}",
+          buttonLabel = "PLAY EGG HUNT",
+          testTag = "pick_egg_hunt_button",
+          bgTop = eh.bgTop,
+          bgBottom = eh.bgBot,
+          accent = eh.goldAccent,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.EGG_HUNT) },
+          badge = { EggHuntPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 52. Boardwalk Skeeball
+      gameItem(ArcadeGame.SKEEBALL) {
+        val sk = SkeeballPaletteId.BOARDWALK_CLASSIC
+        ArcadeGameCard(
+          title = "BOARDWALK SKEEBALL",
+          description = "Competitive boardwalk skeeball! Flick balls up the wooden ramp into 10–50pt rings & twin 100-pt corner jackpots in 180° Flip or Split-Lane Race.",
+          leftStat = "HIGH ${stats.skeeball.highScore} · 100s ${stats.skeeball.totalHundredPockets}",
+          rightStat = "P1 ${stats.skeeball.p1Wins} · P2 ${stats.skeeball.p2Wins} · CPU ${stats.skeeball.cpuWins}",
+          buttonLabel = "PLAY SKEEBALL",
+          testTag = "pick_skeeball_button",
+          bgTop = sk.venueBg,
+          bgBottom = sk.targetBoard,
+          accent = sk.jackpotGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.SKEEBALL) },
+          badge = { SkeeballPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 53. Turf Mowers (Competitive & Co-Op Yard Blitz)
+      gameItem(ArcadeGame.LAWN_MOWER) {
+        val lm = LawnMowerPaletteId.SUNNY_SUBURB
+        ArcadeGameCard(
+          title = "TURF MOWERS",
+          description = "Competitive Turf War where the most grass mowed wins, PLUS a Co-Op Yard Blitz mode to clear the whole lawn before time expires!",
+          leftStat = "BEST ${stats.lawnMower.bestCoveragePct}% · CO-OP ${stats.lawnMower.coopClears}",
+          rightStat = "P1 ${stats.lawnMower.p1Wins} · P2 ${stats.lawnMower.p2Wins} · CPU ${stats.lawnMower.cpuWins}",
+          buttonLabel = "PLAY TURF MOWERS",
+          testTag = "pick_lawn_mower_button",
+          bgTop = lm.bgColor,
+          bgBottom = lm.tallGrass,
+          accent = lm.accentGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.LAWN_MOWER) },
+          badge = { LawnMowerPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 54. Classic Chess
+      gameItem(ArcadeGame.CHESS) {
+        val ch = ChessPaletteId.TOURNAMENT_WALNUT
+        ArcadeGameCard(
+          title = "CLASSIC CHESS",
+          description = "Full 8×8 tournament chess with castling, en passant, pawn promotion, live chess clocks, 180° turn flip option & 10-level AI engine.",
+          leftStat = "MATES ${stats.chess.checkmates} · DRAWS ${stats.chess.draws}",
+          rightStat = "W ${stats.chess.p1Wins} · B ${stats.chess.p2Wins} · CPU ${stats.chess.cpuWins}",
+          buttonLabel = "PLAY CLASSIC CHESS",
+          testTag = "pick_chess_button",
+          bgTop = ch.venueBg,
+          bgBottom = ch.frameWood,
+          accent = ch.accentGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.CHESS) },
+          badge = { ChessPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 55. Flap Rivals
+      gameItem(ArcadeGame.FLAPPY_DUEL) {
+        val fl = FlappyPaletteId.SUNLIT_MEADOW
+        ArcadeGameCard(
+          title = "FLAP RIVALS",
+          description = "Competitive twin-sky flappy duel PLUS Co-Op Gates where birds weave through P1-Only, P2-Only, Split Dual & Shared Both pipe gaps!",
+          leftStat = "CO-OP CLEARS ${stats.flappy.coopClears} · BEST ${stats.flappy.highScore}",
+          rightStat = "P1 ${stats.flappy.p1Wins} · P2 ${stats.flappy.p2Wins} · CPU ${stats.flappy.cpuWins}",
+          buttonLabel = "PLAY FLAP RIVALS",
+          testTag = "pick_flappy_duel_button",
+          bgTop = fl.skyTop,
+          bgBottom = fl.pipeBorder,
+          accent = fl.goldAccent,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.FLAPPY_DUEL) },
+          badge = { FlappyPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 56. Craft Bench Duel
+      gameItem(ArcadeGame.CRAFT_BENCH) {
+        val cr = CraftPaletteId.OAK_WORKSHOP
+        val fastText = if (stats.craftBench.fastestWinSec > 0) "${stats.craftBench.fastestWinSec}s" else "--"
+        ArcadeGameCard(
+          title = "CRAFT BENCH DUEL",
+          description = "Competitive 3×3 voxel crafting bench race! Drag & drop materials into the right slots, hit CRAFT!, and fulfill every item order first.",
+          leftStat = "CRAFTED ${stats.craftBench.totalItemsCrafted} · BEST $fastText",
+          rightStat = "P1 ${stats.craftBench.p1Wins} · P2 ${stats.craftBench.p2Wins} · CPU ${stats.craftBench.cpuWins}",
+          buttonLabel = "PLAY CRAFT BENCH DUEL",
+          testTag = "pick_craft_bench_button",
+          bgTop = cr.benchWood,
+          bgBottom = cr.bgBot,
+          accent = cr.goldAccent,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.CRAFT_BENCH) },
+          badge = { CraftBenchPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 57. Arcade Hoops
+      gameItem(ArcadeGame.ARCADE_HOOPS) {
+        val hp = HoopsPaletteId.BOARDWALK_NEON
+        ArcadeGameCard(
+          title = "ARCADE HOOPS",
+          description = "Pop-a-shot basketball duel! Time the back-and-forth aiming arrow, hit LAUNCH BALL for swishes, 2× Gold Money Balls & Clutch sliding hoops!",
+          leftStat = "HIGH ${stats.arcadeHoops.highScore} · SWISH ${stats.arcadeHoops.totalSwishes}",
+          rightStat = "P1 ${stats.arcadeHoops.p1Wins} · P2 ${stats.arcadeHoops.p2Wins} · CPU ${stats.arcadeHoops.cpuWins}",
+          buttonLabel = "PLAY ARCADE HOOPS",
+          testTag = "pick_arcade_hoops_button",
+          bgTop = hp.bgTop,
+          bgBottom = hp.bgBot,
+          accent = hp.ledAccent,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.ARCADE_HOOPS) },
+          badge = { ArcadeHoopsPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 58. Coin Pusher 3D
+      gameItem(ArcadeGame.COIN_PUSHER) {
+        val cp = CoinPusherPaletteId.BOARDWALK_GOLD
+        ArcadeGameCard(
+          title = "COIN PUSHER 3D",
+          description = "3D competitive coin pusher! Drop coins onto the moving shelf to topple tall 3D Coin Towers, complete Foil Card Sets & trigger Mega Coins & Coin Showers!",
+          leftStat = "TOWERS ${stats.coinPusher.towersToppled} · SETS ${stats.coinPusher.cardSetsCompleted}",
+          rightStat = "P1 ${stats.coinPusher.p1Wins} · P2 ${stats.coinPusher.p2Wins} · CPU ${stats.coinPusher.cpuWins}",
+          buttonLabel = "PLAY COIN PUSHER 3D",
+          testTag = "pick_coin_pusher_button",
+          bgTop = cp.cabinetTop,
+          bgBottom = cp.deckSurface,
+          accent = cp.coinGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.COIN_PUSHER) },
+          badge = { CoinPusherPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 59. Whack Rivals
+      gameItem(ArcadeGame.WHACK_A_MOLE) {
+        val wm = WhackPaletteId.CARNIVAL_MEADOW
+        ArcadeGameCard(
+          title = "WHACK RIVALS",
+          description = "Competitive twin 3×3 Whack-a-Mole duel PLUS a 12-hole Co-Op Team Blitz with Boss Moles, Golden Moles, Helmet Moles & Bomb Critters!",
+          leftStat = "CO-OP ${stats.whackMole.coopClears} · HIGH ${stats.whackMole.highScore}",
+          rightStat = "P1 ${stats.whackMole.p1Wins} · P2 ${stats.whackMole.p2Wins} · CPU ${stats.whackMole.cpuWins}",
+          buttonLabel = "PLAY WHACK RIVALS",
+          testTag = "pick_whack_mole_button",
+          bgTop = wm.turfTop,
+          bgBottom = wm.bgBot,
+          accent = wm.accentGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.WHACK_A_MOLE) },
+          badge = { WhackMolePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
     }
   }
 }
+
+private val LocalHubCardGame = staticCompositionLocalOf<ArcadeGame?> { null }
+private val LocalHubCompact = staticCompositionLocalOf { false }
 
 @Composable
 private fun ArcadeGameCard(
@@ -1093,18 +1497,27 @@ private fun ArcadeGameCard(
   onClick: () -> Unit,
   badge: @Composable () -> Unit,
 ) {
+  val game = LocalHubCardGame.current
+  val compact = LocalHubCompact.current
+  val isFavorite = game != null && game in HubPreferences.favorites
+  val category = game?.let { HubCatalog.entries[it]?.category }
+  val shape = RoundedCornerShape(if (compact) 18.dp else 22.dp)
   val pbr = rememberPbrMaterials()
+
+  // Soft coloured under-glow + drop shadow so each card floats above the hub backdrop.
   Box(
     modifier =
       Modifier
         .fillMaxWidth()
-        .clip(RoundedCornerShape(22.dp))
+        .shadow(elevation = 14.dp, shape = shape, ambientColor = accent, spotColor = accent)
+        .tiltCard(shape, maxDegrees = if (compact) 6f else 3.5f)
         .background(Brush.linearGradient(listOf(bgTop, bgBottom)))
         .border(
-          width = 2.dp,
-          brush = Brush.linearGradient(listOf(accent.copy(alpha = 0.95f), Color.White.copy(alpha = 0.35f), accent.copy(alpha = 0.70f))),
-          shape = RoundedCornerShape(22.dp),
-        ),
+          width = 1.5.dp,
+          brush = Brush.linearGradient(listOf(accent.copy(alpha = 0.95f), Color.White.copy(alpha = 0.30f), accent.copy(alpha = 0.55f))),
+          shape = shape,
+        )
+        .clickable(onClickLabel = buttonLabel.lowercase().replaceFirstChar { it.uppercase() }, role = Role.Button, onClick = onClick),
   ) {
     Canvas(modifier = Modifier.matchParentSize()) {
       drawPbrTiledSurface(
@@ -1112,46 +1525,394 @@ private fun ArcadeGameCard(
         kind = PbrMaterialKind.METAL,
         tintColor = bgTop,
         tintAlpha = 0.72f,
-        cornerRadius = 22.dp.toPx(),
-        keyLightStrength = 0.14f,
-        aoVignetteStrength = 0.25f,
+        cornerRadius = (if (compact) 18.dp else 22.dp).toPx(),
+        keyLightStrength = 0.16f,
+        aoVignetteStrength = 0.28f,
+      )
+      // Top-edge specular rim, like light catching a bevelled cartridge.
+      drawRect(
+        Brush.verticalGradient(
+          0f to Color.White.copy(alpha = 0.14f),
+          0.06f to Color.Transparent,
+          1f to Color.Transparent,
+        )
       )
     }
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      badge()
-      Spacer(Modifier.width(14.dp))
-      Column(modifier = Modifier.weight(1f)) {
-        Text(title, style = MaterialTheme.typography.headlineSmall, color = accent)
-        Spacer(Modifier.height(4.dp))
-        Text(description, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD6DEE8))
+
+    if (compact) {
+      Column(
+        modifier = Modifier.fillMaxWidth().padding(12.dp).testTag(testTag),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Box(Modifier.size(80.dp).graphicsLayer { translationX = -DeviceTilt.x * 4.dp.toPx(); translationY = DeviceTilt.y * 4.dp.toPx() }) { badge() }
+        Text(
+          title,
+          style = MaterialTheme.typography.titleMedium,
+          color = accent,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+          textAlign = TextAlign.Center,
+        )
+        Text(
+          leftStat,
+          style = MonoTabularStyle.copy(fontSize = 10.sp),
+          color = Color(0xFFBAC4D0),
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+    } else {
+      Column(
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+          // The badge floats a few dp above the card face, so it parallaxes against it.
+          Box(Modifier.graphicsLayer { translationX = -DeviceTilt.x * 5.dp.toPx(); translationY = DeviceTilt.y * 5.dp.toPx() }) { badge() }
+          Spacer(Modifier.width(14.dp))
+          Column(modifier = Modifier.weight(1f).padding(end = 28.dp)) {
+            if (category != null) {
+              Text(
+                category.label.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = accent.copy(alpha = 0.85f),
+                modifier =
+                  Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Color.Black.copy(alpha = 0.35f))
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+              )
+              Spacer(Modifier.height(6.dp))
+            }
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = accent)
+            Spacer(Modifier.height(4.dp))
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD6DEE8))
+          }
+        }
+        Row(
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .clip(RoundedCornerShape(10.dp))
+              .background(Color.Black.copy(alpha = 0.45f))
+              .padding(horizontal = 12.dp, vertical = 8.dp),
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Text(leftStat, style = MonoTabularStyle.copy(fontSize = 11.sp), color = Color(0xFFBAC4D0))
+          Spacer(Modifier.width(8.dp))
+          Text(rightStat, style = MonoTabularStyle.copy(fontSize = 11.sp), color = accent, textAlign = TextAlign.End)
+        }
+        Button(
+          onClick = onClick,
+          modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag(testTag),
+          colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = buttonTextColor),
+          shape = RoundedCornerShape(14.dp),
+        ) {
+          Icon(Icons.Filled.PlayArrow, contentDescription = null)
+          Spacer(Modifier.width(8.dp))
+          Text(buttonLabel, style = MaterialTheme.typography.labelLarge)
+        }
       }
     }
+
+    if (game != null) {
+      IconButton(
+        onClick = { HubPreferences.toggleFavorite(game) },
+        modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+      ) {
+        Icon(
+          imageVector = if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+          contentDescription = if (isFavorite) "Remove $title from favorites" else "Add $title to favorites",
+          tint = if (isFavorite) Color(0xFFFFD166) else Color.White.copy(alpha = 0.7f),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun HubHeader(
+  query: String,
+  onQueryChange: (String) -> Unit,
+  category: HubCategory?,
+  onCategoryChange: (HubCategory?) -> Unit,
+  favoritesOnly: Boolean,
+  onFavoritesOnlyChange: (Boolean) -> Unit,
+  visibleCount: Int,
+  compact: Boolean,
+  onToggleCompact: () -> Unit,
+  onSelectGame: (ArcadeGame) -> Unit,
+  onSearchDone: () -> Unit,
+) {
+  val palette = LocalArenaPalette.current
+  var showMotionSettings by rememberSaveable { mutableStateOf(false) }
+  Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Column(Modifier.weight(1f)) {
+        Text(
+          "ARCADE DUEL HUB",
+          color = palette.textPrimary,
+          style =
+            MaterialTheme.typography.displayMedium.copy(
+              shadow = Shadow(color = palette.p1Accent.copy(alpha = 0.55f), offset = Offset(0f, 4f), blurRadius = 18f),
+            ),
+        )
+        Text(
+          "${HubCatalog.entries.size} games · 1P vs CPU or 2P on one device",
+          style = MaterialTheme.typography.bodyLarge,
+          color = palette.textSecondary,
+        )
+      }
+      IconButton(onClick = onToggleCompact) {
+        Icon(
+          imageVector = if (compact) Icons.Filled.ViewAgenda else Icons.Filled.GridView,
+          contentDescription = if (compact) "Show detailed cards" else "Show compact grid",
+          tint = palette.textPrimary,
+        )
+      }
+      IconButton(onClick = { showMotionSettings = true }) {
+        Icon(Icons.Filled.ScreenRotation, contentDescription = "3D tilt settings", tint = palette.textPrimary)
+      }
+    }
+
     Row(
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(10.dp))
-          .background(Color.Black.copy(alpha = 0.45f))
-          .padding(horizontal = 12.dp, vertical = 8.dp),
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      Text(leftStat, style = MonoTabularStyle.copy(fontSize = 11.sp), color = Color(0xFFBAC4D0))
-      Text(rightStat, style = MonoTabularStyle.copy(fontSize = 11.sp), color = accent)
-    }
-    Button(
-      onClick = onClick,
-      modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag(testTag),
-      colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = buttonTextColor),
-      shape = RoundedCornerShape(14.dp),
-    ) {
-      Icon(Icons.Filled.PlayArrow, contentDescription = null)
+      Column(Modifier.weight(1f)) {
+        Text(
+          text = "2D SPRITE ART STYLE",
+          style = MonoTabularStyle.copy(fontSize = 10.sp),
+          color = palette.p1Accent,
+        )
+        Text(
+          text = HubPreferences.spriteArtStyle.subtitle,
+          style = MaterialTheme.typography.bodySmall,
+          color = palette.textSecondary,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
       Spacer(Modifier.width(8.dp))
-      Text(buttonLabel, style = MaterialTheme.typography.labelLarge)
+      com.example.ui.retro.RetroArtSelectorBar(accent = palette.p1Accent)
     }
+
+    if (!MotionPreferences.tiltHintSeen && MotionPreferences.intensity != ParallaxIntensity.OFF) {
+      TiltHintBanner(
+        onOpenSettings = { showMotionSettings = true; MotionPreferences.markTiltHintSeen() },
+        onDismiss = { MotionPreferences.markTiltHintSeen() },
+      )
+    }
+
+    OutlinedTextField(
+      value = query,
+      onValueChange = onQueryChange,
+      modifier = Modifier.fillMaxWidth().testTag("hub_search_field"),
+      placeholder = { Text("Search games, e.g. racing, cards, co-op") },
+      leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+      trailingIcon = {
+        if (query.isNotEmpty()) {
+          IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Filled.Close, contentDescription = "Clear search") }
+        }
+      },
+      singleLine = true,
+      shape = RoundedCornerShape(16.dp),
+      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+      keyboardActions = KeyboardActions(onSearch = { onSearchDone() }),
+      colors =
+        OutlinedTextFieldDefaults.colors(
+          focusedBorderColor = palette.p1Accent,
+          unfocusedBorderColor = palette.surfaceBorder,
+          focusedContainerColor = palette.surface.copy(alpha = 0.85f),
+          unfocusedContainerColor = palette.surface.copy(alpha = 0.65f),
+          cursorColor = palette.p1Accent,
+          focusedLeadingIconColor = palette.p1Accent,
+          unfocusedLeadingIconColor = palette.textSecondary,
+          focusedTextColor = palette.textPrimary,
+          unfocusedTextColor = palette.textPrimary,
+          focusedPlaceholderColor = palette.textSecondary,
+          unfocusedPlaceholderColor = palette.textSecondary,
+        ),
+    )
+
+    Row(
+      modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      HubChip(label = "All", selected = category == null && !favoritesOnly) {
+        onCategoryChange(null)
+        onFavoritesOnlyChange(false)
+      }
+      HubChip(
+        label = "Favorites",
+        selected = favoritesOnly,
+        icon = Icons.Filled.Star,
+      ) { onFavoritesOnlyChange(!favoritesOnly) }
+      HubCategory.entries.forEach { c ->
+        HubChip(label = c.label, selected = category == c) { onCategoryChange(if (category == c) null else c) }
+      }
+    }
+
+    val recent = HubPreferences.recent
+    if (recent.isNotEmpty() && query.isEmpty() && category == null && !favoritesOnly) {
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Icon(Icons.Filled.History, contentDescription = null, tint = palette.textSecondary, modifier = Modifier.size(18.dp))
+          Spacer(Modifier.width(6.dp))
+          Text("Jump back in", style = MaterialTheme.typography.titleSmall, color = palette.textSecondary)
+        }
+        Row(
+          modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          recent.forEach { game ->
+            AssistChip(
+              onClick = { onSelectGame(game) },
+              label = { Text(HubCatalog.titleOf(game), maxLines = 1) },
+              leadingIcon = { Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp)) },
+              shape = RoundedCornerShape(12.dp),
+              colors =
+                AssistChipDefaults.assistChipColors(
+                  containerColor = palette.surfaceElevated,
+                  labelColor = palette.textPrimary,
+                  leadingIconContentColor = palette.p1Accent,
+                ),
+              border = BorderStroke(1.dp, palette.p1Accent.copy(alpha = 0.45f)),
+            )
+          }
+        }
+      }
+    }
+
+    val filtered = visibleCount != HubCatalog.entries.size
+    Text(
+      if (filtered) "Showing $visibleCount of ${HubCatalog.entries.size} games" else "All games",
+      style = MaterialTheme.typography.labelLarge,
+      color = palette.textSecondary,
+      modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+  }
+
+  if (showMotionSettings) MotionSettingsDialog(onDismiss = { showMotionSettings = false })
+}
+
+@Composable
+private fun HubChip(label: String, selected: Boolean, icon: ImageVector? = null, onClick: () -> Unit) {
+  val palette = LocalArenaPalette.current
+  FilterChip(
+    selected = selected,
+    onClick = onClick,
+    label = { Text(label, maxLines = 1) },
+    leadingIcon = icon?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
+    shape = RoundedCornerShape(12.dp),
+    colors =
+      FilterChipDefaults.filterChipColors(
+        containerColor = palette.surface.copy(alpha = 0.7f),
+        labelColor = palette.textSecondary,
+        selectedContainerColor = palette.p1Accent,
+        selectedLabelColor = palette.background,
+        selectedLeadingIconColor = palette.background,
+      ),
+    border = FilterChipDefaults.filterChipBorder(
+      enabled = true,
+      selected = selected,
+      borderColor = palette.surfaceBorder,
+      selectedBorderColor = palette.p1Accent,
+    ),
+  )
+}
+
+@Composable
+private fun TiltHintBanner(onOpenSettings: () -> Unit, onDismiss: () -> Unit) {
+  val palette = LocalArenaPalette.current
+  val shape = RoundedCornerShape(16.dp)
+  Row(
+    modifier =
+      Modifier
+        .fillMaxWidth()
+        .tiltCard(shape, maxDegrees = 8f)
+        .background(Brush.linearGradient(listOf(palette.p1Accent.copy(alpha = 0.28f), palette.p2Accent.copy(alpha = 0.22f))))
+        .border(1.dp, palette.p1Accent.copy(alpha = 0.6f), shape)
+        .clickable(onClick = onOpenSettings)
+        .padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Icon(Icons.Filled.ScreenRotation, contentDescription = null, tint = palette.p1Glow)
+    Spacer(Modifier.width(12.dp))
+    Column(Modifier.weight(1f)) {
+      Text("New: every game is 3D", style = MaterialTheme.typography.titleSmall, color = palette.textPrimary)
+      Text("Tilt your phone to look around. Tap to adjust or turn it off.", style = MaterialTheme.typography.bodySmall, color = palette.textSecondary)
+    }
+    IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Dismiss", tint = palette.textSecondary) }
+  }
+}
+
+@Composable
+private fun HubEmptyState(favoritesOnly: Boolean, onClear: () -> Unit) {
+  val palette = LocalArenaPalette.current
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    Icon(
+      if (favoritesOnly) Icons.Filled.StarBorder else Icons.Filled.Search,
+      contentDescription = null,
+      tint = palette.textSecondary,
+      modifier = Modifier.size(40.dp),
+    )
+    Text(
+      if (favoritesOnly) "No favorites yet" else "No games match",
+      style = MaterialTheme.typography.titleMedium,
+      color = palette.textPrimary,
+    )
+    Text(
+      if (favoritesOnly) "Tap the star on any game to pin it here." else "Try a different word or category.",
+      style = MaterialTheme.typography.bodyMedium,
+      color = palette.textSecondary,
+      textAlign = TextAlign.Center,
+    )
+    OutlinedButton(onClick = onClear) { Text("Show all games") }
+  }
+}
+
+/** Slow-drifting light pools behind the hub that parallax against the tilting cards. */
+@Composable
+private fun HubAmbientBackdrop(modifier: Modifier = Modifier) {
+  val palette = LocalArenaPalette.current
+  Canvas(modifier) {
+    val tx = DeviceTilt.x
+    val ty = DeviceTilt.y
+    val w = size.width
+    val h = size.height
+    drawRect(
+      Brush.radialGradient(
+        colors = listOf(palette.p1Accent.copy(alpha = 0.16f), Color.Transparent),
+        center = Offset(w * (0.15f - tx * 0.12f), h * (0.08f + ty * 0.08f)),
+        radius = maxOf(w, h) * 0.5f,
+      )
+    )
+    drawRect(
+      Brush.radialGradient(
+        colors = listOf(palette.p2Accent.copy(alpha = 0.12f), Color.Transparent),
+        center = Offset(w * (0.9f - tx * 0.12f), h * (0.6f + ty * 0.08f)),
+        radius = maxOf(w, h) * 0.5f,
+      )
+    )
+    // Fine perspective floor grid for depth, receding toward a tilt-shifted vanishing point.
+    val vp = Offset(w * (0.5f - tx * 0.18f), h * (0.42f + ty * 0.10f))
+    val lineColor = palette.courtLine.copy(alpha = 0.10f)
+    for (i in -8..8) {
+      drawLine(lineColor, vp, Offset(w * 0.5f + i * w * 0.22f, h * 1.05f), strokeWidth = 1f)
+    }
+    var y = vp.y + 12f
+    var step = 10f
+    while (y < h) {
+      drawLine(lineColor, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
+      step *= 1.32f
+      y += step
     }
   }
 }
@@ -1783,5 +2544,338 @@ private fun FiveCardMontyPreviewBadge(modifier: Modifier = Modifier) {
       drawRect(col, Offset(cx, h * 0.28f), Size(w * 0.13f, h * 0.44f))
     }
     drawCircle(mt.goldAccent, w * 0.06f, Offset(w * 0.505f, h * 0.50f))
+  }
+}
+
+@Composable
+private fun BossBarragePreviewBadge(modifier: Modifier = Modifier) {
+  val bb = BossBarragePaletteId.CYBER_CITADEL
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(bb.arenaTop).border(1.5.dp, bb.bossCore, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(bb.bossArmor, Offset(w * 0.30f, h * 0.42f), Size(w * 0.40f, h * 0.16f))
+    drawCircle(bb.bossCore, w * 0.09f, Offset(w * 0.50f, h * 0.50f))
+    drawCircle(bb.orbColor, w * 0.05f, Offset(w * 0.24f, h * 0.68f))
+    drawCircle(bb.meteorColor, w * 0.05f, Offset(w * 0.74f, h * 0.64f))
+    drawCircle(bb.orbColor, w * 0.05f, Offset(w * 0.34f, h * 0.30f))
+    drawCircle(bb.p1Color, w * 0.09f, Offset(w * 0.50f, h * 0.84f))
+    drawCircle(bb.p2Color, w * 0.09f, Offset(w * 0.50f, h * 0.16f))
+  }
+}
+
+@Composable
+private fun FloorDropPreviewBadge(modifier: Modifier = Modifier) {
+  val fd = FloorDropPaletteId.TEMPLE_LAVA
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(fd.abyssBot).border(1.5.dp, fd.goldAccent, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    val cell = w / 3f
+    for (r in 0..2) {
+      for (c in 0..2) {
+        val col =
+          when {
+            r == 1 && c == 1 -> fd.abyssTop
+            (r + c) == 1 -> fd.tileWarn
+            else -> fd.tileSolid
+          }
+        drawRect(col, Offset(c * cell + 3f, r * cell + 3f), Size(cell - 6f, cell - 6f))
+      }
+    }
+    drawCircle(fd.p1Color, w * 0.10f, Offset(w * 0.18f, h * 0.82f))
+    drawCircle(fd.p2Color, w * 0.10f, Offset(w * 0.82f, h * 0.18f))
+  }
+}
+
+@Composable
+private fun GuitarDuelPreviewBadge(modifier: Modifier = Modifier) {
+  val gd = GuitarDuelPaletteId.ARENA_STAGE
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(gd.neckWood).border(1.5.dp, gd.goldAccent, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    val fretColors = listOf(Color(0xFF22C55E), Color(0xFFEF4444), Color(0xFFFACC15), Color(0xFF38BDF8))
+    val laneW = w / 4f
+    for (i in 0..3) {
+      val cx = laneW * (i + 0.5f)
+      drawLine(gd.fretMetal.copy(alpha = 0.7f), Offset(cx, 0f), Offset(cx, h), 2f)
+      drawCircle(fretColors[i], w * 0.08f, Offset(cx, h * (0.24f + i * 0.14f)))
+    }
+    drawLine(Color.White.copy(alpha = 0.8f), Offset(0f, h * 0.80f), Offset(w, h * 0.80f), 2.5f)
+  }
+}
+
+@Composable
+private fun GateRush3DPreviewBadge(modifier: Modifier = Modifier) {
+  val gr = GateRushPaletteId.SKY_CITADEL
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(gr.skyTop).border(1.5.dp, gr.stickGateColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    // 3D perspective bridge trapezoid
+    val bridge =
+      Path().apply {
+        moveTo(w * 0.34f, h * 0.24f)
+        lineTo(w * 0.66f, h * 0.24f)
+        lineTo(w * 0.90f, h * 0.94f)
+        lineTo(w * 0.10f, h * 0.94f)
+        close()
+      }
+    drawPath(bridge, gr.deckColor)
+    // Left green x2 gate & right red /2 gate
+    drawRect(gr.goodGateColor.copy(alpha = 0.75f), Offset(w * 0.22f, h * 0.32f), Size(w * 0.26f, h * 0.24f))
+    drawRect(gr.badGateColor.copy(alpha = 0.75f), Offset(w * 0.52f, h * 0.32f), Size(w * 0.26f, h * 0.24f))
+    // 3D squad dots
+    drawCircle(gr.p1Color, w * 0.08f, Offset(w * 0.36f, h * 0.78f))
+    drawCircle(gr.p1Color, w * 0.06f, Offset(w * 0.26f, h * 0.84f))
+    drawCircle(gr.stickGateColor, w * 0.06f, Offset(w * 0.45f, h * 0.84f))
+  }
+}
+
+@Composable
+private fun JumpRopePreviewBadge(modifier: Modifier = Modifier) {
+  val jr = JumpRopePaletteId.SCHOOLYARD_BLACKTOP
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(jr.bgBot).border(1.5.dp, jr.ropeColor, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawRect(jr.courtTint, Offset(w * 0.08f, h * 0.68f), Size(w * 0.84f, h * 0.24f))
+    val ropePath =
+      Path().apply {
+        moveTo(w * 0.14f, h * 0.48f)
+        quadraticTo(w * 0.50f, h * 0.14f, w * 0.86f, h * 0.48f)
+      }
+    drawPath(ropePath, jr.ropeColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4f))
+    drawCircle(jr.p1Color, w * 0.10f, Offset(w * 0.36f, h * 0.54f))
+    drawCircle(jr.p2Color, w * 0.10f, Offset(w * 0.64f, h * 0.62f))
+  }
+}
+
+@Composable
+private fun EggHuntPreviewBadge(modifier: Modifier = Modifier) {
+  val eh = EggHuntPaletteId.SPRING_MEADOW
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(eh.meadowTint).border(1.5.dp, eh.goldAccent, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    drawCircle(eh.bushColor, w * 0.22f, Offset(w * 0.20f, h * 0.25f))
+    drawCircle(eh.bushColor, w * 0.20f, Offset(w * 0.80f, h * 0.76f))
+    // Revealed pastel & golden egg
+    drawOval(Color(0xFFF472B6), Offset(w * 0.26f, h * 0.44f), Size(w * 0.18f, h * 0.24f))
+    drawOval(eh.goldAccent, Offset(w * 0.58f, h * 0.26f), Size(w * 0.19f, h * 0.25f))
+    // Proximity radar rings around P1 bunny
+    drawCircle(Color(0xFFF97316).copy(alpha = 0.65f), w * 0.20f, Offset(w * 0.62f, h * 0.68f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5f))
+    drawCircle(eh.p1Color, w * 0.10f, Offset(w * 0.62f, h * 0.68f))
+  }
+}
+
+@Composable
+private fun SkeeballPreviewBadge(modifier: Modifier = Modifier) {
+  val sk = SkeeballPaletteId.BOARDWALK_CLASSIC
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(sk.targetBoard).border(1.5.dp, sk.jackpotGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    // Wooden lower ramp
+    drawRect(sk.laneWood, Offset(w * 0.20f, h * 0.62f), Size(w * 0.60f, h * 0.36f))
+    // Concentric scoring rings (10/20/30/50)
+    drawCircle(sk.ringBorder, w * 0.28f, Offset(w * 0.50f, h * 0.38f), style = Stroke(width = 2.5f))
+    drawCircle(sk.ringBorder, w * 0.19f, Offset(w * 0.50f, h * 0.35f), style = Stroke(width = 2.2f))
+    drawCircle(Color(0xFF0F172A), w * 0.10f, Offset(w * 0.50f, h * 0.32f))
+    drawCircle(sk.jackpotGold, w * 0.10f, Offset(w * 0.50f, h * 0.32f), style = Stroke(width = 2f))
+    // Twin corner 100pt pockets
+    drawCircle(sk.jackpotGold, w * 0.08f, Offset(w * 0.20f, h * 0.20f))
+    drawCircle(sk.jackpotGold, w * 0.08f, Offset(w * 0.80f, h * 0.20f))
+    // Rolling ball
+    drawCircle(sk.p1Color, w * 0.085f, Offset(w * 0.50f, h * 0.80f))
+  }
+}
+
+@Composable
+private fun LawnMowerPreviewBadge(modifier: Modifier = Modifier) {
+  val lm = LawnMowerPaletteId.SUNNY_SUBURB
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(lm.tallGrass).border(1.5.dp, lm.accentGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    // Mowed swaths for P1 & P2
+    drawRect(lm.mowedP1.copy(alpha = 0.72f), Offset(w * 0.12f, h * 0.48f), Size(w * 0.32f, h * 0.44f))
+    drawRect(lm.mowedP2.copy(alpha = 0.72f), Offset(w * 0.56f, h * 0.10f), Size(w * 0.32f, h * 0.44f))
+    // P1 & P2 Mowers
+    drawRect(lm.p1Mower, Offset(w * 0.18f, h * 0.38f), Size(w * 0.20f, h * 0.22f))
+    drawRect(lm.p2Mower, Offset(w * 0.62f, h * 0.46f), Size(w * 0.20f, h * 0.22f))
+    // Turbo fuel can
+    drawCircle(Color(0xFFEF4444), w * 0.08f, Offset(w * 0.50f, h * 0.50f))
+    drawCircle(lm.accentGold, w * 0.08f, Offset(w * 0.50f, h * 0.50f), style = Stroke(width = 1.8f))
+  }
+}
+
+@Composable
+private fun ChessPreviewBadge(modifier: Modifier = Modifier) {
+  val ch = ChessPaletteId.TOURNAMENT_WALNUT
+  Canvas(modifier.clip(RoundedCornerShape(14.dp)).background(ch.frameWood).border(1.5.dp, ch.accentGold, RoundedCornerShape(14.dp))) {
+    val w = size.width; val h = size.height
+    val cell = w / 4f
+    for (r in 0..3) {
+      for (c in 0..3) {
+        drawRect(
+          color = if ((r + c) % 2 == 0) ch.lightSquare else ch.darkSquare,
+          topLeft = Offset(c * cell, r * cell),
+          size = Size(cell + 0.5f, cell + 0.5f),
+        )
+      }
+    }
+    // Stylized White King & Black Crown silhouette
+    drawCircle(ch.whitePieceFill, w * 0.12f, Offset(w * 0.34f, h * 0.66f))
+    drawCircle(ch.whitePieceStroke, w * 0.12f, Offset(w * 0.34f, h * 0.66f), style = Stroke(width = 2.2f))
+    drawCircle(ch.blackPieceFill, w * 0.12f, Offset(w * 0.66f, h * 0.34f))
+    drawCircle(ch.blackPieceStroke, w * 0.12f, Offset(w * 0.66f, h * 0.34f), style = Stroke(width = 2.2f))
+    drawLine(ch.accentGold, Offset(w * 0.34f, h * 0.48f), Offset(w * 0.34f, h * 0.58f), 2.5f)
+    drawLine(ch.accentGold, Offset(w * 0.29f, h * 0.53f), Offset(w * 0.39f, h * 0.53f), 2.5f)
+  }
+}
+
+@Composable
+private fun FlappyPreviewBadge(modifier: Modifier = Modifier) {
+  val fl = FlappyPaletteId.SUNLIT_MEADOW
+  Canvas(
+    modifier
+      .clip(RoundedCornerShape(14.dp))
+      .background(Brush.verticalGradient(listOf(fl.skyTop, fl.skyBot)))
+      .border(1.5.dp, fl.goldAccent, RoundedCornerShape(14.dp)),
+  ) {
+    val w = size.width; val h = size.height
+    // Ground strip
+    drawRect(fl.groundTop, Offset(0f, h * 0.84f), Size(w, h * 0.16f))
+    // Split pipe with Cyan P1 gap (top) and Rose P2 gap (bottom)
+    val px = w * 0.54f
+    val pw = w * 0.22f
+    drawRect(fl.pipeFill, Offset(px, 0f), Size(pw, h * 0.16f))
+    drawRect(fl.pipeFill, Offset(px, h * 0.42f), Size(pw, h * 0.14f))
+    drawRect(fl.pipeFill, Offset(px, h * 0.78f), Size(pw, h * 0.08f))
+    // Color-coded gap rims
+    drawRect(fl.p1Color, Offset(px - 2f, h * 0.14f), Size(pw + 4f, h * 0.04f))
+    drawRect(fl.p1Color, Offset(px - 2f, h * 0.40f), Size(pw + 4f, h * 0.04f))
+    drawRect(fl.p2Color, Offset(px - 2f, h * 0.54f), Size(pw + 4f, h * 0.04f))
+    drawRect(fl.p2Color, Offset(px - 2f, h * 0.76f), Size(pw + 4f, h * 0.04f))
+    // Cyan P1 bird & Rose P2 bird
+    drawCircle(fl.p1Color, w * 0.10f, Offset(w * 0.28f, h * 0.29f))
+    drawCircle(Color.White, w * 0.035f, Offset(w * 0.32f, h * 0.26f))
+    drawCircle(fl.p2Color, w * 0.10f, Offset(w * 0.28f, h * 0.65f))
+    drawCircle(Color.White, w * 0.035f, Offset(w * 0.32f, h * 0.62f))
+  }
+}
+
+@Composable
+private fun CraftBenchPreviewBadge(modifier: Modifier = Modifier) {
+  val cr = CraftPaletteId.OAK_WORKSHOP
+  Canvas(
+    modifier
+      .clip(RoundedCornerShape(14.dp))
+      .background(cr.benchWood)
+      .border(1.5.dp, cr.goldAccent, RoundedCornerShape(14.dp)),
+  ) {
+    val w = size.width; val h = size.height
+    val pad = w * 0.11f
+    val gridW = w - pad * 2f
+    val cell = gridW / 3f
+    // 3x3 Crafting Table grid
+    for (r in 0..2) {
+      for (c in 0..2) {
+        val x = pad + c * cell
+        val y = pad + r * cell
+        drawRect(cr.slotBg, Offset(x + 1.5f, y + 1.5f), Size(cell - 3f, cell - 3f))
+        drawRect(cr.slotBorder, Offset(x + 1.5f, y + 1.5f), Size(cell - 3f, cell - 3f), style = Stroke(width = 1.6f))
+      }
+    }
+    // Diamond Pickaxe pattern inside the 3x3 slots: 3 diamonds across top + 2 sticks down center
+    val diamond = Color(0xFF38BDF8)
+    val stick = Color(0xFF92400E)
+    for (c in 0..2) {
+      val cx = pad + c * cell + cell * 0.5f
+      val cy = pad + cell * 0.5f
+      drawCircle(diamond, cell * 0.28f, Offset(cx, cy))
+      drawCircle(Color(0xFFBAE6FD), cell * 0.12f, Offset(cx - cell * 0.07f, cy - cell * 0.07f))
+    }
+    for (r in 1..2) {
+      val cx = pad + cell + cell * 0.5f
+      val cy = pad + r * cell + cell * 0.5f
+      drawLine(stick, Offset(cx - cell * 0.18f, cy + cell * 0.22f), Offset(cx + cell * 0.18f, cy - cell * 0.22f), strokeWidth = 4.2f)
+    }
+  }
+}
+
+@Composable
+private fun ArcadeHoopsPreviewBadge(modifier: Modifier = Modifier) {
+  val hp = HoopsPaletteId.BOARDWALK_NEON
+  Canvas(
+    modifier
+      .clip(RoundedCornerShape(14.dp))
+      .background(Brush.verticalGradient(listOf(hp.bgTop, hp.bgBot)))
+      .border(1.5.dp, hp.ledAccent, RoundedCornerShape(14.dp)),
+  ) {
+    val w = size.width; val h = size.height
+    // Backboard
+    drawRoundRect(
+      color = Color.White.copy(alpha = 0.20f),
+      topLeft = Offset(w * 0.16f, h * 0.10f),
+      size = Size(w * 0.68f, h * 0.36f),
+      cornerRadius = CornerRadius(6f, 6f),
+    )
+    drawRoundRect(
+      color = Color.White.copy(alpha = 0.85f),
+      topLeft = Offset(w * 0.16f, h * 0.10f),
+      size = Size(w * 0.68f, h * 0.36f),
+      cornerRadius = CornerRadius(6f, 6f),
+      style = Stroke(width = 2f),
+    )
+    // Shooter's square
+    drawRect(hp.rimColor, Offset(w * 0.36f, h * 0.24f), Size(w * 0.28f, h * 0.18f), style = Stroke(width = 1.8f))
+    // Rim & net
+    drawLine(hp.rimColor, Offset(w * 0.30f, h * 0.44f), Offset(w * 0.70f, h * 0.44f), strokeWidth = 3.5f)
+    drawLine(Color.White.copy(alpha = 0.75f), Offset(w * 0.34f, h * 0.45f), Offset(w * 0.42f, h * 0.60f), strokeWidth = 1.4f)
+    drawLine(Color.White.copy(alpha = 0.75f), Offset(w * 0.66f, h * 0.45f), Offset(w * 0.58f, h * 0.60f), strokeWidth = 1.4f)
+    drawLine(Color.White.copy(alpha = 0.75f), Offset(w * 0.50f, h * 0.45f), Offset(w * 0.50f, h * 0.60f), strokeWidth = 1.4f)
+    // Sweeping aim arrow + basketball at bottom
+    drawLine(hp.p1Color, Offset(w * 0.50f, h * 0.78f), Offset(w * 0.64f, h * 0.58f), strokeWidth = 3f)
+    drawCircle(hp.ballOrange, w * 0.12f, Offset(w * 0.50f, h * 0.81f))
+    drawCircle(Color(0xFF431407), w * 0.12f, Offset(w * 0.50f, h * 0.81f), style = Stroke(width = 1.6f))
+  }
+}
+
+@Composable
+private fun CoinPusherPreviewBadge(modifier: Modifier = Modifier) {
+  val cp = CoinPusherPaletteId.BOARDWALK_GOLD
+  Canvas(
+    modifier
+      .clip(RoundedCornerShape(14.dp))
+      .background(Brush.verticalGradient(listOf(cp.cabinetTop, cp.deckSurface)))
+      .border(1.5.dp, cp.coinGold, RoundedCornerShape(14.dp)),
+  ) {
+    val w = size.width; val h = size.height
+    // 3D pusher shelf lip
+    drawRect(cp.shelfMetal, Offset(w * 0.10f, h * 0.14f), Size(w * 0.80f, h * 0.16f))
+    drawRect(cp.shelfLip, Offset(w * 0.10f, h * 0.28f), Size(w * 0.80f, h * 0.08f))
+    // 3D Coin Tower on left
+    for (i in 0..4) {
+      val cy = h * 0.72f - i * (h * 0.07f)
+      drawOval(cp.coinRim, Offset(w * 0.14f, cy + 2f), Size(w * 0.28f, h * 0.15f))
+      drawOval(cp.coinGold, Offset(w * 0.14f, cy), Size(w * 0.28f, h * 0.15f))
+    }
+    // Foil Prize Card on right
+    drawRoundRect(Color(0xFFEF4444), Offset(w * 0.52f, h * 0.48f), Size(w * 0.34f, h * 0.26f), CornerRadius(5f, 5f))
+    drawRoundRect(Color.White, Offset(w * 0.52f, h * 0.48f), Size(w * 0.34f, h * 0.26f), CornerRadius(5f, 5f), style = Stroke(1.8f))
+    // Front gold prize lip
+    drawRect(cp.shelfLip, Offset(0f, h * 0.84f), Size(w, h * 0.16f))
+  }
+}
+
+@Composable
+private fun WhackMolePreviewBadge(modifier: Modifier = Modifier) {
+  val wm = WhackPaletteId.CARNIVAL_MEADOW
+  Canvas(
+    modifier
+      .clip(RoundedCornerShape(14.dp))
+      .background(Brush.verticalGradient(listOf(wm.turfTop, wm.turfBot)))
+      .border(1.5.dp, wm.accentGold, RoundedCornerShape(14.dp)),
+  ) {
+    val w = size.width; val h = size.height
+    // Burrow rim & hole
+    drawOval(wm.holeRim, Offset(w * 0.14f, h * 0.62f), Size(w * 0.72f, h * 0.28f))
+    drawOval(wm.holeDark, Offset(w * 0.20f, h * 0.66f), Size(w * 0.60f, h * 0.20f))
+    // Cute cartoon mole popping up with golden crown!
+    drawRoundRect(wm.moleFur, Offset(w * 0.27f, h * 0.24f), Size(w * 0.46f, h * 0.52f), CornerRadius(w * 0.23f, w * 0.23f))
+    drawCircle(Color.White, w * 0.055f, Offset(w * 0.41f, h * 0.40f))
+    drawCircle(Color.White, w * 0.055f, Offset(w * 0.59f, h * 0.40f))
+    drawCircle(Color.Black, w * 0.028f, Offset(w * 0.41f, h * 0.40f))
+    drawCircle(Color.Black, w * 0.028f, Offset(w * 0.59f, h * 0.40f))
+    drawOval(Color(0xFFF43F5E), Offset(w * 0.43f, h * 0.49f), Size(w * 0.14f, h * 0.08f))
+    // Golden crown
+    drawRect(wm.accentGold, Offset(w * 0.36f, h * 0.15f), Size(w * 0.28f, h * 0.10f))
   }
 }

@@ -8,6 +8,7 @@ import com.example.audio.SoundEngine
 import com.example.data.PreferencesRepository
 import com.example.model.GameMode
 import com.example.model.MatchScreen
+import com.example.model.PlumberArtStyle
 import com.example.model.PlumberDashPaletteId
 import com.example.model.PlumberDashSettings
 import com.example.model.PlumberDashStats
@@ -78,6 +79,17 @@ class PlumberDashViewModel(application: Application) : AndroidViewModel(applicat
 
   fun updateLiveVariant(variant: PlumberWorldVariant) {
     updateSettings(settings.value.copy(variant = variant))
+  }
+
+  fun updateLiveArtStyle(artStyle: PlumberArtStyle) {
+    com.example.ui.hub.HubPreferences.updateSpriteArtStyle(
+      when (artStyle) {
+        PlumberArtStyle.VECTOR_CLASSIC -> com.example.ui.retro.SpriteArtStyle.VECTOR_CLASSIC
+        PlumberArtStyle.PIXEL_8BIT -> com.example.ui.retro.SpriteArtStyle.PIXEL_8BIT
+        PlumberArtStyle.PIXEL_16BIT -> com.example.ui.retro.SpriteArtStyle.PIXEL_16BIT
+      }
+    )
+    updateSettings(settings.value.copy(artStyle = artStyle))
   }
 
   fun openHowToPlay() {

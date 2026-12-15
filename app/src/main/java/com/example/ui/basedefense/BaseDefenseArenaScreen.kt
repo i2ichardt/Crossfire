@@ -49,6 +49,7 @@ import com.example.model.BaseDefensePaletteId
 import com.example.model.BaseDefenseSettings
 import com.example.model.GameMode
 import com.example.model.MatchScreen
+import com.example.ui.retro.RetroArtToggleChip
 import com.example.ui.theme.MonoTabularStyle
 import com.example.ui.theme.ScoreboardDisplayStyle
 
@@ -110,6 +111,11 @@ fun BaseDefenseArenaScreen(
           snapshot = snapshot,
           onArenaTap = onArenaTap,
           modifier = Modifier.aspectRatio(ratio, matchHeightConstraintsFirst = true),
+        )
+
+        RetroArtToggleChip(
+          accent = palette.riftColor,
+          modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
         )
 
         // Side Pause Button

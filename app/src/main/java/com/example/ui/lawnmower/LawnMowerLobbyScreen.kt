@@ -1,0 +1,256 @@
+package com.example.ui.lawnmower
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.model.GameMode
+import com.example.model.LawnMowerPaletteId
+import com.example.model.LawnMowerSettings
+import com.example.model.LawnMowerStats
+import com.example.model.LawnMowerVariant
+import com.example.model.LawnYardLayout
+import com.example.ui.boardgames.OptionSectionCard
+import com.example.ui.boardgames.SelectablePill
+import com.example.ui.components.CpuDifficultySlider
+import com.example.ui.theme.MonoTabularStyle
+import com.example.ui.theme.ScoreboardDisplayStyle
+
+@Composable
+fun LawnMowerLobbyScreen(
+  settings: LawnMowerSettings,
+  stats: LawnMowerStats,
+  onUpdateSettings: (LawnMowerSettings) -> Unit,
+  onLaunchMatch: (GameMode) -> Unit,
+  onBackToPicker: () -> Unit,
+  onOpenHowToPlay: () -> Unit,
+) {
+  val pal = settings.paletteId
+  val isCoop = settings.variant == LawnMowerVariant.COOP_YARD_BLITZ
+
+  Box(
+    modifier =
+      Modifier
+        .fillMaxSize()
+        .background(Brush.verticalGradient(listOf(pal.bgColor, pal.tallGrass)))
+        .windowInsetsPadding(WindowInsets.safeDrawing),
+    contentAlignment = Alignment.TopCenter,
+  ) {
+    LazyColumn(
+      modifier = Modifier.fillMaxSize().widthIn(max = 600.dp),
+      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      item {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+            IconButton(
+              onClick = onBackToPicker,
+              modifier = Modifier.minimumInteractiveComponentSize().testTag("mower_back_btn"),
+            ) {
+              Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to Hub", tint = Color.White)
+            }
+            Column {
+              Text("TURF MOWERS", style = MaterialTheme.typography.headlineMedium, color = pal.accentGold)
+              Text(
+                "Mow the most grass to beat your rival, or team up in Co-Op Blitz to clear the whole yard in time!",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFFE2E8F0),
+              )
+            }
+          }
+          IconButton(
+            onClick = onOpenHowToPlay,
+            modifier = Modifier.minimumInteractiveComponentSize().testTag("mower_help_btn"),
+          ) {
+            Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = "How to Play", tint = Color.White)
+          }
+        }
+      }
+
+      item {
+        Row(
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .clip(RoundedCornerShape(14.dp))
+              .background(Color.Black.copy(alpha = 0.36f))
+              .border(1.dp, pal.accentGold.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+              .padding(horizontal = 14.dp, vertical = 10.dp),
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Text("P1 ${stats.p1Wins} · P2 ${stats.p2Wins} · CPU ${stats.cpuWins}", style = MonoTabularStyle.copy(fontSize = 12.sp), color = pal.p1Mower)
+          Text("CO-OP ${stats.coopClears} · BEST ${stats.bestCoveragePct}%", style = ScoreboardDisplayStyle.copy(fontSize = 14.sp), color = pal.accentGold)
+        }
+      }
+
+      item {
+        OptionSectionCard(title = "GAME MODE & TIME LIMIT", borderColor = pal.accentGold) {
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LawnMowerVariant.entries.forEach { v ->
+              SelectablePill(
+                label = v.displayName.uppercase(),
+                selected = settings.variant == v,
+                accent = pal.accentGold,
+                onClick = { onUpdateSettings(settings.copy(variant = v)) },
+                modifier = Modifier.weight(1f),
+              )
+            }
+          }
+          Text(settings.variant.subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xFFCBD5E1))
+
+          Text("YARD LAYOUT", style = MonoTabularStyle.copy(fontSize = 11.sp), color = Color(0xFF94A3B8))
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LawnYardLayout.entries.forEach { ly ->
+              SelectablePill(
+                label = ly.displayName.uppercase(),
+                selected = settings.layout == ly,
+                accent = pal.mowedCoopLight,
+                onClick = { onUpdateSettings(settings.copy(layout = ly)) },
+                modifier = Modifier.weight(1f),
+              )
+            }
+          }
+
+          Text("TIME LIMIT", style = MonoTabularStyle.copy(fontSize = 11.sp), color = Color(0xFF94A3B8))
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(45, 60, 75).forEach { sec ->
+              SelectablePill(
+                label = "${sec}s",
+                selected = settings.timeLimitSec == sec,
+                accent = pal.p1Mower,
+                onClick = { onUpdateSettings(settings.copy(timeLimitSec = sec)) },
+                modifier = Modifier.weight(1f),
+              )
+            }
+          }
+        }
+      }
+
+      item {
+        OptionSectionCard(title = "YARD THEME & CPU SPEED", borderColor = pal.p2Mower) {
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            LawnMowerPaletteId.entries.forEach { p ->
+              Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(p.mowedCoopLight))
+                SelectablePill(
+                  label = p.displayName.substringBefore(' '),
+                  selected = settings.paletteId == p,
+                  accent = p.accentGold,
+                  onClick = { onUpdateSettings(settings.copy(paletteId = p)) },
+                  modifier = Modifier.weight(1f),
+                )
+              }
+            }
+          }
+          CpuDifficultySlider(
+            difficulty = settings.cpuDifficulty,
+            onSelectDifficulty = { onUpdateSettings(settings.copy(cpuDifficulty = it)) },
+            accentColor = pal.p2Mower,
+            title = if (isCoop) "CPU PARTNER EFFICIENCY" else "CPU RIVAL SPEED",
+            testTagPrefix = "mower",
+          )
+        }
+      }
+
+      item {
+        OptionSectionCard(title = "AUDIO & HAPTICS", borderColor = Color(0xFF38BDF8)) {
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              Icon(
+                if (settings.soundEnabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                contentDescription = null,
+                tint = Color.White,
+              )
+              Text("Mower & Turbo SFX", color = Color.White)
+            }
+            Switch(checked = settings.soundEnabled, onCheckedChange = { onUpdateSettings(settings.copy(soundEnabled = it)) })
+          }
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              Icon(Icons.Filled.Vibration, contentDescription = null, tint = Color.White)
+              Text("Haptic Feedback", color = Color.White)
+            }
+            Switch(checked = settings.hapticsEnabled, onCheckedChange = { onUpdateSettings(settings.copy(hapticsEnabled = it)) })
+          }
+        }
+      }
+
+      item {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Button(
+            onClick = { onLaunchMatch(GameMode.TWO_PLAYER_LOCAL) },
+            colors = ButtonDefaults.buttonColors(containerColor = pal.accentGold, contentColor = Color.Black),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("mower_launch_2p_btn"),
+          ) {
+            Icon(Icons.Filled.People, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(
+              if (isCoop) "2P CO-OP YARD BLITZ" else "2P COMPETITIVE TURF WAR",
+              style = ScoreboardDisplayStyle.copy(fontSize = 15.sp),
+            )
+          }
+          Button(
+            onClick = { onLaunchMatch(GameMode.ONE_PLAYER_CPU) },
+            colors = ButtonDefaults.buttonColors(containerColor = pal.p1Mower, contentColor = Color.Black),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag("mower_launch_1p_btn"),
+          ) {
+            Icon(Icons.Filled.SmartToy, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(
+              if (isCoop) "1P + CPU CO-OP PARTNER" else "1P VS CPU MOWER",
+              style = ScoreboardDisplayStyle.copy(fontSize = 15.sp),
+            )
+          }
+        }
+      }
+    }
+  }
+}
