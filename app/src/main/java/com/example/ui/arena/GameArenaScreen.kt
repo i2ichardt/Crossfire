@@ -49,6 +49,9 @@ import com.example.model.GameMode
 import com.example.model.MatchScreen
 import com.example.model.MatchSettings
 import com.example.model.PlayfieldId
+import com.example.ui.theme.AppStoreGlassCard
+import com.example.ui.theme.AppStoreGlassIconButton
+import com.example.ui.theme.AppStoreStudioBackdrop
 import com.example.ui.theme.LocalArenaPalette
 import com.example.ui.theme.ScoreboardDisplayStyle
 
@@ -69,15 +72,24 @@ fun GameArenaScreen(
 ) {
   val palette = LocalArenaPalette.current
 
-  Box(
-    modifier =
-      Modifier
-        .fillMaxSize()
-        .background(palette.background)
-        .windowInsetsPadding(WindowInsets.safeDrawing)
-        .padding(horizontal = 8.dp, vertical = 4.dp),
-    contentAlignment = Alignment.Center,
-  ) {
+  Box(modifier = Modifier.fillMaxSize()) {
+    AppStoreStudioBackdrop(
+      drawableRes = R.drawable.img_studio_arcade_neon_1797419594813,
+      topTint = palette.background,
+      bottomTint = palette.background,
+      accentGlow = palette.p1Accent,
+      secondaryGlow = palette.p2Accent,
+      imageAlpha = 0.28f,
+    )
+
+    Box(
+      modifier =
+        Modifier
+          .fillMaxSize()
+          .windowInsetsPadding(WindowInsets.safeDrawing)
+          .padding(horizontal = 8.dp, vertical = 4.dp),
+      contentAlignment = Alignment.Center,
+    ) {
     Column(
       modifier = Modifier.fillMaxSize().widthIn(max = 580.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
@@ -127,25 +139,20 @@ fun GameArenaScreen(
         )
 
         // Centered side Pause button
-        Box(
-          modifier =
-            Modifier
-              .align(Alignment.CenterEnd)
-              .testTag("pause_button")
-              .minimumInteractiveComponentSize()
-              .size(48.dp)
-              .clip(CircleShape)
-              .background(palette.surfaceElevated.copy(alpha = 0.90f))
-              .border(1.5.dp, palette.surfaceBorder, CircleShape)
-              .clickable(onClick = onPauseClick),
-          contentAlignment = Alignment.Center,
-        ) {
-          Icon(
-            imageVector = Icons.Filled.Pause,
-            contentDescription = stringResource(R.string.cd_pause_match),
-            tint = palette.textPrimary,
-            modifier = Modifier.size(22.dp),
-          )
+        Box(modifier = Modifier.align(Alignment.CenterEnd)) {
+          AppStoreGlassIconButton(
+            onClick = onPauseClick,
+            surfaceColor = palette.surfaceElevated,
+            borderColor = palette.surfaceBorder,
+            modifier = Modifier.testTag("pause_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Filled.Pause,
+              contentDescription = stringResource(R.string.cd_pause_match),
+              tint = palette.textPrimary,
+              modifier = Modifier.size(22.dp),
+            )
+          }
         }
 
         // Goal Celebration Banner
@@ -155,32 +162,34 @@ fun GameArenaScreen(
             enter = scaleIn() + fadeIn(),
             exit = scaleOut() + fadeOut(),
           ) {
-          val goalByP1 = snapshot.goalCelebration.scoredByP1
-          val goalAccent = if (goalByP1) palette.p1Accent else palette.p2Accent
-          val scorerTitle =
-            if (goalByP1) "PLAYER 1 GOAL!"
-            else if (settings.gameMode == GameMode.TWO_PLAYER_LOCAL) "PLAYER 2 GOAL!"
-            else "CPU GOAL!"
-          Box(
-            modifier =
-              Modifier
-                .graphicsLayer {
+            val goalByP1 = snapshot.goalCelebration.scoredByP1
+            val goalAccent = if (goalByP1) palette.p1Accent else palette.p2Accent
+            val scorerTitle =
+              if (goalByP1) "PLAYER 1 GOAL!"
+              else if (settings.gameMode == GameMode.TWO_PLAYER_LOCAL) "PLAYER 2 GOAL!"
+              else "CPU GOAL!"
+            AppStoreGlassCard(
+              surfaceTop = palette.surfaceElevated,
+              surfaceBottom = palette.background,
+              accentBorder = goalAccent,
+              cornerRadius = 18.dp,
+              borderWidth = 2.dp,
+              elevation = 14.dp,
+              modifier =
+                Modifier.graphicsLayer {
                   if (!goalByP1 && settings.gameMode == GameMode.TWO_PLAYER_LOCAL) {
                     rotationZ = 180f
                   }
-                }
-                .background(palette.background.copy(alpha = 0.92f), RoundedCornerShape(16.dp))
-                .border(2.dp, goalAccent, RoundedCornerShape(16.dp))
-                .padding(horizontal = 24.dp, vertical = 12.dp),
-          ) {
-            Text(
-              text = scorerTitle,
-              style = ScoreboardDisplayStyle.copy(fontSize = 26.sp),
-              color = goalAccent,
-            )
+                },
+            ) {
+              Text(
+                text = scorerTitle,
+                style = ScoreboardDisplayStyle.copy(fontSize = 26.sp),
+                color = goalAccent,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+              )
+            }
           }
-        }
-
         }
 
         // Pre-match Countdown (3 - 2 - 1 - FIRE!)
@@ -190,18 +199,19 @@ fun GameArenaScreen(
             enter = scaleIn() + fadeIn(),
             exit = scaleOut() + fadeOut(),
           ) {
-            Box(
-              modifier =
-                Modifier
-                  .background(palette.background.copy(alpha = 0.88f), RoundedCornerShape(20.dp))
-                  .border(2.dp, palette.p1Accent, RoundedCornerShape(20.dp))
-                  .padding(horizontal = 32.dp, vertical = 16.dp),
-              contentAlignment = Alignment.Center,
+            AppStoreGlassCard(
+              surfaceTop = palette.surfaceElevated,
+              surfaceBottom = palette.background,
+              accentBorder = if (countdownText == "FIRE!") palette.starPuckFill else palette.p1Accent,
+              cornerRadius = 22.dp,
+              borderWidth = 2.dp,
+              elevation = 14.dp,
             ) {
               Text(
                 text = countdownText,
                 style = ScoreboardDisplayStyle.copy(fontSize = 44.sp),
                 color = if (countdownText == "FIRE!") palette.starPuckFill else palette.textPrimary,
+                modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
               )
             }
           }
@@ -224,6 +234,7 @@ fun GameArenaScreen(
         onFireDown = onP1FireDown,
         onFireUp = onP1FireUp,
       )
+    }
     }
   }
 }

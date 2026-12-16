@@ -33,15 +33,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.boardgames.ConnectFourSnapshot
 import com.example.model.BoardGameSettings
 import com.example.model.BoardGameStats
 import com.example.model.GameMode
+import com.example.ui.textures.drawGlossy3DToken
+import com.example.ui.textures.drawStudio3DBevelFrame
+import com.example.ui.theme.AppStoreGlassCard
+import com.example.ui.theme.AppStoreStudioBackdrop
 import com.example.ui.theme.MonoTabularStyle
 
 @Composable
@@ -85,171 +91,219 @@ fun ConnectFourArenaScreen(
     }
   val turnColor = if (snapshot.currentPlayer == 1) palette.p1Color else palette.p2Color
 
-  Box(
-    modifier =
-      Modifier
-        .fillMaxSize()
-        .background(palette.bgColor)
-        .windowInsetsPadding(WindowInsets.safeDrawing),
-    contentAlignment = Alignment.TopCenter,
-  ) {
-    Column(
+  Box(modifier = Modifier.fillMaxSize()) {
+    AppStoreStudioBackdrop(
+      drawableRes = R.drawable.img_studio_lounge_velvet_1797419595742,
+      topTint = palette.bgColor,
+      bottomTint = palette.bgColor,
+      accentGlow = palette.p1Color,
+      secondaryGlow = palette.p2Color,
+      imageAlpha = 0.42f,
+    )
+
+    Box(
       modifier =
         Modifier
           .fillMaxSize()
-          .widthIn(max = 580.dp)
-          .padding(16.dp),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.SpaceBetween,
+          .windowInsetsPadding(WindowInsets.safeDrawing),
+      contentAlignment = Alignment.TopCenter,
     ) {
-      BoardGameTopBar(
-        title = "CONNECT FOUR",
-        p1Label = "P1",
-        p2Label = p2Label,
-        p1Score = snapshot.p1Score,
-        p2Score = snapshot.p2Score,
-        turnText = turnText,
-        turnColor = turnColor,
-        roundText = "ROUND ${snapshot.roundNumber} · FIRST TO ${(settings.targetRounds + 1) / 2}",
-        palette = palette,
-        onPauseClick = onPauseClick,
-      )
-
       Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier =
+          Modifier
+            .fillMaxSize()
+            .widthIn(max = 580.dp)
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween,
       ) {
-        // Column drop header arrows
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
-          horizontalArrangement = Arrangement.SpaceEvenly,
+        BoardGameTopBar(
+          title = "CONNECT FOUR",
+          p1Label = "P1",
+          p2Label = p2Label,
+          p1Score = snapshot.p1Score,
+          p2Score = snapshot.p2Score,
+          turnText = turnText,
+          turnColor = turnColor,
+          roundText = "ROUND ${snapshot.roundNumber} · FIRST TO ${(settings.targetRounds + 1) / 2}",
+          palette = palette,
+          onPauseClick = onPauseClick,
+        )
+
+        Column(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-          for (col in 0 until snapshot.cols) {
-            val canDrop =
-              !isCpuTurn &&
-                snapshot.winCells.isEmpty() &&
-                !snapshot.roundDraw &&
-                snapshot.grid[col] == 0
-            Box(
-              modifier =
-                Modifier
-                  .weight(1f)
-                  .minimumInteractiveComponentSize()
-                  .clip(RoundedCornerShape(10.dp))
-                  .clickable(enabled = canDrop) { onColumnTap(col) }
-                  .testTag("cf4_col_$col"),
-              contentAlignment = Alignment.Center,
-            ) {
-              if (canDrop) {
-                Icon(
-                  imageVector = Icons.Filled.ArrowDropDown,
-                  contentDescription = "Drop disc in column ${col + 1}",
-                  tint = turnColor,
-                  modifier = Modifier.size(30.dp),
+          // Column drop header arrows
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+          ) {
+            for (col in 0 until snapshot.cols) {
+              val canDrop =
+                !isCpuTurn &&
+                  snapshot.winCells.isEmpty() &&
+                  !snapshot.roundDraw &&
+                  snapshot.grid[col] == 0
+              Box(
+                modifier =
+                  Modifier
+                    .weight(1f)
+                    .minimumInteractiveComponentSize()
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(enabled = canDrop) { onColumnTap(col) }
+                    .testTag("cf4_col_$col"),
+                contentAlignment = Alignment.Center,
+              ) {
+                if (canDrop) {
+                  Icon(
+                    imageVector = Icons.Filled.ArrowDropDown,
+                    contentDescription = "Drop disc in column ${col + 1}",
+                    tint = turnColor,
+                    modifier = Modifier.size(32.dp),
+                  )
+                }
+              }
+            }
+          }
+
+          // 7x6 Sculpted 3D Metallic Studio Board Rack
+          AppStoreGlassCard(
+            surfaceTop = palette.boardColor,
+            surfaceBottom = palette.bgColor,
+            accentBorder = palette.lineColor,
+            cornerRadius = 22.dp,
+            borderWidth = 2.dp,
+            elevation = 16.dp,
+            modifier =
+              Modifier
+                .fillMaxWidth()
+                .aspectRatio(7f / 6f),
+          ) {
+            Canvas(modifier = Modifier.fillMaxSize().padding(8.dp)) {
+              val cellW = size.width / snapshot.cols
+              val cellH = size.height / snapshot.rows
+              val r = minOf(cellW, cellH) * 0.40f
+
+              drawStudio3DBevelFrame(
+                topLeft = Offset.Zero,
+                rectSize = Size(size.width, size.height),
+                cornerRadius = 18f,
+                accentColor = palette.lineColor,
+                frameDark = palette.bgColor,
+                frameThickness = 4.5f,
+              )
+              drawRoundRect(
+                brush =
+                  Brush.verticalGradient(
+                    listOf(palette.boardColor, palette.boardColor.copy(alpha = 0.85f), palette.bgColor.copy(alpha = 0.92f)),
+                  ),
+                topLeft = Offset.Zero,
+                size = Size(size.width, size.height),
+                cornerRadius = CornerRadius(18f, 18f),
+              )
+              // Studio top sheen across rack face
+              drawRoundRect(
+                brush =
+                  Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.14f), Color.Transparent),
+                    startY = 0f,
+                    endY = size.height * 0.36f,
+                  ),
+                topLeft = Offset.Zero,
+                size = Size(size.width, size.height * 0.36f),
+                cornerRadius = CornerRadius(18f, 18f),
+              )
+
+              for (row in 0 until snapshot.rows) {
+                for (col in 0 until snapshot.cols) {
+                  val center = Offset(col * cellW + cellW * 0.5f, row * cellH + cellH * 0.5f)
+                  val v = snapshot.grid[row * snapshot.cols + col]
+                  val isWin = (row to col) in snapshot.winCells
+
+                  // Recessed dark 3D slot cutout with beveled rim
+                  drawCircle(
+                    brush =
+                      Brush.radialGradient(
+                        listOf(Color.Black.copy(alpha = 0.78f), palette.bgColor.copy(alpha = 0.96f)),
+                        center = Offset(center.x + r * 0.16f, center.y + r * 0.22f),
+                        radius = r * 1.15f,
+                      ),
+                    radius = r * 1.03f,
+                    center = center,
+                  )
+                  drawCircle(
+                    brush =
+                      Brush.linearGradient(
+                        listOf(Color.Black.copy(alpha = 0.65f), Color.White.copy(alpha = 0.32f)),
+                        start = Offset(center.x - r, center.y - r),
+                        end = Offset(center.x + r, center.y + r),
+                      ),
+                    radius = r * 1.03f,
+                    center = center,
+                    style = Stroke(width = 2.4f),
+                  )
+
+                  if (v != 0) {
+                    val discColor = if (v == 1) palette.p1Color else palette.p2Color
+                    drawGlossy3DToken(
+                      center = center,
+                      radius = r * 0.94f,
+                      baseColor = discColor,
+                      rimColor = Color.White,
+                      isHighlighted = isWin,
+                      highlightGlow = Color(0xFFFACC15),
+                    )
+                    if ((row to col) == snapshot.lastMove && !isWin) {
+                      drawCircle(
+                        color = Color.White.copy(alpha = 0.85f),
+                        radius = r * 0.22f,
+                        center = center,
+                      )
+                    }
+                  }
+                }
+              }
+            }
+
+            // Invisible touch columns spanning full board height for effortless tapping
+            Row(modifier = Modifier.fillMaxSize()) {
+              for (col in 0 until snapshot.cols) {
+                Box(
+                  modifier =
+                    Modifier
+                      .weight(1f)
+                      .fillMaxSize()
+                      .clickable(
+                        enabled =
+                          !isCpuTurn &&
+                            snapshot.winCells.isEmpty() &&
+                            !snapshot.roundDraw &&
+                            snapshot.grid[col] == 0,
+                      ) {
+                        onColumnTap(col)
+                      },
                 )
               }
             }
           }
         }
 
-        // 7x6 Board
-        Box(
-          modifier =
-            Modifier
-              .fillMaxWidth()
-              .aspectRatio(7f / 6f)
-              .clip(RoundedCornerShape(20.dp))
-              .background(palette.boardColor)
-              .border(3.dp, palette.lineColor.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
-              .padding(8.dp),
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+          horizontalArrangement = Arrangement.Center,
+          verticalAlignment = Alignment.CenterVertically,
         ) {
-          Canvas(modifier = Modifier.fillMaxSize()) {
-            val cellW = size.width / snapshot.cols
-            val cellH = size.height / snapshot.rows
-            val r = minOf(cellW, cellH) * 0.39f
-
-            drawRoundRect(
-              color = palette.boardColor,
-              topLeft = Offset.Zero,
-              size = Size(size.width, size.height),
-              cornerRadius = CornerRadius(18f, 18f),
-            )
-
-            for (row in 0 until snapshot.rows) {
-              for (col in 0 until snapshot.cols) {
-                val center = Offset(col * cellW + cellW * 0.5f, row * cellH + cellH * 0.5f)
-                val v = snapshot.grid[row * snapshot.cols + col]
-                val discColor =
-                  when (v) {
-                    1 -> palette.p1Color
-                    2 -> palette.p2Color
-                    else -> palette.bgColor.copy(alpha = 0.92f)
-                  }
-                drawCircle(color = discColor, radius = r, center = center)
-                if (v != 0) {
-                  drawCircle(
-                    color = Color.White.copy(alpha = 0.25f),
-                    radius = r * 0.72f,
-                    center = Offset(center.x - r * 0.1f, center.y - r * 0.1f),
-                    style = Stroke(width = 2.5f),
-                  )
-                }
-                if ((row to col) == snapshot.lastMove) {
-                  drawCircle(
-                    color = Color.White.copy(alpha = 0.65f),
-                    radius = r * 0.28f,
-                    center = center,
-                  )
-                }
-                if ((row to col) in snapshot.winCells) {
-                  drawCircle(
-                    color = Color.White,
-                    radius = r * 1.06f,
-                    center = center,
-                    style = Stroke(width = 5f),
-                  )
-                }
-              }
-            }
-          }
-
-          // Invisible touch columns spanning full board height for effortless tapping
-          Row(modifier = Modifier.fillMaxSize()) {
-            for (col in 0 until snapshot.cols) {
-              Box(
-                modifier =
-                  Modifier
-                    .weight(1f)
-                    .fillMaxSize()
-                    .clickable(
-                      enabled =
-                        !isCpuTurn &&
-                          snapshot.winCells.isEmpty() &&
-                          !snapshot.roundDraw &&
-                          snapshot.grid[col] == 0,
-                    ) {
-                      onColumnTap(col)
-                    },
-              )
-            }
-          }
+          Box(Modifier.size(10.dp).clip(CircleShape).background(turnColor))
+          Spacer(Modifier.size(8.dp))
+          Text(
+            text =
+              if (isCpuTurn) "CPU is picking a column..."
+              else "Tap any column to drop your disc",
+            style = MonoTabularStyle.copy(fontSize = 12.sp),
+            color = Color(0xFFCBD5E1),
+          )
         }
-      }
-
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(turnColor))
-        Spacer(Modifier.size(8.dp))
-        Text(
-          text =
-            if (isCpuTurn) "CPU is picking a column..."
-            else "Tap any column to drop your disc",
-          style = MonoTabularStyle.copy(fontSize = 12.sp),
-          color = Color(0xFF94A3B8),
-        )
       }
     }
   }

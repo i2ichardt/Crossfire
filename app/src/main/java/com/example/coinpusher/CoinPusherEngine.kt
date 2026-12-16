@@ -664,7 +664,10 @@ class CoinPusherEngine {
       resolveTowerAndCardPushes(cab)
     }
 
-    // 3. Collect items pushed over Front Prize Edge (y >= FRONT_EDGE_Y) or lost to Side Gutters
+    // 3. Collect items pushed over Front Prize Edge (y >= FRONT_EDGE_Y) or lost to Side Gutters.
+    // Defer collection callbacks until after iteration completes so spawning bonus tokens
+    // into cab.coins / cab.towers / cab.cards never triggers ConcurrentModificationException.
+    val collectedCoins = ArrayList<MutableCoin>(4)
     val cIter = cab.coins.iterator()
     while (cIter.hasNext()) {
       val c = cIter.next()
@@ -675,26 +678,37 @@ class CoinPusherEngine {
       }
       if (c.y >= FRONT_EDGE_Y) {
         cIter.remove()
-        onCoinCollected(cab, c, events)
+        collectedCoins.add(c)
       }
     }
+    for (c in collectedCoins) {
+      onCoinCollected(cab, c, events)
+    }
 
+    val toppledTowers = ArrayList<MutableTower>(2)
     val tIter = cab.towers.iterator()
     while (tIter.hasNext()) {
       val t = tIter.next()
       if (t.y >= FRONT_EDGE_Y - 0.01f) {
         tIter.remove()
-        onTowerToppled(cab, t, events)
+        toppledTowers.add(t)
       }
     }
+    for (t in toppledTowers) {
+      onTowerToppled(cab, t, events)
+    }
 
+    val collectedCards = ArrayList<MutableCard>(2)
     val cardIter = cab.cards.iterator()
     while (cardIter.hasNext()) {
       val card = cardIter.next()
       if (card.y >= FRONT_EDGE_Y - 0.01f) {
         cardIter.remove()
-        onCardCollected(cab, card, events)
+        collectedCards.add(card)
       }
+    }
+    for (card in collectedCards) {
+      onCardCollected(cab, card, events)
     }
 
     // 4. Update popups & sparks

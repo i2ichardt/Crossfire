@@ -125,9 +125,25 @@ fun DrawScope.drawPbrTiledSurface(
       drawRect(
         brush =
           Brush.radialGradient(
-            colors = listOf(Color.White.copy(alpha = keyLightStrength), Color.Transparent),
+            colors = listOf(Color.White.copy(alpha = (keyLightStrength * 1.18f).coerceAtMost(0.42f)), Color.Transparent),
             center = keyCenter,
-            radius = maxOf(rectSize.width, rectSize.height) * 0.72f,
+            radius = maxOf(rectSize.width, rectSize.height) * 0.74f,
+          ),
+        topLeft = topLeft,
+        size = rectSize,
+      )
+      // Subtle Apple Arcade diagonal studio clear-coat sheen
+      drawRect(
+        brush =
+          Brush.linearGradient(
+            colors =
+              listOf(
+                Color.White.copy(alpha = (keyLightStrength * 0.34f).coerceAtMost(0.14f)),
+                Color.Transparent,
+                Color.White.copy(alpha = (keyLightStrength * 0.16f).coerceAtMost(0.08f)),
+              ),
+            start = topLeft,
+            end = Offset(topLeft.x + rectSize.width * 0.85f, topLeft.y + rectSize.height * 0.85f),
           ),
         topLeft = topLeft,
         size = rectSize,
@@ -256,41 +272,61 @@ fun DrawScope.drawPbrSphere(
 
   // Soft Fresnel rim arc along edge + crisp primary studio specular highlight
   drawCircle(
-    color = rimColor.copy(alpha = if (metallic) 0.48f else 0.26f),
+    brush =
+      Brush.linearGradient(
+        colors =
+          listOf(
+            Color.White.copy(alpha = if (metallic) 0.72f else 0.46f),
+            rimColor.copy(alpha = if (metallic) 0.42f else 0.18f),
+            Color.Black.copy(alpha = 0.25f),
+          ),
+        start = Offset(center.x - radius, center.y - radius),
+        end = Offset(center.x + radius, center.y + radius),
+      ),
     radius = radius - 0.8f,
     center = center,
-    style = Stroke(width = (radius * 0.11f).coerceIn(1.2f, 3.2f)),
+    style = Stroke(width = (radius * 0.12f).coerceIn(1.3f, 3.6f)),
   )
   // Bounce light on the side facing away from the key, for a rounder form.
   drawCircle(
     brush =
       Brush.radialGradient(
-        colors = listOf(rimBounce.copy(alpha = if (metallic) 0.38f else 0.22f), Color.Transparent),
+        colors = listOf(rimBounce.copy(alpha = if (metallic) 0.48f else 0.28f), Color.Transparent),
         center = Offset(center.x - radius * lx * 1.6f, center.y - radius * ly * 1.6f),
-        radius = radius * 0.7f,
+        radius = radius * 0.74f,
       ),
     radius = radius,
     center = center,
   )
-  // Soft clear-coat lobe + crisp specular pinpoint, both tracking the scene light.
+  // Soft clear-coat lobe + glossy studio dome reflection + crisp specular pinpoint
   drawCircle(
     brush =
       Brush.radialGradient(
-        colors = listOf(Color.White.copy(alpha = if (metallic) 0.55f else 0.34f), Color.Transparent),
-        center = Offset(center.x + radius * lx * 0.82f, center.y + radius * ly * 0.88f),
-        radius = radius * 0.46f,
+        colors = listOf(Color.White.copy(alpha = if (metallic) 0.68f else 0.44f), Color.Transparent),
+        center = Offset(center.x + radius * lx * 0.80f, center.y + radius * ly * 0.86f),
+        radius = radius * 0.50f,
       ),
-    radius = radius * 0.46f,
-    center = Offset(center.x + radius * lx * 0.82f, center.y + radius * ly * 0.88f),
+    radius = radius * 0.50f,
+    center = Offset(center.x + radius * lx * 0.80f, center.y + radius * ly * 0.86f),
+  )
+  drawOval(
+    brush =
+      Brush.verticalGradient(
+        colors = listOf(Color.White.copy(alpha = if (metallic) 0.52f else 0.34f), Color.Transparent),
+        startY = center.y - radius * 0.88f,
+        endY = center.y - radius * 0.10f,
+      ),
+    topLeft = Offset(center.x - radius * 0.52f, center.y - radius * 0.86f),
+    size = Size(radius * 1.04f, radius * 0.54f),
   )
   drawCircle(
-    color = Color.White.copy(alpha = if (metallic) 0.92f else 0.78f),
-    radius = radius * 0.16f,
+    color = Color.White.copy(alpha = if (metallic) 0.96f else 0.84f),
+    radius = radius * 0.17f,
     center = Offset(center.x + radius * lx, center.y + radius * ly * 1.06f),
   )
   drawCircle(
-    color = Color.White.copy(alpha = if (metallic) 0.55f else 0.35f),
-    radius = radius * 0.06f,
+    color = Color.White.copy(alpha = if (metallic) 0.62f else 0.40f),
+    radius = radius * 0.07f,
     center = Offset(center.x - radius * lx * 0.95f, center.y - radius * ly * 0.95f),
   )
 }
@@ -333,19 +369,29 @@ fun DrawScope.drawPbrBeveledBlock(
     aoVignetteStrength = 0.22f,
   )
 
-  // Chamfered 3D top/left highlight bevel + bottom/right dark lip
+  // Chamfered 3D top/left highlight bevel + bottom/right dark lip + crisp studio hairline
   drawRoundRect(
     brush =
       Brush.linearGradient(
-        colors = listOf(bevelHighlight, Color.Transparent, Color.Black.copy(alpha = 0.42f)),
+        colors = listOf(bevelHighlight, Color.White.copy(alpha = 0.14f), Color.Black.copy(alpha = 0.46f)),
         start = Offset(topLeft.x + rectSize.width * (0.5f + SceneLight.dirX * 1.47f), topLeft.y + rectSize.height * (0.5f + SceneLight.dirY * 1.47f)),
         end = Offset(topLeft.x + rectSize.width * (0.5f - SceneLight.dirX * 1.47f), topLeft.y + rectSize.height * (0.5f - SceneLight.dirY * 1.47f)),
       ),
     topLeft = topLeft,
     size = rectSize,
     cornerRadius = cr,
-    style = Stroke(width = 2.6f),
+    style = Stroke(width = 2.8f),
   )
+  if (rectSize.width > 16f && rectSize.height > 10f) {
+    val inset = (cornerRadius * 0.55f).coerceAtMost(rectSize.width * 0.25f)
+    drawLine(
+      color = Color.White.copy(alpha = 0.36f),
+      start = Offset(topLeft.x + inset, topLeft.y + 1.5f),
+      end = Offset(topLeft.x + rectSize.width - inset, topLeft.y + 1.5f),
+      strokeWidth = 1.4f,
+      cap = StrokeCap.Round,
+    )
+  }
 }
 
 /**
@@ -566,7 +612,7 @@ fun DrawScope.drawPbrPlayingCard(
   drawRoundRect(
     brush =
       Brush.linearGradient(
-        colors = listOf(lerp(borderAccent, Color.White, 0.35f), borderAccent, lerp(borderAccent, Color.Black, 0.3f)),
+        colors = listOf(lerp(borderAccent, Color.White, 0.48f), borderAccent, lerp(borderAccent, Color.Black, 0.28f), lerp(borderAccent, Color.White, 0.24f)),
         start = topLeft,
         end = Offset(topLeft.x + rectSize.width, topLeft.y + rectSize.height),
       ),
@@ -576,3 +622,132 @@ fun DrawScope.drawPbrPlayingCard(
     style = Stroke(width = borderWidth),
   )
 }
+
+/**
+ * Draws a luxury 3D Apple Arcade cabinet/board bezel frame with cast shadow, metallic rim sheen,
+ * and recessed inner ambient occlusion for game boards and arcade playfields.
+ */
+fun DrawScope.drawStudio3DBevelFrame(
+  topLeft: Offset,
+  rectSize: Size,
+  cornerRadius: Float = 20f,
+  accentColor: Color = Color(0xFFFACC15),
+  frameDark: Color = Color(0xFF0F172A),
+  frameThickness: Float = 6f,
+) {
+  if (rectSize.width <= 4f || rectSize.height <= 4f) return
+  val cr = CornerRadius(cornerRadius, cornerRadius)
+  val hi = lerp(accentColor, Color.White, 0.52f)
+  val lo = lerp(accentColor, Color.Black, 0.42f)
+
+  // Ground drop shadow
+  drawRoundRect(
+    color = Color.Black.copy(alpha = 0.48f),
+    topLeft = topLeft + Offset(0f, 6f),
+    size = rectSize,
+    cornerRadius = cr,
+  )
+  // Dark outer casing rim
+  drawRoundRect(
+    color = frameDark,
+    topLeft = topLeft,
+    size = rectSize,
+    cornerRadius = cr,
+    style = Stroke(width = frameThickness + 2.5f),
+  )
+  // Brushed metallic bevel stroke
+  drawRoundRect(
+    brush =
+      Brush.linearGradient(
+        colors = listOf(hi.copy(alpha = 0.85f), accentColor.copy(alpha = 0.65f), lo.copy(alpha = 0.72f), hi.copy(alpha = 0.58f)),
+        start = topLeft,
+        end = Offset(topLeft.x + rectSize.width, topLeft.y + rectSize.height),
+      ),
+    topLeft = topLeft,
+    size = rectSize,
+    cornerRadius = cr,
+    style = Stroke(width = frameThickness),
+  )
+  // Top edge studio specular highlight
+  val inset = (cornerRadius * 0.7f).coerceAtMost(rectSize.width * 0.25f)
+  drawLine(
+    brush =
+      Brush.horizontalGradient(
+        colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.62f), Color.Transparent),
+        startX = topLeft.x + inset,
+        endX = topLeft.x + rectSize.width - inset,
+      ),
+    start = Offset(topLeft.x + inset, topLeft.y + 1.5f),
+    end = Offset(topLeft.x + rectSize.width - inset, topLeft.y + 1.5f),
+    strokeWidth = 2f,
+    cap = StrokeCap.Round,
+  )
+}
+
+/**
+ * Renders a sculpted 3D glossy game piece/token (Connect Four disc, board token, arcade coin)
+ * with cast shadow, milled rim bevel, embossed center well, crescent studio reflection, and optional glow.
+ */
+fun DrawScope.drawGlossy3DToken(
+  center: Offset,
+  radius: Float,
+  baseColor: Color,
+  rimColor: Color = Color.White,
+  isHighlighted: Boolean = false,
+  highlightGlow: Color = Color(0xFFFACC15),
+) {
+  if (radius <= 1f) return
+  if (isHighlighted) {
+    drawCircle(
+      brush =
+        Brush.radialGradient(
+          colors = listOf(highlightGlow.copy(alpha = 0.58f), Color.Transparent),
+          center = center,
+          radius = radius * 1.48f,
+        ),
+      radius = radius * 1.48f,
+      center = center,
+    )
+  }
+  drawPbrSphere(
+    center = center,
+    radius = radius,
+    baseColor = baseColor,
+    metallic = false,
+    showShadow = true,
+    rimColor = rimColor,
+  )
+  // Recessed embossed inner coin dish ring
+  val innerR = radius * 0.66f
+  drawCircle(
+    brush =
+      Brush.linearGradient(
+        colors = listOf(Color.Black.copy(alpha = 0.34f), Color.White.copy(alpha = 0.36f)),
+        start = Offset(center.x - innerR, center.y - innerR),
+        end = Offset(center.x + innerR, center.y + innerR),
+      ),
+    radius = innerR,
+    center = center,
+    style = Stroke(width = (radius * 0.11f).coerceIn(1.8f, 4.2f)),
+  )
+  // Subtle inner dome gloss
+  drawOval(
+    brush =
+      Brush.verticalGradient(
+        colors = listOf(Color.White.copy(alpha = 0.32f), Color.Transparent),
+        startY = center.y - innerR * 0.85f,
+        endY = center.y,
+      ),
+    topLeft = Offset(center.x - innerR * 0.62f, center.y - innerR * 0.82f),
+    size = Size(innerR * 1.24f, innerR * 0.62f),
+  )
+  if (isHighlighted) {
+    drawCircle(
+      color = lerp(highlightGlow, Color.White, 0.35f),
+      radius = radius * 0.96f,
+      center = center,
+      style = Stroke(width = (radius * 0.12f).coerceIn(2.2f, 4.5f)),
+    )
+  }
+}
+

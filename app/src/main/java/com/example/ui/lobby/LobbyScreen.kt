@@ -68,6 +68,11 @@ import com.example.model.MatchSettings
 import com.example.model.PlayfieldId
 import com.example.model.PuckSetup
 import com.example.ui.components.PlayfieldThumbnail
+import com.example.ui.theme.AppStoreGlassCard
+import com.example.ui.theme.AppStoreGlassIconButton
+import com.example.ui.theme.AppStoreGlossyButton
+import com.example.ui.theme.AppStoreHeroCard
+import com.example.ui.theme.AppStoreStudioBackdrop
 import com.example.ui.theme.ArenaPalette
 import com.example.ui.theme.LocalArenaPalette
 import com.example.ui.theme.MonoTabularStyle
@@ -89,38 +94,36 @@ fun LobbyScreen(
   val palette = LocalArenaPalette.current
 
   Box(
-    modifier =
-      Modifier
-        .fillMaxSize()
-        .background(
-          Brush.verticalGradient(
-            colors = listOf(palette.background, palette.surface, palette.background)
-          )
-        )
-        .windowInsetsPadding(WindowInsets.safeDrawing),
+    modifier = Modifier.fillMaxSize(),
     contentAlignment = Alignment.TopCenter,
   ) {
+    AppStoreStudioBackdrop(
+      drawableRes = R.drawable.img_studio_arcade_neon_1797419594813,
+      topTint = palette.background,
+      bottomTint = palette.surface,
+      accentGlow = palette.p1Accent,
+      secondaryGlow = palette.p2Accent,
+      imageAlpha = 0.56f,
+    )
+
     LazyColumn(
-      modifier = Modifier.fillMaxSize().widthIn(max = 600.dp),
+      modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize().widthIn(max = 600.dp),
       contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      // 1. Arcade Header
+      // 1. Arcade Header + Hero Card
       item {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+          ) {
+            AppStoreGlassIconButton(
               onClick = onBackToPicker,
-              modifier =
-                Modifier
-                  .testTag("crossfire_back_to_picker")
-                  .minimumInteractiveComponentSize()
-                  .background(palette.surfaceElevated, CircleShape)
-                  .border(1.dp, palette.surfaceBorder, CircleShape),
+              surfaceColor = palette.surfaceElevated,
+              borderColor = palette.p1Accent,
+              modifier = Modifier.testTag("crossfire_back_to_picker"),
             ) {
               Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -128,38 +131,40 @@ fun LobbyScreen(
                 tint = palette.p1Accent,
               )
             }
-            Spacer(Modifier.width(10.dp))
-            CrossfireEmblem(palette = palette, modifier = Modifier.size(40.dp))
-            Spacer(Modifier.width(10.dp))
-            Column {
+
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+              CrossfireEmblem(palette = palette, modifier = Modifier.size(28.dp))
               Text(
-                text = "CROSSFIRE DUEL",
-                style = MaterialTheme.typography.headlineLarge,
-                color = palette.textPrimary,
+                text = "120HZ TABLETOP ARENA",
+                style = MonoTabularStyle.copy(fontSize = 11.sp, letterSpacing = 1.4.sp),
+                color = palette.p1Accent,
               )
-              Text(
-                text = "120Hz Tabletop Arcade",
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.textSecondary,
+            }
+
+            AppStoreGlassIconButton(
+              onClick = onOpenHowToPlay,
+              surfaceColor = palette.surfaceElevated,
+              borderColor = palette.p1Accent,
+              modifier = Modifier.testTag("how_to_play_button"),
+            ) {
+              Icon(
+                imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+                contentDescription = stringResource(R.string.cd_how_to_play),
+                tint = palette.p1Accent,
               )
             }
           }
 
-          IconButton(
-            onClick = onOpenHowToPlay,
-            modifier =
-              Modifier
-                .testTag("how_to_play_button")
-                .minimumInteractiveComponentSize()
-                .background(palette.surfaceElevated, CircleShape)
-                .border(1.dp, palette.surfaceBorder, CircleShape),
-          ) {
-            Icon(
-              imageVector = Icons.AutoMirrored.Filled.HelpOutline,
-              contentDescription = stringResource(R.string.cd_how_to_play),
-              tint = palette.p1Accent,
-            )
-          }
+          AppStoreHeroCard(
+            backdropRes = R.drawable.img_studio_arcade_neon_1797419594813,
+            editionLabel = "FLAGSHIP DUEL 3D",
+            title = "CROSSFIRE DUEL",
+            subtitle = "120HZ TABLETOP ARCADE · RAPID-FIRE PUCK CLASH",
+            accentColor = palette.p1Accent,
+            bottomScrimColor = palette.background,
+            height = 154.dp,
+            trailingBadge = { CrossfireEmblem(palette = palette, modifier = Modifier.size(44.dp)) },
+          )
         }
       }
 
@@ -174,24 +179,15 @@ fun LobbyScreen(
         Spacer(Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
           // 1P vs CPU Card
-          Box(
-            modifier =
-              Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(
-                  Brush.linearGradient(
-                    colors = listOf(palette.surfaceElevated, palette.surface)
-                  )
-                )
-                .border(
-                  width = 1.8.dp,
-                  color = palette.p1Accent.copy(alpha = 0.7f),
-                  shape = RoundedCornerShape(18.dp),
-                )
-                .padding(16.dp)
+          AppStoreGlassCard(
+            surfaceTop = palette.surfaceElevated,
+            surfaceBottom = palette.surface,
+            accentBorder = palette.p1Accent,
+            cornerRadius = 20.dp,
+            borderWidth = 1.6.dp,
+            modifier = Modifier.fillMaxWidth(),
           ) {
-            Column {
+            Column(modifier = Modifier.padding(16.dp)) {
               Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -237,49 +233,33 @@ fun LobbyScreen(
 
               Spacer(Modifier.height(12.dp))
 
-              Button(
+              AppStoreGlossyButton(
                 onClick = { onLaunchMatch(GameMode.ONE_PLAYER_CPU) },
-                modifier =
-                  Modifier
-                    .fillMaxWidth()
-                    .minimumInteractiveComponentSize()
-                    .testTag("launch_1p_button"),
-                colors =
-                  ButtonDefaults.buttonColors(
-                    containerColor = palette.p1Accent,
-                    contentColor = palette.background,
-                  ),
-                shape = RoundedCornerShape(12.dp),
+                accentColor = palette.p1Accent,
+                height = 54.dp,
+                modifier = Modifier.fillMaxWidth().testTag("launch_1p_button"),
               ) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = palette.background)
                 Spacer(Modifier.width(8.dp))
                 Text(
                   text = "PLAY VS CPU (${settings.cpuDifficulty.displayName.uppercase()})",
                   style = MaterialTheme.typography.labelLarge,
+                  color = palette.background,
                 )
               }
             }
           }
 
           // 2P Local Duel Card
-          Box(
-            modifier =
-              Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(
-                  Brush.linearGradient(
-                    colors = listOf(palette.surfaceElevated, palette.surface)
-                  )
-                )
-                .border(
-                  width = 1.8.dp,
-                  color = palette.p2Accent.copy(alpha = 0.7f),
-                  shape = RoundedCornerShape(18.dp),
-                )
-                .padding(16.dp)
+          AppStoreGlassCard(
+            surfaceTop = palette.surfaceElevated,
+            surfaceBottom = palette.surface,
+            accentBorder = palette.p2Accent,
+            cornerRadius = 20.dp,
+            borderWidth = 1.6.dp,
+            modifier = Modifier.fillMaxWidth(),
           ) {
-            Column {
+            Column(modifier = Modifier.padding(16.dp)) {
               Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -315,25 +295,18 @@ fun LobbyScreen(
 
               Spacer(Modifier.height(12.dp))
 
-              Button(
+              AppStoreGlossyButton(
                 onClick = { onLaunchMatch(GameMode.TWO_PLAYER_LOCAL) },
-                modifier =
-                  Modifier
-                    .fillMaxWidth()
-                    .minimumInteractiveComponentSize()
-                    .testTag("launch_2p_button"),
-                colors =
-                  ButtonDefaults.buttonColors(
-                    containerColor = palette.p2Accent,
-                    contentColor = palette.background,
-                  ),
-                shape = RoundedCornerShape(12.dp),
+                accentColor = palette.p2Accent,
+                height = 54.dp,
+                modifier = Modifier.fillMaxWidth().testTag("launch_2p_button"),
               ) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = palette.background)
                 Spacer(Modifier.width(8.dp))
                 Text(
                   text = "PLAY 2P LOCAL",
                   style = MaterialTheme.typography.labelLarge,
+                  color = palette.background,
                 )
               }
             }
@@ -591,20 +564,22 @@ private fun SectionHeader(title: String, palette: ArenaPalette) {
 
 @Composable
 private fun LifetimeStatsStrip(stats: LifetimeStats, palette: ArenaPalette) {
-  Row(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .clip(RoundedCornerShape(14.dp))
-        .background(palette.surface.copy(alpha = 0.85f))
-        .border(1.dp, palette.surfaceBorder, RoundedCornerShape(14.dp))
-        .padding(horizontal = 12.dp, vertical = 10.dp),
-    horizontalArrangement = Arrangement.SpaceEvenly,
+  AppStoreGlassCard(
+    surfaceTop = palette.surfaceElevated,
+    surfaceBottom = palette.surface,
+    accentBorder = palette.p1Accent,
+    cornerRadius = 18.dp,
+    modifier = Modifier.fillMaxWidth(),
   ) {
-    StatCell("P1 WINS", stats.p1Wins, palette.p1Accent, palette)
-    StatCell("P2 WINS", stats.p2Wins, palette.p2Accent, palette)
-    StatCell("CPU WINS", stats.cpuWins, palette.starPuckFill, palette)
-    StatCell("MATCHES", stats.totalMatches, palette.textPrimary, palette)
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+      horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+      StatCell("P1 WINS", stats.p1Wins, palette.p1Accent, palette)
+      StatCell("P2 WINS", stats.p2Wins, palette.p2Accent, palette)
+      StatCell("CPU WINS", stats.cpuWins, palette.starPuckFill, palette)
+      StatCell("MATCHES", stats.totalMatches, palette.textPrimary, palette)
+    }
   }
 }
 

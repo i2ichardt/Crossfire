@@ -63,6 +63,10 @@ enum class ArcadeGame {
   ARCADE_HOOPS,
   COIN_PUSHER,
   WHACK_A_MOLE,
+  HANGMAN,
+  WHEEL_OF_FORTUNE,
+  ASTEROIDS,
+  BALLOON_ARCHERY,
 }
 
 enum class CombatMapId(

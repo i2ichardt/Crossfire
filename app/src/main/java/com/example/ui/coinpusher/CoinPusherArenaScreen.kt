@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.coinpusher.CoinPusherCabinetState
 import com.example.coinpusher.CoinPusherEngine
 import com.example.coinpusher.CoinPusherSnapshot
@@ -67,6 +68,9 @@ import com.example.model.CoinPusherPaletteId
 import com.example.model.CoinPusherSettings
 import com.example.model.CoinPusherVariant
 import com.example.model.GameMode
+import com.example.ui.theme.AppStoreGlassIconButton
+import com.example.ui.theme.AppStoreGlossyButton
+import com.example.ui.theme.AppStoreStudioBackdrop
 import com.example.ui.theme.MonoTabularStyle
 import kotlin.math.PI
 import kotlin.math.ceil
@@ -84,64 +88,74 @@ fun CoinPusherArenaScreen(
   val isTwoPlayer = settings.gameMode == GameMode.TWO_PLAYER_LOCAL
   val oppLabel = if (isTwoPlayer) "P2" else "CPU"
 
-  Column(
-    modifier =
-      Modifier
-        .fillMaxSize()
-        .background(Brush.verticalGradient(listOf(pal.cabinetTop, pal.cabinetBot)))
-        .windowInsetsPadding(WindowInsets.safeDrawing),
-  ) {
-    // Top Cabinet: P2 (rotated 180° in 2P Local so P2 plays upright!) or CPU spectator view
-    Box(
-      modifier =
-        Modifier
-          .weight(if (isTwoPlayer) 1f else 0.78f)
-          .fillMaxWidth()
-          .graphicsLayer { rotationZ = if (isTwoPlayer) 180f else 0f },
-    ) {
-      CoinPusher3DCabinetPanel(
-        cabinet = snapshot.p2,
-        suits = snapshot.activeSetSuits,
-        variant = settings.variant,
-        towerTarget = snapshot.towerWinTarget,
-        palette = pal,
-        playerLabel = oppLabel,
-        accentColor = pal.p2Color,
-        isInteractive = isTwoPlayer,
-        dropTag = "pusher_p2_drop_button",
-        megaTag = "pusher_p2_mega_button",
-        onDrop = { x, mega -> onDropCoin(false, x, mega) },
-      )
-    }
-
-    // Center Arcade Scoreboard + Shot Clock + Pause
-    PusherCenterBar(
-      snapshot = snapshot,
-      palette = pal,
-      oppLabel = oppLabel,
-      onPauseClick = onPauseClick,
+  Box(modifier = Modifier.fillMaxSize()) {
+    AppStoreStudioBackdrop(
+      drawableRes = R.drawable.img_studio_arcade_neon_1797419594813,
+      topTint = pal.cabinetTop,
+      bottomTint = pal.cabinetBot,
+      accentGlow = pal.ledAccent,
+      secondaryGlow = pal.p1Color,
+      imageAlpha = 0.30f,
     )
 
-    // Bottom Cabinet: P1 upright
-    Box(
+    Column(
       modifier =
         Modifier
-          .weight(1f)
-          .fillMaxWidth(),
+          .fillMaxSize()
+          .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-      CoinPusher3DCabinetPanel(
-        cabinet = snapshot.p1,
-        suits = snapshot.activeSetSuits,
-        variant = settings.variant,
-        towerTarget = snapshot.towerWinTarget,
+      // Top Cabinet: P2 (rotated 180° in 2P Local so P2 plays upright!) or CPU spectator view
+      Box(
+        modifier =
+          Modifier
+            .weight(if (isTwoPlayer) 1f else 0.78f)
+            .fillMaxWidth()
+            .graphicsLayer { rotationZ = if (isTwoPlayer) 180f else 0f },
+      ) {
+        CoinPusher3DCabinetPanel(
+          cabinet = snapshot.p2,
+          suits = snapshot.activeSetSuits,
+          variant = settings.variant,
+          towerTarget = snapshot.towerWinTarget,
+          palette = pal,
+          playerLabel = oppLabel,
+          accentColor = pal.p2Color,
+          isInteractive = isTwoPlayer,
+          dropTag = "pusher_p2_drop_button",
+          megaTag = "pusher_p2_mega_button",
+          onDrop = { x, mega -> onDropCoin(false, x, mega) },
+        )
+      }
+
+      // Center Arcade Scoreboard + Shot Clock + Pause
+      PusherCenterBar(
+        snapshot = snapshot,
         palette = pal,
-        playerLabel = "P1",
-        accentColor = pal.p1Color,
-        isInteractive = true,
-        dropTag = "pusher_p1_drop_button",
-        megaTag = "pusher_p1_mega_button",
-        onDrop = { x, mega -> onDropCoin(true, x, mega) },
+        oppLabel = oppLabel,
+        onPauseClick = onPauseClick,
       )
+
+      // Bottom Cabinet: P1 upright
+      Box(
+        modifier =
+          Modifier
+            .weight(1f)
+            .fillMaxWidth(),
+      ) {
+        CoinPusher3DCabinetPanel(
+          cabinet = snapshot.p1,
+          suits = snapshot.activeSetSuits,
+          variant = settings.variant,
+          towerTarget = snapshot.towerWinTarget,
+          palette = pal,
+          playerLabel = "P1",
+          accentColor = pal.p1Color,
+          isInteractive = true,
+          dropTag = "pusher_p1_drop_button",
+          megaTag = "pusher_p1_mega_button",
+          onDrop = { x, mega -> onDropCoin(true, x, mega) },
+        )
+      }
     }
   }
 }
@@ -160,25 +174,36 @@ private fun PusherCenterBar(
     modifier =
       Modifier
         .fillMaxWidth()
-        .background(Color(0xFF0A0D16))
-        .border(1.dp, clockColor.copy(alpha = 0.45f))
-        .padding(horizontal = 12.dp, vertical = 5.dp),
+        .background(
+          Brush.verticalGradient(
+            listOf(Color(0xFF12182B).copy(alpha = 0.90f), Color(0xFF070A14).copy(alpha = 0.94f)),
+          ),
+        )
+        .border(
+          1.2.dp,
+          Brush.horizontalGradient(
+            listOf(palette.p1Color.copy(alpha = 0.55f), clockColor.copy(alpha = 0.72f), palette.p2Color.copy(alpha = 0.55f)),
+          ),
+          RoundedCornerShape(0.dp),
+        )
+        .padding(horizontal = 12.dp, vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
       Box(
         Modifier
-          .clip(RoundedCornerShape(6.dp))
-          .background(palette.p1Color.copy(alpha = 0.22f))
-          .padding(horizontal = 6.dp, vertical = 2.dp),
+          .clip(RoundedCornerShape(8.dp))
+          .background(palette.p1Color.copy(alpha = 0.24f))
+          .border(1.dp, palette.p1Color.copy(alpha = 0.65f), RoundedCornerShape(8.dp))
+          .padding(horizontal = 7.dp, vertical = 2.dp),
       ) {
         Text("P1", color = palette.p1Color, fontWeight = FontWeight.Black, fontSize = 11.sp)
       }
       Text(
         text = "${snapshot.p1.score}",
         style = MonoTabularStyle.copy(fontSize = 20.sp, fontWeight = FontWeight.Black),
-        color = palette.p1Color,
+        color = Color.White,
       )
     }
 
@@ -186,10 +211,12 @@ private fun PusherCenterBar(
       Box(
         modifier =
           Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFF151926))
-            .border(1.5.dp, clockColor.copy(alpha = 0.75f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 12.dp, vertical = 2.dp),
+            .clip(RoundedCornerShape(10.dp))
+            .background(
+              Brush.verticalGradient(listOf(Color(0xFF1E263D), Color(0xFF0E1322))),
+            )
+            .border(1.5.dp, clockColor.copy(alpha = 0.85f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 3.dp),
       ) {
         Text(
           text = "${secLeft}s",
@@ -197,17 +224,13 @@ private fun PusherCenterBar(
           color = clockColor,
         )
       }
-      IconButton(
+      AppStoreGlassIconButton(
         onClick = onPauseClick,
-        modifier =
-          Modifier
-            .minimumInteractiveComponentSize()
-            .size(34.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.12f))
-            .testTag("pusher_pause_button"),
+        surfaceColor = Color(0xFF151C30),
+        borderColor = clockColor,
+        modifier = Modifier.testTag("pusher_pause_button"),
       ) {
-        Icon(Icons.Default.Pause, contentDescription = "Pause game", tint = Color.White, modifier = Modifier.size(18.dp))
+        Icon(Icons.Default.Pause, contentDescription = "Pause game", tint = Color.White, modifier = Modifier.size(20.dp))
       }
     }
 
@@ -215,13 +238,14 @@ private fun PusherCenterBar(
       Text(
         text = "${snapshot.p2.score}",
         style = MonoTabularStyle.copy(fontSize = 20.sp, fontWeight = FontWeight.Black),
-        color = palette.p2Color,
+        color = Color.White,
       )
       Box(
         Modifier
-          .clip(RoundedCornerShape(6.dp))
-          .background(palette.p2Color.copy(alpha = 0.22f))
-          .padding(horizontal = 6.dp, vertical = 2.dp),
+          .clip(RoundedCornerShape(8.dp))
+          .background(palette.p2Color.copy(alpha = 0.24f))
+          .border(1.dp, palette.p2Color.copy(alpha = 0.65f), RoundedCornerShape(8.dp))
+          .padding(horizontal = 7.dp, vertical = 2.dp),
       ) {
         Text(oppLabel, color = palette.p2Color, fontWeight = FontWeight.Black, fontSize = 11.sp)
       }
@@ -353,35 +377,39 @@ private fun CoinPusher3DCabinetPanel(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Button(
+        AppStoreGlossyButton(
           onClick = { onDrop(cabinet.lastDropX, false) },
+          accentColor = palette.coinGold,
           enabled = cabinet.coinReserve > 0,
-          modifier = Modifier.weight(1.4f).height(44.dp).testTag(dropTag),
-          shape = RoundedCornerShape(12.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = palette.coinGold, contentColor = Color.Black),
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+          cornerRadius = 14.dp,
+          height = 48.dp,
+          contentPadding = PaddingValues(horizontal = 10.dp),
+          modifier = Modifier.weight(1.4f).testTag(dropTag),
         ) {
-          Icon(Icons.Default.MonetizationOn, contentDescription = null, modifier = Modifier.size(18.dp))
+          Icon(Icons.Default.MonetizationOn, contentDescription = null, tint = Color(0xFF1A1000), modifier = Modifier.size(18.dp))
           Spacer(Modifier.width(6.dp))
-          Text("TAP DECK OR DROP", fontWeight = FontWeight.Black, fontSize = 12.sp)
+          Text("TAP DECK OR DROP", color = Color(0xFF1A1000), fontWeight = FontWeight.Black, fontSize = 12.sp)
         }
 
-        Button(
+        AppStoreGlossyButton(
           onClick = { onDrop(cabinet.lastDropX, true) },
+          accentColor = if (cabinet.megaReady) accentColor else Color(0xFF334155),
           enabled = cabinet.megaReady,
-          modifier = Modifier.weight(1f).height(44.dp).testTag(megaTag),
-          shape = RoundedCornerShape(12.dp),
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = if (cabinet.megaReady) accentColor else Color.White.copy(alpha = 0.14f),
-              contentColor = if (cabinet.megaReady) Color.Black else Color.White.copy(alpha = 0.65f),
-            ),
-          contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+          cornerRadius = 14.dp,
+          height = 48.dp,
+          contentPadding = PaddingValues(horizontal = 8.dp),
+          modifier = Modifier.weight(1f).testTag(megaTag),
         ) {
-          Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(17.dp))
+          Icon(
+            Icons.Default.Bolt,
+            contentDescription = null,
+            tint = if (cabinet.megaReady) Color.Black else Color.White.copy(alpha = 0.72f),
+            modifier = Modifier.size(17.dp),
+          )
           Spacer(Modifier.width(4.dp))
           Text(
             text = if (cabinet.megaReady) "MEGA COIN!" else "MEGA ${cabinet.megaCharge}/5",
+            color = if (cabinet.megaReady) Color.Black else Color.White.copy(alpha = 0.78f),
             fontWeight = FontWeight.Black,
             fontSize = 12.sp,
           )
@@ -428,10 +456,21 @@ private fun DrawScope.draw3DCoinPusherCabinet(
 ) {
   val w = size.width
   val h = size.height
+  if (w <= 1f || h <= 1f) return
   val shelfZ = 0.095f
 
-  // 1. Cabinet Interior Dark Backdrop + Side Reflective Walls
+  // 1. Cabinet Interior Dark Backdrop + Volumetric Overhead Studio Spotlight + Side Reflective Walls
   drawRect(Brush.verticalGradient(listOf(palette.cabinetTop, palette.cabinetBot)), size = size)
+  drawCircle(
+    brush =
+      Brush.radialGradient(
+        colors = listOf(palette.ledAccent.copy(alpha = 0.22f), accentColor.copy(alpha = 0.08f), Color.Transparent),
+        center = Offset(w * 0.5f, h * 0.16f),
+        radius = w * 0.68f,
+      ),
+    radius = w * 0.68f,
+    center = Offset(w * 0.5f, h * 0.16f),
+  )
 
   val backL = project3D(w, h, 0.05f, 0.14f, 0f)
   val backR = project3D(w, h, 0.95f, 0.14f, 0f)
@@ -440,7 +479,7 @@ private fun DrawScope.draw3DCoinPusherCabinet(
   val topWallL = project3D(w, h, 0.05f, 0.14f, 0.24f)
   val topWallR = project3D(w, h, 0.95f, 0.14f, 0.24f)
 
-  // Back vertical arcade mirror wall
+  // Back vertical arcade mirror wall with subtle studio sheen
   val backWallPath =
     Path().apply {
       moveTo(topWallL.x, topWallL.y)
@@ -451,10 +490,13 @@ private fun DrawScope.draw3DCoinPusherCabinet(
     }
   drawPath(
     backWallPath,
-    brush = Brush.verticalGradient(listOf(palette.cabinetTop.copy(alpha = 0.95f), palette.deckSurface.copy(alpha = 0.85f))),
+    brush =
+      Brush.verticalGradient(
+        listOf(palette.cabinetTop.copy(alpha = 0.96f), palette.deckSurface.copy(alpha = 0.88f)),
+      ),
   )
 
-  // Left & right angled 3D cabinet inner walls
+  // Left & right angled 3D cabinet inner walls + Glowing LED Marquee Side Strips!
   val leftWallPath =
     Path().apply {
       moveTo(topWallL.x, topWallL.y)
@@ -463,7 +505,9 @@ private fun DrawScope.draw3DCoinPusherCabinet(
       lineTo(frontL.x - w * 0.04f, frontL.y - h * 0.14f)
       close()
     }
-  drawPath(leftWallPath, color = Color.White.copy(alpha = 0.05f))
+  drawPath(leftWallPath, brush = Brush.verticalGradient(listOf(accentColor.copy(alpha = 0.16f), Color.White.copy(alpha = 0.04f))))
+  drawLine(accentColor.copy(alpha = 0.40f), Offset(topWallL.x, topWallL.y), Offset(frontL.x - w * 0.03f, frontL.y - h * 0.12f), 5.5f)
+  drawLine(Color.White.copy(alpha = 0.72f), Offset(topWallL.x, topWallL.y), Offset(frontL.x - w * 0.03f, frontL.y - h * 0.12f), 1.6f)
 
   val rightWallPath =
     Path().apply {
@@ -473,7 +517,9 @@ private fun DrawScope.draw3DCoinPusherCabinet(
       lineTo(frontR.x + w * 0.04f, frontR.y - h * 0.14f)
       close()
     }
-  drawPath(rightWallPath, color = Color.White.copy(alpha = 0.05f))
+  drawPath(rightWallPath, brush = Brush.verticalGradient(listOf(palette.ledAccent.copy(alpha = 0.16f), Color.White.copy(alpha = 0.04f))))
+  drawLine(palette.ledAccent.copy(alpha = 0.40f), Offset(topWallR.x, topWallR.y), Offset(frontR.x + w * 0.03f, frontR.y - h * 0.12f), 5.5f)
+  drawLine(Color.White.copy(alpha = 0.72f), Offset(topWallR.x, topWallR.y), Offset(frontR.x + w * 0.03f, frontR.y - h * 0.12f), 1.6f)
 
   // 2. Sweeping 3D BONUS GATE on the back glass panel!
   val gateCenter = project3D(w, h, cabinet.bonusGateX, 0.16f, 0.15f)
@@ -595,7 +641,7 @@ private fun DrawScope.draw3DCoinPusherCabinet(
     }
   drawPath(shadowPath, color = Color.Black.copy(alpha = 0.36f))
 
-  // Pusher Shelf Top Brushed-Metal Surface
+  // Pusher Shelf Top Brushed-Chrome Surface with Studio Specular Sheen
   val shelfTopPath =
     Path().apply {
       moveTo(shBackTopL.x, shBackTopL.y)
@@ -606,10 +652,15 @@ private fun DrawScope.draw3DCoinPusherCabinet(
     }
   drawPath(
     shelfTopPath,
-    brush = Brush.verticalGradient(listOf(palette.shelfMetal.copy(alpha = 0.72f), palette.shelfMetal)),
+    brush =
+      Brush.linearGradient(
+        colors = listOf(palette.shelfMetal.copy(alpha = 0.72f), Color.White.copy(alpha = 0.28f), palette.shelfMetal),
+        start = Offset(shBackTopL.x, shBackTopL.y),
+        end = Offset(shFrontTopR.x, shFrontTopR.y),
+      ),
   )
 
-  // Pusher Shelf 3D Vertical Front Bumper Face
+  // Pusher Shelf 3D Vertical Front Bumper Face + Chrome Specular Lip
   val shelfFrontPath =
     Path().apply {
       moveTo(shFrontTopL.x, shFrontTopL.y)
@@ -620,9 +671,13 @@ private fun DrawScope.draw3DCoinPusherCabinet(
     }
   drawPath(
     shelfFrontPath,
-    brush = Brush.verticalGradient(listOf(palette.shelfLip, palette.shelfLip.copy(alpha = 0.55f))),
+    brush =
+      Brush.verticalGradient(
+        listOf(Color.White.copy(alpha = 0.45f), palette.shelfLip, palette.shelfLip.copy(alpha = 0.48f)),
+      ),
   )
-  drawLine(Color.White.copy(alpha = 0.85f), Offset(shFrontTopL.x, shFrontTopL.y), Offset(shFrontTopR.x, shFrontTopR.y), 2.4f)
+  drawLine(accentColor.copy(alpha = 0.45f), Offset(shFrontTopL.x, shFrontTopL.y), Offset(shFrontTopR.x, shFrontTopR.y), 5.0f)
+  drawLine(Color.White.copy(alpha = 0.92f), Offset(shFrontTopL.x, shFrontTopL.y), Offset(shFrontTopR.x, shFrontTopR.y), 2.2f)
 
   // 5. Draw Shelf Coins (sorted back-to-front by worldY, elevated at z = shelfZ or falling from chute!)
   val shelfCoins = cabinet.coins.filter { it.onShelf }.sortedBy { it.y }
@@ -661,11 +716,12 @@ private fun DrawScope.draw3DCoinPusherCabinet(
 
   for (pop in cabinet.popups) {
     val p = project3D(w, h, pop.x, pop.y, 0.14f)
+    val popAlpha = pop.life.coerceIn(0f, 1f)
     val col = if (pop.isGold) palette.coinGold else Color.White
     textPaint.textSize = (h * 0.062f).coerceIn(18f, 30f)
-    textPaint.color = Color.Black.copy(alpha = pop.life * 0.85f).toArgb()
+    textPaint.color = Color.Black.copy(alpha = popAlpha * 0.85f).toArgb()
     drawContext.canvas.nativeCanvas.drawText(pop.text, p.x + 2f, p.y + 2f, textPaint)
-    textPaint.color = col.copy(alpha = pop.life).toArgb()
+    textPaint.color = col.copy(alpha = popAlpha).toArgb()
     drawContext.canvas.nativeCanvas.drawText(pop.text, p.x, p.y, textPaint)
   }
 
@@ -686,8 +742,8 @@ private fun DrawScope.draw3DCoin(
   textPaint: Paint,
 ) {
   val p = project3D(w, h, coin.x, coin.y, worldZ)
-  val rx = coin.radius * w * 0.90f * p.scale
-  val ry = rx * 0.56f
+  val rx = (coin.radius * w * 0.90f * p.scale).coerceAtLeast(1.5f)
+  val ry = (rx * 0.56f).coerceAtLeast(1f)
   val thickness = (rx * 0.30f).coerceIn(3f, 9f)
 
   val (topColor, rimColor, label) =
@@ -699,39 +755,71 @@ private fun DrawScope.draw3DCoin(
       PusherTokenKind.COIN_SHOWER -> Triple(Color(0xFFE879F9), Color(0xFF86198F), "RAIN")
     }
 
+  // Special token radiant studio aura
+  if (coin.kind != PusherTokenKind.STANDARD) {
+    drawOval(
+      brush =
+        Brush.radialGradient(
+          colors = listOf(topColor.copy(alpha = 0.42f), Color.Transparent),
+          center = Offset(p.x, p.y),
+          radius = rx * 1.65f,
+        ),
+      topLeft = Offset(p.x - rx * 1.45f, p.y - ry * 1.45f),
+      size = Size(rx * 2.9f, ry * 2.9f),
+    )
+  }
+
   // Soft 3D contact shadow on deck beneath coin
   drawOval(
-    color = Color.Black.copy(alpha = 0.28f),
-    topLeft = Offset(p.x - rx * 0.95f, p.y - ry * 0.5f + thickness + 2f),
-    size = Size(rx * 1.9f, ry * 1.7f),
+    color = Color.Black.copy(alpha = 0.34f),
+    topLeft = Offset(p.x - rx * 0.96f, p.y - ry * 0.5f + thickness + 2.5f),
+    size = Size(rx * 1.92f, ry * 1.72f),
   )
 
-  // Extruded 3D Cylindrical Rim Side Wall
+  // Extruded 3D Cylindrical Metallic Rim Side Wall with brushed reflection
+  val rimBrush =
+    Brush.horizontalGradient(
+      colors = listOf(rimColor.copy(alpha = 0.85f), topColor, rimColor, rimColor.copy(alpha = 0.72f)),
+      startX = p.x - rx,
+      endX = p.x + rx,
+    )
   drawOval(
-    color = rimColor,
+    brush = rimBrush,
     topLeft = Offset(p.x - rx, p.y - ry + thickness),
     size = Size(rx * 2f, ry * 2f),
   )
   drawRect(
-    color = rimColor,
+    brush = rimBrush,
     topLeft = Offset(p.x - rx, p.y),
     size = Size(rx * 2f, thickness),
   )
 
-  // Top Metallic Coin Face
+  // Top Metallic Coin Face with Studio Key-Light
   drawOval(
     brush =
       Brush.radialGradient(
-        colors = listOf(Color.White.copy(alpha = 0.65f), topColor, rimColor),
-        center = Offset(p.x - rx * 0.28f, p.y - ry * 0.28f),
-        radius = rx * 1.45f,
+        colors = listOf(Color.White.copy(alpha = 0.85f), topColor, rimColor),
+        center = Offset(p.x - rx * 0.30f, p.y - ry * 0.32f),
+        radius = rx * 1.48f,
       ),
     topLeft = Offset(p.x - rx, p.y - ry),
     size = Size(rx * 2f, ry * 2f),
   )
-  // Inner Embossed Ring
+  // Glossy clear-coat top specular dome
   drawOval(
-    color = rimColor.copy(alpha = 0.65f),
+    color = Color.White.copy(alpha = 0.34f),
+    topLeft = Offset(p.x - rx * 0.56f, p.y - ry * 0.72f),
+    size = Size(rx * 0.88f, ry * 0.48f),
+  )
+  // Crisp outer rim & inner embossed ring
+  drawOval(
+    color = Color.White.copy(alpha = 0.55f),
+    topLeft = Offset(p.x - rx, p.y - ry),
+    size = Size(rx * 2f, ry * 2f),
+    style = Stroke(width = 1.1f),
+  )
+  drawOval(
+    color = rimColor.copy(alpha = 0.68f),
     topLeft = Offset(p.x - rx * 0.72f, p.y - ry * 0.72f),
     size = Size(rx * 1.44f, ry * 1.44f),
     style = Stroke(width = 1.4f),
@@ -752,20 +840,20 @@ private fun DrawScope.draw3DCoinTower(
   textPaint: Paint,
 ) {
   val baseP = project3D(w, h, tower.x, tower.y, 0f)
-  val rx = tower.radius * w * 0.90f * baseP.scale
-  val ry = rx * 0.56f
+  val rx = (tower.radius * w * 0.90f * baseP.scale).coerceAtLeast(2f)
+  val ry = (rx * 0.56f).coerceAtLeast(1.2f)
   val layerStepPx = (rx * 0.24f).coerceIn(3.5f, 7.5f)
   val tiltRad = tower.tiltDeg * (PI / 180.0)
   val leanPerLayer = sin(tiltRad).toFloat() * layerStepPx * 1.15f
 
   // Shadow under tower base
   drawOval(
-    color = Color.Black.copy(alpha = 0.42f),
-    topLeft = Offset(baseP.x - rx * 1.15f, baseP.y - ry * 0.6f + 4f),
-    size = Size(rx * 2.3f, ry * 2.0f),
+    color = Color.Black.copy(alpha = 0.46f),
+    topLeft = Offset(baseP.x - rx * 1.18f, baseP.y - ry * 0.6f + 4.5f),
+    size = Size(rx * 2.36f, ry * 2.05f),
   )
 
-  // Stack 3D cylindrical coins vertically bottom-to-top!
+  // Stack 3D cylindrical metallic coins vertically bottom-to-top!
   var topCx = baseP.x
   var topCy = baseP.y
   for (layer in 0 until tower.stackHeight) {
@@ -777,18 +865,46 @@ private fun DrawScope.draw3DCoinTower(
     val topCol = if (isEven) palette.coinGold else Color(0xFFFEF08A)
     val rimCol = if (isEven) palette.coinRim else Color(0xFFD97706)
 
-    drawOval(rimCol, Offset(cx - rx, cy - ry + layerStepPx * 0.85f), Size(rx * 2f, ry * 2f))
-    drawOval(topCol, Offset(cx - rx, cy - ry), Size(rx * 2f, ry * 2f))
-    drawOval(rimCol.copy(alpha = 0.55f), Offset(cx - rx, cy - ry), Size(rx * 2f, ry * 2f), style = Stroke(1.3f))
+    drawOval(
+      brush =
+        Brush.horizontalGradient(
+          listOf(rimCol.copy(alpha = 0.85f), topCol, rimCol),
+          startX = cx - rx,
+          endX = cx + rx,
+        ),
+      topLeft = Offset(cx - rx, cy - ry + layerStepPx * 0.85f),
+      size = Size(rx * 2f, ry * 2f),
+    )
+    drawOval(
+      brush =
+        Brush.radialGradient(
+          listOf(Color.White.copy(alpha = 0.72f), topCol, rimCol),
+          center = Offset(cx - rx * 0.28f, cy - ry * 0.28f),
+          radius = rx * 1.4f,
+        ),
+      topLeft = Offset(cx - rx, cy - ry),
+      size = Size(rx * 2f, ry * 2f),
+    )
+    drawOval(Color.White.copy(alpha = 0.42f), Offset(cx - rx, cy - ry), Size(rx * 2f, ry * 2f), style = Stroke(1.1f))
   }
 
-  // Crown Height Badge ("×6") floating on top of the 3D tower!
-  val badgeR = (rx * 0.62f).coerceIn(11f, 18f)
-  drawCircle(Color(0xFF0F172A), badgeR, Offset(topCx, topCy - badgeR * 0.45f))
-  drawCircle(palette.coinGold, badgeR, Offset(topCx, topCy - badgeR * 0.45f), style = Stroke(2f))
+  // Glossy Crown Height Badge ("×6") floating on top of the 3D tower!
+  val badgeR = (rx * 0.64f).coerceIn(11f, 18f)
+  val badgeCenter = Offset(topCx, topCy - badgeR * 0.45f)
+  drawCircle(
+    brush =
+      Brush.radialGradient(
+        listOf(Color(0xFF1E293B), Color(0xFF070B14)),
+        center = Offset(badgeCenter.x - badgeR * 0.25f, badgeCenter.y - badgeR * 0.3f),
+        radius = badgeR * 1.2f,
+      ),
+    radius = badgeR,
+    center = badgeCenter,
+  )
+  drawCircle(palette.coinGold, badgeR, badgeCenter, style = Stroke(2.2f))
   textPaint.textSize = (badgeR * 1.05f).coerceIn(11f, 17f)
   textPaint.color = palette.coinGold.toArgb()
-  drawContext.canvas.nativeCanvas.drawText("×${tower.stackHeight}", topCx, topCy - badgeR * 0.45f + textPaint.textSize * 0.35f, textPaint)
+  drawContext.canvas.nativeCanvas.drawText("×${tower.stackHeight}", topCx, badgeCenter.y + textPaint.textSize * 0.35f, textPaint)
 }
 
 private fun DrawScope.draw3DPrizeCard(
@@ -812,7 +928,7 @@ private fun DrawScope.draw3DPrizeCard(
   val hh = cardH * 0.5f
 
   // 3D Extruded Card Drop Shadow & Thickness Edge
-  val thickness = 4.5f * p.scale
+  val thickness = 5.0f * p.scale
   val edgePath =
     Path().apply {
       val c1 = rotPt(-hw, -hh, thickness)
@@ -821,9 +937,9 @@ private fun DrawScope.draw3DPrizeCard(
       val c4 = rotPt(-hw, hh, thickness)
       moveTo(c1.x, c1.y); lineTo(c2.x, c2.y); lineTo(c3.x, c3.y); lineTo(c4.x, c4.y); close()
     }
-  drawPath(edgePath, color = Color.Black.copy(alpha = 0.55f))
+  drawPath(edgePath, color = Color.Black.copy(alpha = 0.58f))
 
-  // Foil Card Top Face
+  // Iridescent Holographic Foil Card Top Face
   val facePath =
     Path().apply {
       val c1 = rotPt(-hw, -hh)
@@ -834,12 +950,20 @@ private fun DrawScope.draw3DPrizeCard(
     }
   drawPath(
     facePath,
-    brush = Brush.linearGradient(listOf(Color(0xFF1E293B), suitColor.copy(alpha = 0.85f), Color(0xFF0F172A))),
+    brush =
+      Brush.linearGradient(
+        colors = listOf(Color(0xFF1E293B), suitColor, Color.White.copy(alpha = 0.55f), suitColor.copy(alpha = 0.85f), Color(0xFF0F172A)),
+        start = rotPt(-hw, -hh),
+        end = rotPt(hw, hh),
+      ),
   )
-  drawPath(facePath, color = Color.White.copy(alpha = 0.90f), style = Stroke(width = 2.2f))
+  // Golden holographic foil rim
+  drawPath(facePath, color = Color(0xFFFDE68A), style = Stroke(width = 2.4f))
 
-  // Foil Emblem Label
+  // Foil Emblem Label with crisp shadow
   textPaint.textSize = (cardW * 0.25f).coerceIn(11f, 18f)
+  textPaint.color = Color.Black.copy(alpha = 0.65f).toArgb()
+  drawContext.canvas.nativeCanvas.drawText(card.suit.shortTag, p.x + 1.2f, p.y + textPaint.textSize * 0.34f + 1.2f, textPaint)
   textPaint.color = Color.White.toArgb()
   drawContext.canvas.nativeCanvas.drawText(card.suit.shortTag, p.x, p.y + textPaint.textSize * 0.34f, textPaint)
 }

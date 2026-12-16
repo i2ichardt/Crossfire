@@ -28,6 +28,7 @@ import com.example.engine.Puck
 import com.example.model.GoalGuardWidth
 import com.example.model.PuckShape
 import com.example.ui.textures.drawPbrSphere
+import com.example.ui.textures.drawStudio3DBevelFrame
 import com.example.ui.theme.ArenaPalette
 import kotlin.math.PI
 import kotlin.math.cos
@@ -60,9 +61,22 @@ fun ArenaCanvas(
     fun sx(nx: Float) = originX + nx * unit + shakeX
     fun sy(ny: Float) = originY + ny * unit + shakeY
 
-    // 1. Outer Chassis & Sloped Return Gutters
+    // 1. Outer Metallic 3D Chassis & Sloped Return Gutters
+    drawStudio3DBevelFrame(
+      topLeft = Offset(originX, originY),
+      rectSize = Size(boardW, boardH),
+      cornerRadius = 14f,
+      accentColor = palette.railHighlight,
+      frameDark = palette.background,
+      frameThickness = 4.5f,
+    )
     drawRoundRect(
-      color = palette.railOuter,
+      brush =
+        Brush.verticalGradient(
+          listOf(palette.railOuter, palette.background, palette.railOuter),
+          startY = originY,
+          endY = originY + boardH,
+        ),
       topLeft = Offset(originX, originY),
       size = Size(boardW, boardH),
       cornerRadius = CornerRadius(14f, 14f),
@@ -133,26 +147,58 @@ fun ArenaCanvas(
         drawRect(color = palette.courtTint)
       }
 
-      // Court markings: center line & center faceoff circle
+      // Studio overhead spotlight bloom & court markings
       val centerY = sy(ArenaGeometry.CENTER_Y)
+      drawCircle(
+        brush =
+          Brush.radialGradient(
+            colors = listOf(Color.White.copy(alpha = 0.09f), Color.Transparent),
+            center = Offset(sx(ArenaGeometry.CENTER_X), centerY),
+            radius = boardW * 0.52f,
+          ),
+        radius = boardW * 0.52f,
+        center = Offset(sx(ArenaGeometry.CENTER_X), centerY),
+      )
       drawLine(
-        color = palette.courtLine.copy(alpha = 0.55f),
+        color = palette.courtLine.copy(alpha = 0.62f),
         start = Offset(sx(ArenaGeometry.COURT_LEFT), centerY),
         end = Offset(sx(ArenaGeometry.COURT_RIGHT), centerY),
-        strokeWidth = 2.2f,
+        strokeWidth = 2.4f,
       )
       drawCircle(
-        color = palette.courtLine.copy(alpha = 0.55f),
+        color = palette.courtLine.copy(alpha = 0.62f),
         radius = 0.145f * unit,
         center = Offset(sx(ArenaGeometry.CENTER_X), centerY),
-        style = Stroke(width = 2.2f),
+        style = Stroke(width = 2.4f),
       )
       drawCircle(
-        color = palette.courtLine.copy(alpha = 0.25f),
-        radius = 0.015f * unit,
+        color = palette.courtLine.copy(alpha = 0.30f),
+        radius = 0.016f * unit,
         center = Offset(sx(ArenaGeometry.CENTER_X), centerY),
       )
     }
+
+    // Studio neon goal-mouth radial blooms
+    drawCircle(
+      brush =
+        Brush.radialGradient(
+          colors = listOf(palette.p2Accent.copy(alpha = 0.30f), Color.Transparent),
+          center = Offset(sx(ArenaGeometry.CENTER_X), sy(ArenaGeometry.TOP_GOAL_Y)),
+          radius = goalGuardWidth.halfMouthWidth * unit * 1.45f,
+        ),
+      radius = goalGuardWidth.halfMouthWidth * unit * 1.45f,
+      center = Offset(sx(ArenaGeometry.CENTER_X), sy(ArenaGeometry.TOP_GOAL_Y)),
+    )
+    drawCircle(
+      brush =
+        Brush.radialGradient(
+          colors = listOf(palette.p1Accent.copy(alpha = 0.30f), Color.Transparent),
+          center = Offset(sx(ArenaGeometry.CENTER_X), sy(ArenaGeometry.BOTTOM_GOAL_Y)),
+          radius = goalGuardWidth.halfMouthWidth * unit * 1.45f,
+        ),
+      radius = goalGuardWidth.halfMouthWidth * unit * 1.45f,
+      center = Offset(sx(ArenaGeometry.CENTER_X), sy(ArenaGeometry.BOTTOM_GOAL_Y)),
+    )
 
     // Recessed Goal & Turret Bays so both guns are cleanly framed and unmistakable
     val bayHalfW = goalGuardWidth.halfMouthWidth * unit
@@ -196,11 +242,14 @@ fun ArenaCanvas(
       color = palette.p2Accent,
     )
 
-    // Court Perimeter Bevel Rail Stroke
+    // Court Perimeter Bevel Rail Stroke with metallic sheen
     drawPath(
       path = courtPath,
-      color = palette.railHighlight.copy(alpha = 0.78f),
-      style = Stroke(width = 3.2f),
+      brush =
+        Brush.linearGradient(
+          listOf(Color.White.copy(alpha = 0.72f), palette.railHighlight, palette.p1Accent.copy(alpha = 0.65f), palette.railHighlight),
+        ),
+      style = Stroke(width = 3.6f),
     )
 
     // 3. Goal Mouths & Flanking Goal Guard Bumpers
@@ -584,26 +633,23 @@ private fun DrawScope.drawPuck(
       path = path,
       brush =
         Brush.radialGradient(
-          colors = listOf(edgeColor, fillColor),
-          center = Offset(cx, cy),
-          radius = r,
+          colors = listOf(Color.White.copy(alpha = 0.72f), edgeColor, fillColor),
+          center = Offset(cx - r * 0.22f, cy - r * 0.22f),
+          radius = r * 1.15f,
         ),
     )
     drawPath(
       path = path,
       color = lastColor,
-      style = Stroke(width = 2.6f),
+      style = Stroke(width = 2.8f),
     )
-    // Center spinner cap
-    drawCircle(
-      color = palette.background.copy(alpha = 0.72f),
-      radius = r * 0.26f,
+    // Glossy 3D center spinner cap
+    drawPbrSphere(
       center = Offset(cx, cy),
-    )
-    drawCircle(
-      color = edgeColor,
-      radius = r * 0.14f,
-      center = Offset(cx, cy),
+      radius = r * 0.28f,
+      baseColor = edgeColor,
+      metallic = true,
+      rimColor = Color.White,
     )
   }
 }
@@ -632,31 +678,43 @@ private fun DrawScope.drawTurret(
       center = Offset(cx, cy),
     )
 
-    // Cannon barrel housing & bright inner rail
+    // Cannon barrel housing & brushed metallic inner rail
     drawRoundRect(
-      color = base,
+      brush =
+        Brush.horizontalGradient(
+          listOf(base.copy(alpha = 0.9f), Color.White.copy(alpha = 0.35f), base),
+          startX = cx - turretR * 0.42f,
+          endX = cx + turretR * 0.42f,
+        ),
       topLeft = Offset(cx - turretR * 0.42f, cy - barrelLen),
       size = Size(turretR * 0.84f, barrelLen),
       cornerRadius = CornerRadius(8f, 8f),
     )
     drawRoundRect(
-      color = accent,
+      brush =
+        Brush.verticalGradient(
+          listOf(Color.White.copy(alpha = 0.85f), accent, accent.copy(alpha = 0.65f)),
+          startY = cy - barrelLen - 3f,
+          endY = cy,
+        ),
       topLeft = Offset(cx - turretR * 0.28f, cy - barrelLen - 3f),
       size = Size(turretR * 0.56f, barrelLen * 0.88f),
       cornerRadius = CornerRadius(5f, 5f),
     )
     // Bright muzzle tip ring
     drawCircle(
-      color = Color.White.copy(alpha = 0.92f),
-      radius = turretR * 0.24f,
+      color = Color.White.copy(alpha = 0.95f),
+      radius = turretR * 0.26f,
       center = Offset(cx, cy - barrelLen),
     )
 
-    // Turret dome
-    drawCircle(
-      color = base,
-      radius = turretR,
+    // 3D PBR Metallic Turret Dome + Glowing Power Core
+    drawPbrSphere(
       center = Offset(cx, cy),
+      radius = turretR,
+      baseColor = base,
+      metallic = true,
+      rimColor = glow,
     )
     drawCircle(
       color = glow,
@@ -664,15 +722,12 @@ private fun DrawScope.drawTurret(
       center = Offset(cx, cy),
       style = Stroke(width = 3.0f),
     )
-    drawCircle(
-      color = accent,
-      radius = turretR * 0.46f,
+    drawPbrSphere(
       center = Offset(cx, cy),
-    )
-    drawCircle(
-      color = Color.White.copy(alpha = 0.85f),
-      radius = turretR * 0.18f,
-      center = Offset(cx, cy),
+      radius = turretR * 0.48f,
+      baseColor = accent,
+      metallic = false,
+      rimColor = Color.White,
     )
   }
 }

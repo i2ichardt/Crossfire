@@ -31,6 +31,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.ScreenRotation
@@ -63,6 +64,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -210,6 +212,21 @@ import com.example.model.CoinPusherPaletteId
 import com.example.model.CoinPusherStats
 import com.example.model.WhackPaletteId
 import com.example.model.WhackMoleStats
+import com.example.model.HangmanPaletteId
+import com.example.model.HangmanStats
+import com.example.model.WheelPaletteId
+import com.example.model.WheelFortuneStats
+import com.example.model.WheelWedges
+import com.example.model.AsteroidsPaletteId
+import com.example.model.AsteroidsStats
+import com.example.model.BalloonArcheryStats
+import com.example.model.BalloonKind
+import com.example.model.BalloonPaletteId
+import com.example.model.LeaderboardCatalog
+import com.example.data.LeaderboardStore
+import com.example.ui.leaderboard.AllGamesLeaderboardDialog
+import com.example.ui.leaderboard.GameLeaderboardDialog
+import com.example.ui.leaderboard.careerSummaryFor
 import com.example.nascar.NascarGeometry
 import com.example.nascar.NascarTrackRegistry
 import com.example.ui.textures.PbrMaterialKind
@@ -281,6 +298,10 @@ data class HubStatsBundle(
   val arcadeHoops: ArcadeHoopsStats,
   val coinPusher: CoinPusherStats,
   val whackMole: WhackMoleStats,
+  val hangman: HangmanStats,
+  val wheelFortune: WheelFortuneStats,
+  val asteroids: AsteroidsStats,
+  val balloonArchery: BalloonArcheryStats,
 )
 
 @Composable
@@ -300,16 +321,24 @@ fun GamePickerScreen(
   }
   val gridState = rememberLazyGridState()
   val focusManager = LocalFocusManager.current
+  var showHallOfFame by rememberSaveable { mutableStateOf(false) }
+  var activeLeaderboardGameName by rememberSaveable { mutableStateOf<String?>(null) }
+  val activeLeaderboardGame = activeLeaderboardGameName?.let { n -> ArcadeGame.entries.firstOrNull { it.name == n } }
 
-  Box(
-    modifier =
-      Modifier
-        .fillMaxSize()
-        .background(Brush.verticalGradient(listOf(palette.background, palette.surface, palette.background)))
-        .windowInsetsPadding(WindowInsets.safeDrawing),
-    contentAlignment = Alignment.TopCenter,
-  ) {
+  Box(modifier = Modifier.fillMaxSize()) {
+    com.example.ui.theme.AppStoreStudioBackdrop(
+      drawableRes = com.example.R.drawable.img_studio_arcade_neon_1797419594813,
+      topTint = palette.background,
+      bottomTint = Color(0xFF040712),
+      accentGlow = palette.p1Accent,
+      secondaryGlow = palette.p2Accent,
+      imageAlpha = 0.56f,
+    )
     HubAmbientBackdrop(Modifier.matchParentSize())
+    Box(
+      modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+      contentAlignment = Alignment.TopCenter,
+    ) {
     LazyVerticalGrid(
       state = gridState,
       columns = GridCells.Adaptive(minSize = if (compact) 156.dp else 340.dp),
@@ -321,7 +350,11 @@ fun GamePickerScreen(
       fun LazyGridScope.gameItem(game: ArcadeGame, content: @Composable () -> Unit) {
         if (game in visible) {
           item(key = game.name, contentType = if (compact) "compact" else "card") {
-            CompositionLocalProvider(LocalHubCardGame provides game, LocalHubCompact provides compact) { content() }
+            CompositionLocalProvider(
+              LocalHubCardGame provides game,
+              LocalHubCompact provides compact,
+              LocalHubOpenLeaderboard provides { g -> activeLeaderboardGameName = g.name },
+            ) { content() }
           }
         }
       }
@@ -337,6 +370,7 @@ fun GamePickerScreen(
           visibleCount = visible.size,
           compact = compact,
           onToggleCompact = { HubPreferences.updateCompactGrid(!compact) },
+          onOpenHallOfFame = { focusManager.clearFocus(); showHallOfFame = true },
           onSelectGame = { focusManager.clearFocus(); onSelectGame(it) },
           onSearchDone = { focusManager.clearFocus() },
         )
@@ -1475,12 +1509,111 @@ fun GamePickerScreen(
           badge = { WhackMolePreviewBadge(Modifier.size(80.dp)) },
         )
       }
+
+      // 60. Hangman Duel
+      gameItem(ArcadeGame.HANGMAN) {
+        val hm = HangmanPaletteId.CHALKBOARD_CLASSIC
+        ArcadeGameCard(
+          title = "HANGMAN DUEL",
+          description = "Classic Hangman! Let a non-playing Host type a secret custom category & word with privacy handoff, or play CPU's 50-word lists across 6 categories in 1P, 2P Versus, or 2P Co-Op!",
+          leftStat = "SOLVED ${stats.hangman.wordsSolved} · STREAK ${stats.hangman.bestStreak}",
+          rightStat = "HOST ${stats.hangman.hostGamesPlayed} · P1 ${stats.hangman.p1Wins} · P2 ${stats.hangman.p2Wins}",
+          buttonLabel = "PLAY HANGMAN DUEL",
+          testTag = "pick_hangman_button",
+          bgTop = hm.boardSurface,
+          bgBottom = hm.bgBottom,
+          accent = hm.accentGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.HANGMAN) },
+          badge = { HangmanPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 61. Fortune Wheel (Wheel of Fortune)
+      gameItem(ArcadeGame.WHEEL_OF_FORTUNE) {
+        val wf = WheelPaletteId.PRIMETIME_GOLD
+        ArcadeGameCard(
+          title = "FORTUNE WHEEL",
+          description = "Wheel of Fortune TV puzzle show! Spin the 24-wedge wheel, guess consonants for cash, buy vowels ($250), dodge Bankrupt & solve the glowing 4-row board in 1P vs CPU or 2P Local!",
+          leftStat = "BEST $${stats.wheelFortune.highestBank} · SOLVED ${stats.wheelFortune.puzzlesSolved}",
+          rightStat = "P1 ${stats.wheelFortune.p1Wins} · P2 ${stats.wheelFortune.p2Wins} · CPU ${stats.wheelFortune.cpuWins}",
+          buttonLabel = "PLAY FORTUNE WHEEL",
+          testTag = "pick_wheel_fortune_button",
+          bgTop = wf.stageSurface,
+          bgBottom = wf.bgBottom,
+          accent = wf.accentGold,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.WHEEL_OF_FORTUNE) },
+          badge = { WheelFortunePreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 62. Asteroid Rush
+      gameItem(ArcadeGame.ASTEROIDS) {
+        val ast = AsteroidsPaletteId.VECTOR_NEON
+        ArcadeGameCard(
+          title = "ASTEROID RUSH",
+          description = "Two-player shared-screen Asteroids! Team up in Co-Op High Score with shared lives, or race to the target score first where every death subtracts points from your total!",
+          leftStat = "CO-OP ${stats.asteroids.coopHighScore} · WAVE ${stats.asteroids.bestWave}",
+          rightStat = "P1 ${stats.asteroids.p1Wins} · P2 ${stats.asteroids.p2Wins} · CPU ${stats.asteroids.cpuWins}",
+          buttonLabel = "PLAY ASTEROID RUSH",
+          testTag = "pick_asteroids_button",
+          bgTop = ast.hudSurface,
+          bgBottom = ast.spaceTop,
+          accent = ast.p1Color,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.ASTEROIDS) },
+          badge = { AsteroidsPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 63. Balloon Bow
+      gameItem(ArcadeGame.BALLOON_ARCHERY) {
+        val bp = BalloonPaletteId.CARNIVAL_FAIR
+        ArcadeGameCard(
+          title = "BALLOON BOW",
+          description = "Draw your recurve bow on the side as 6 colored balloon tiers float up & out of the screen! Play Split-Screen 2P, Turn-Based, or Solo — highscore wins!",
+          leftStat = "HIGH ${stats.balloonArchery.highScore} · POPPED ${stats.balloonArchery.totalPopped}",
+          rightStat = "P1 ${stats.balloonArchery.p1Wins} · P2 ${stats.balloonArchery.p2Wins} · CPU ${stats.balloonArchery.cpuWins}",
+          buttonLabel = "PLAY BALLOON BOW",
+          testTag = "pick_balloon_archery_button",
+          bgTop = bp.skyTop,
+          bgBottom = bp.hudSurface,
+          accent = bp.goldAccent,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.BALLOON_ARCHERY) },
+          badge = { BalloonBowPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+    }
+
+    if (showHallOfFame) {
+      AllGamesLeaderboardDialog(
+        careerProvider = { g -> careerSummaryFor(g, stats) },
+        onOpenGameBoard = { g ->
+          showHallOfFame = false
+          activeLeaderboardGameName = g.name
+        },
+        onPlayGame = onSelectGame,
+        onDismiss = { showHallOfFame = false },
+      )
+    }
+
+    activeLeaderboardGame?.let { g ->
+      GameLeaderboardDialog(
+        game = g,
+        career = careerSummaryFor(g, stats),
+        onPlayGame = { onSelectGame(g) },
+        onDismiss = { activeLeaderboardGameName = null },
+      )
+    }
     }
   }
 }
 
 private val LocalHubCardGame = staticCompositionLocalOf<ArcadeGame?> { null }
 private val LocalHubCompact = staticCompositionLocalOf { false }
+private val LocalHubOpenLeaderboard = staticCompositionLocalOf<(ArcadeGame) -> Unit> { {} }
 
 @Composable
 private fun ArcadeGameCard(
@@ -1499,42 +1632,58 @@ private fun ArcadeGameCard(
 ) {
   val game = LocalHubCardGame.current
   val compact = LocalHubCompact.current
+  val onOpenLeaderboard = LocalHubOpenLeaderboard.current
   val isFavorite = game != null && game in HubPreferences.favorites
+  val topLeader = game?.let { LeaderboardStore.topEntry(it) }
   val category = game?.let { HubCatalog.entries[it]?.category }
-  val shape = RoundedCornerShape(if (compact) 18.dp else 22.dp)
+  val shape = RoundedCornerShape(if (compact) 20.dp else 24.dp)
   val pbr = rememberPbrMaterials()
+  val studioRes =
+    remember(game, category) {
+      if (game != null) com.example.ui.theme.studioBackdropDrawableFor(game)
+      else com.example.ui.theme.studioBackdropDrawableFor(category)
+    }
+  val accentLight = androidx.compose.ui.graphics.lerp(accent, Color.White, 0.42f)
 
-  // Soft coloured under-glow + drop shadow so each card floats above the hub backdrop.
+  // App Store glossy studio card with genre 3D backdrop, specular rim, and tactile 3D CTA.
   Box(
     modifier =
       Modifier
         .fillMaxWidth()
-        .shadow(elevation = 14.dp, shape = shape, ambientColor = accent, spotColor = accent)
+        .shadow(elevation = 16.dp, shape = shape, ambientColor = Color.Black, spotColor = accent.copy(alpha = 0.7f))
         .tiltCard(shape, maxDegrees = if (compact) 6f else 3.5f)
-        .background(Brush.linearGradient(listOf(bgTop, bgBottom)))
+        .clip(shape)
+        .background(Brush.verticalGradient(listOf(bgTop, bgBottom)))
         .border(
           width = 1.5.dp,
-          brush = Brush.linearGradient(listOf(accent.copy(alpha = 0.95f), Color.White.copy(alpha = 0.30f), accent.copy(alpha = 0.55f))),
+          brush = Brush.linearGradient(listOf(accentLight.copy(alpha = 0.92f), accent.copy(alpha = 0.45f), Color.White.copy(alpha = 0.28f))),
           shape = shape,
         )
         .clickable(onClickLabel = buttonLabel.lowercase().replaceFirstChar { it.uppercase() }, role = Role.Button, onClick = onClick),
   ) {
+    // Subtle 3D studio environment layer blended inside each game card
+    androidx.compose.foundation.Image(
+      painter = androidx.compose.ui.res.painterResource(id = studioRes),
+      contentDescription = null,
+      contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+      modifier = Modifier.matchParentSize().graphicsLayer { alpha = 0.24f },
+    )
     Canvas(modifier = Modifier.matchParentSize()) {
       drawPbrTiledSurface(
         materials = pbr,
         kind = PbrMaterialKind.METAL,
         tintColor = bgTop,
-        tintAlpha = 0.72f,
-        cornerRadius = (if (compact) 18.dp else 22.dp).toPx(),
-        keyLightStrength = 0.16f,
-        aoVignetteStrength = 0.28f,
+        tintAlpha = 0.62f,
+        cornerRadius = (if (compact) 20.dp else 24.dp).toPx(),
+        keyLightStrength = 0.20f,
+        aoVignetteStrength = 0.32f,
       )
-      // Top-edge specular rim, like light catching a bevelled cartridge.
+      // Glossy top-edge studio rim reflection
       drawRect(
         Brush.verticalGradient(
-          0f to Color.White.copy(alpha = 0.14f),
-          0.06f to Color.Transparent,
-          1f to Color.Transparent,
+          0f to Color.White.copy(alpha = 0.20f),
+          0.12f to Color.Transparent,
+          1f to Color.Black.copy(alpha = 0.24f),
         )
       )
     }
@@ -1545,19 +1694,26 @@ private fun ArcadeGameCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Box(Modifier.size(80.dp).graphicsLayer { translationX = -DeviceTilt.x * 4.dp.toPx(); translationY = DeviceTilt.y * 4.dp.toPx() }) { badge() }
+        AppStoreFramedGameBadge(
+          accent = accent,
+          modifier =
+            Modifier
+              .size(84.dp)
+              .graphicsLayer { translationX = -DeviceTilt.x * 4.dp.toPx(); translationY = DeviceTilt.y * 4.dp.toPx() },
+          badge = badge,
+        )
         Text(
           title,
-          style = MaterialTheme.typography.titleMedium,
-          color = accent,
+          style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+          color = accentLight,
           maxLines = 2,
           overflow = TextOverflow.Ellipsis,
           textAlign = TextAlign.Center,
         )
         Text(
-          leftStat,
-          style = MonoTabularStyle.copy(fontSize = 10.sp),
-          color = Color(0xFFBAC4D0),
+          if (topLeader != null && game != null) "#1 ${LeaderboardCatalog.formatScore(game, topLeader.score)}" else leftStat,
+          style = MonoTabularStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+          color = if (topLeader != null) Color(0xFFFACC15) else Color(0xFFCBD5E1),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
@@ -1568,66 +1724,150 @@ private fun ArcadeGameCard(
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-          // The badge floats a few dp above the card face, so it parallaxes against it.
-          Box(Modifier.graphicsLayer { translationX = -DeviceTilt.x * 5.dp.toPx(); translationY = DeviceTilt.y * 5.dp.toPx() }) { badge() }
+          AppStoreFramedGameBadge(
+            accent = accent,
+            modifier =
+              Modifier
+                .graphicsLayer { translationX = -DeviceTilt.x * 5.dp.toPx(); translationY = DeviceTilt.y * 5.dp.toPx() },
+            badge = badge,
+          )
           Spacer(Modifier.width(14.dp))
-          Column(modifier = Modifier.weight(1f).padding(end = 28.dp)) {
+          Column(modifier = Modifier.weight(1f).padding(end = 68.dp)) {
             if (category != null) {
-              Text(
-                category.label.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                color = accent.copy(alpha = 0.85f),
-                modifier =
-                  Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Color.Black.copy(alpha = 0.35f))
-                    .padding(horizontal = 6.dp, vertical = 2.dp),
-              )
+              Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                  category.label.uppercase(),
+                  style = MonoTabularStyle.copy(fontSize = 9.5.sp, fontWeight = FontWeight.Black, letterSpacing = 0.7.sp),
+                  color = accentLight,
+                  modifier =
+                    Modifier
+                      .clip(RoundedCornerShape(50))
+                      .background(Color.Black.copy(alpha = 0.50f))
+                      .border(0.8.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(50))
+                      .padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+                if (topLeader != null && game != null) {
+                  Text(
+                    "#1 ${topLeader.playerName.take(8)} · ${LeaderboardCatalog.formatScore(game, topLeader.score)}",
+                    style = MonoTabularStyle.copy(fontSize = 9.sp, fontWeight = FontWeight.Black),
+                    color = Color(0xFFFDE047),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier =
+                      Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.Black.copy(alpha = 0.56f))
+                        .border(0.8.dp, Color(0xFFFACC15).copy(alpha = 0.5f), RoundedCornerShape(50))
+                        .padding(horizontal = 7.dp, vertical = 3.dp),
+                  )
+                }
+              }
               Spacer(Modifier.height(6.dp))
             }
-            Text(title, style = MaterialTheme.typography.headlineSmall, color = accent)
-            Spacer(Modifier.height(4.dp))
-            Text(description, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD6DEE8))
+            Text(
+              title,
+              style =
+                MaterialTheme.typography.headlineSmall.copy(
+                  fontWeight = FontWeight.Black,
+                  shadow = Shadow(color = Color.Black.copy(alpha = 0.55f), offset = Offset(0f, 2f), blurRadius = 6f),
+                ),
+              color = accentLight,
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFE2E8F0))
           }
         }
         Row(
           modifier =
             Modifier
               .fillMaxWidth()
-              .clip(RoundedCornerShape(10.dp))
-              .background(Color.Black.copy(alpha = 0.45f))
+              .clip(RoundedCornerShape(12.dp))
+              .background(Color.Black.copy(alpha = 0.52f))
+              .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
               .padding(horizontal = 12.dp, vertical = 8.dp),
           horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-          Text(leftStat, style = MonoTabularStyle.copy(fontSize = 11.sp), color = Color(0xFFBAC4D0))
+          Text(leftStat, style = MonoTabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold), color = Color(0xFFCBD5E1))
           Spacer(Modifier.width(8.dp))
-          Text(rightStat, style = MonoTabularStyle.copy(fontSize = 11.sp), color = accent, textAlign = TextAlign.End)
+          Text(rightStat, style = MonoTabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold), color = accentLight, textAlign = TextAlign.End)
         }
-        Button(
+        com.example.ui.theme.AppStoreGlossyButton(
           onClick = onClick,
+          accentColor = accent,
+          height = 48.dp,
+          cornerRadius = 14.dp,
           modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().testTag(testTag),
-          colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = buttonTextColor),
-          shape = RoundedCornerShape(14.dp),
         ) {
-          Icon(Icons.Filled.PlayArrow, contentDescription = null)
+          Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = buttonTextColor)
           Spacer(Modifier.width(8.dp))
-          Text(buttonLabel, style = MaterialTheme.typography.labelLarge)
+          Text(
+            buttonLabel,
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Black, letterSpacing = 0.6.sp),
+            color = buttonTextColor,
+          )
         }
       }
     }
 
     if (game != null) {
-      IconButton(
-        onClick = { HubPreferences.toggleFavorite(game) },
+      Row(
         modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
       ) {
-        Icon(
-          imageVector = if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-          contentDescription = if (isFavorite) "Remove $title from favorites" else "Add $title to favorites",
-          tint = if (isFavorite) Color(0xFFFFD166) else Color.White.copy(alpha = 0.7f),
-        )
+        IconButton(
+          onClick = { onOpenLeaderboard(game) },
+          modifier = Modifier.testTag("leaderboard_${game.name.lowercase()}"),
+        ) {
+          Icon(
+            imageVector = Icons.Filled.EmojiEvents,
+            contentDescription = "View $title high score leaderboard",
+            tint = if (topLeader != null) Color(0xFFFACC15) else Color.White.copy(alpha = 0.78f),
+          )
+        }
+        IconButton(
+          onClick = { HubPreferences.toggleFavorite(game) },
+        ) {
+          Icon(
+            imageVector = if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+            contentDescription = if (isFavorite) "Remove $title from favorites" else "Add $title to favorites",
+            tint = if (isFavorite) Color(0xFFFFD166) else Color.White.copy(alpha = 0.78f),
+          )
+        }
       }
     }
+  }
+}
+
+@Composable
+private fun AppStoreFramedGameBadge(
+  accent: Color,
+  modifier: Modifier = Modifier,
+  badge: @Composable () -> Unit,
+) {
+  val shape = RoundedCornerShape(16.dp)
+  val hi = androidx.compose.ui.graphics.lerp(accent, Color.White, 0.5f)
+  Box(
+    modifier =
+      modifier
+        .shadow(10.dp, shape, spotColor = accent.copy(alpha = 0.65f))
+        .clip(shape)
+        .border(1.5.dp, Brush.linearGradient(listOf(hi, accent, Color.Black.copy(alpha = 0.45f))), shape),
+    contentAlignment = Alignment.Center,
+  ) {
+    badge()
+    // Glossy App Store glass dome sheen along upper rim
+    Box(
+      modifier =
+        Modifier
+          .matchParentSize()
+          .background(
+            Brush.verticalGradient(
+              0.0f to Color.White.copy(alpha = 0.22f),
+              0.28f to Color.Transparent,
+              1.0f to Color.Black.copy(alpha = 0.14f),
+            ),
+          ),
+    )
   }
 }
 
@@ -1642,37 +1882,70 @@ private fun HubHeader(
   visibleCount: Int,
   compact: Boolean,
   onToggleCompact: () -> Unit,
+  onOpenHallOfFame: () -> Unit,
   onSelectGame: (ArcadeGame) -> Unit,
   onSearchDone: () -> Unit,
 ) {
   val palette = LocalArenaPalette.current
   var showMotionSettings by rememberSaveable { mutableStateOf(false) }
   Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      Column(Modifier.weight(1f)) {
-        Text(
-          "ARCADE DUEL HUB",
-          color = palette.textPrimary,
-          style =
-            MaterialTheme.typography.displayMedium.copy(
-              shadow = Shadow(color = palette.p1Accent.copy(alpha = 0.55f), offset = Offset(0f, 4f), blurRadius = 18f),
-            ),
-        )
-        Text(
-          "${HubCatalog.entries.size} games · 1P vs CPU or 2P on one device",
-          style = MaterialTheme.typography.bodyLarge,
-          color = palette.textSecondary,
-        )
-      }
-      IconButton(onClick = onToggleCompact) {
-        Icon(
-          imageVector = if (compact) Icons.Filled.ViewAgenda else Icons.Filled.GridView,
-          contentDescription = if (compact) "Show detailed cards" else "Show compact grid",
-          tint = palette.textPrimary,
-        )
-      }
-      IconButton(onClick = { showMotionSettings = true }) {
-        Icon(Icons.Filled.ScreenRotation, contentDescription = "3D tilt settings", tint = palette.textPrimary)
+    com.example.ui.theme.AppStoreGlassCard(
+      surfaceTop = palette.surfaceElevated,
+      surfaceBottom = Color(0xFF070C1B),
+      accentBorder = palette.p1Accent,
+      cornerRadius = 22.dp,
+      elevation = 12.dp,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(Modifier.weight(1f)) {
+          Text(
+            "ARCADE DUEL HUB",
+            color = Color.White,
+            style =
+              MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.sp,
+                shadow = Shadow(color = palette.p1Accent.copy(alpha = 0.65f), offset = Offset(0f, 3f), blurRadius = 14f),
+              ),
+          )
+          Text(
+            "${HubCatalog.entries.size} Studio Games · 1P vs CPU or 2P Local",
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+            color = palette.textSecondary,
+          )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+          com.example.ui.theme.AppStoreGlassIconButton(
+            onClick = onOpenHallOfFame,
+            surfaceColor = Color(0xFF1C1606),
+            borderColor = Color(0xFFFACC15),
+            modifier = Modifier.testTag("hub_hall_of_fame_button"),
+          ) {
+            Icon(Icons.Filled.EmojiEvents, contentDescription = "Arcade Hall of Fame leaderboards", tint = Color(0xFFFACC15))
+          }
+          com.example.ui.theme.AppStoreGlassIconButton(
+            onClick = onToggleCompact,
+            surfaceColor = palette.surface,
+            borderColor = palette.p1Accent,
+          ) {
+            Icon(
+              imageVector = if (compact) Icons.Filled.ViewAgenda else Icons.Filled.GridView,
+              contentDescription = if (compact) "Show detailed cards" else "Show compact grid",
+              tint = palette.textPrimary,
+            )
+          }
+          com.example.ui.theme.AppStoreGlassIconButton(
+            onClick = { showMotionSettings = true },
+            surfaceColor = palette.surface,
+            borderColor = palette.p2Accent,
+          ) {
+            Icon(Icons.Filled.ScreenRotation, contentDescription = "3D tilt settings", tint = palette.textPrimary)
+          }
+        }
       }
     }
 
@@ -2877,5 +3150,142 @@ private fun WhackMolePreviewBadge(modifier: Modifier = Modifier) {
     drawOval(Color(0xFFF43F5E), Offset(w * 0.43f, h * 0.49f), Size(w * 0.14f, h * 0.08f))
     // Golden crown
     drawRect(wm.accentGold, Offset(w * 0.36f, h * 0.15f), Size(w * 0.28f, h * 0.10f))
+  }
+}
+
+@Composable
+private fun HangmanPreviewBadge(modifier: Modifier = Modifier) {
+  val hm = HangmanPaletteId.CHALKBOARD_CLASSIC
+  Canvas(
+    modifier
+      .clip(RoundedCornerShape(14.dp))
+      .background(Brush.verticalGradient(listOf(hm.boardSurface, hm.bgBottom)))
+      .border(1.5.dp, hm.accentGold, RoundedCornerShape(14.dp)),
+  ) {
+    val w = size.width; val h = size.height
+    // Gallows frame
+    drawLine(hm.gallowsWood, Offset(w * 0.16f, h * 0.84f), Offset(w * 0.72f, h * 0.84f), strokeWidth = 5f, cap = StrokeCap.Round)
+    drawLine(hm.gallowsWood, Offset(w * 0.28f, h * 0.84f), Offset(w * 0.28f, h * 0.18f), strokeWidth = 4.5f, cap = StrokeCap.Round)
+    drawLine(hm.gallowsWood, Offset(w * 0.28f, h * 0.18f), Offset(w * 0.64f, h * 0.18f), strokeWidth = 4.5f, cap = StrokeCap.Round)
+    drawLine(hm.accentGold, Offset(w * 0.64f, h * 0.18f), Offset(w * 0.64f, h * 0.30f), strokeWidth = 3f)
+    // Stickman
+    drawCircle(hm.inkPrimary, w * 0.085f, Offset(w * 0.64f, h * 0.38f), style = Stroke(3.2f))
+    drawLine(hm.inkPrimary, Offset(w * 0.64f, h * 0.465f), Offset(w * 0.64f, h * 0.66f), strokeWidth = 3.2f, cap = StrokeCap.Round)
+    drawLine(hm.inkPrimary, Offset(w * 0.64f, h * 0.52f), Offset(w * 0.52f, h * 0.60f), strokeWidth = 3f, cap = StrokeCap.Round)
+    drawLine(hm.inkPrimary, Offset(w * 0.64f, h * 0.52f), Offset(w * 0.76f, h * 0.60f), strokeWidth = 3f, cap = StrokeCap.Round)
+    drawLine(hm.inkPrimary, Offset(w * 0.64f, h * 0.66f), Offset(w * 0.54f, h * 0.78f), strokeWidth = 3f, cap = StrokeCap.Round)
+    drawLine(hm.inkPrimary, Offset(w * 0.64f, h * 0.66f), Offset(w * 0.74f, h * 0.78f), strokeWidth = 3f, cap = StrokeCap.Round)
+  }
+}
+
+@Composable
+private fun WheelFortunePreviewBadge(modifier: Modifier = Modifier) {
+  val wf = WheelPaletteId.PRIMETIME_GOLD
+  val badgeShape = RoundedCornerShape(14.dp)
+  Box(
+    modifier =
+      modifier
+        .clip(badgeShape)
+        .background(Brush.verticalGradient(listOf(wf.stageSurface, wf.bgBottom)))
+        .border(
+          width = 1.8.dp,
+          brush = Brush.linearGradient(listOf(wf.goldHighlight, wf.accentGold, wf.goldDeep)),
+          shape = badgeShape,
+        ),
+  ) {
+    androidx.compose.foundation.Image(
+      painter = androidx.compose.ui.res.painterResource(id = com.example.R.drawable.img_wheel_hero_banner_1797384677077),
+      contentDescription = "Fortune Wheel 3D Badge",
+      contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+      modifier = Modifier.fillMaxSize(),
+    )
+    // Subtle top gloss bevel highlight
+    Box(
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .height(22.dp)
+          .align(Alignment.TopCenter)
+          .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent))),
+    )
+  }
+}
+
+@Composable
+private fun AsteroidsPreviewBadge(modifier: Modifier = Modifier) {
+  val ast = AsteroidsPaletteId.VECTOR_NEON
+  Canvas(
+    modifier
+      .clip(RoundedCornerShape(14.dp))
+      .background(Brush.verticalGradient(listOf(ast.spaceTop, ast.spaceBottom)))
+      .border(1.5.dp, ast.p1Color, RoundedCornerShape(14.dp)),
+  ) {
+    val w = size.width; val h = size.height
+    // Jagged asteroid polygon
+    val rock =
+      Path().apply {
+        moveTo(w * 0.52f, h * 0.16f)
+        lineTo(w * 0.78f, h * 0.24f)
+        lineTo(w * 0.84f, h * 0.48f)
+        lineTo(w * 0.66f, h * 0.60f)
+        lineTo(w * 0.44f, h * 0.52f)
+        lineTo(w * 0.38f, h * 0.30f)
+        close()
+      }
+    drawPath(rock, ast.rockFill)
+    drawPath(rock, ast.rockStroke, style = Stroke(2.4f))
+    // Laser beam from P1 ship
+    drawLine(ast.p1Color, Offset(w * 0.28f, h * 0.72f), Offset(w * 0.52f, h * 0.46f), strokeWidth = 3f, cap = StrokeCap.Round)
+    // P1 cyan ship (bottom-left)
+    val p1 =
+      Path().apply {
+        moveTo(w * 0.32f, h * 0.66f)
+        lineTo(w * 0.14f, h * 0.80f)
+        lineTo(w * 0.22f, h * 0.82f)
+        lineTo(w * 0.28f, h * 0.88f)
+        close()
+      }
+    drawPath(p1, ast.p1Color.copy(alpha = 0.35f))
+    drawPath(p1, ast.p1Color, style = Stroke(2.4f))
+    // P2 magenta ship (bottom-right)
+    val p2 =
+      Path().apply {
+        moveTo(w * 0.72f, h * 0.68f)
+        lineTo(w * 0.88f, h * 0.82f)
+        lineTo(w * 0.79f, h * 0.82f)
+        lineTo(w * 0.74f, h * 0.89f)
+        close()
+      }
+    drawPath(p2, ast.p2Color.copy(alpha = 0.35f))
+    drawPath(p2, ast.p2Color, style = Stroke(2.4f))
+  }
+}
+
+@Composable
+private fun BalloonBowPreviewBadge(modifier: Modifier = Modifier) {
+  val bp = BalloonPaletteId.CARNIVAL_FAIR
+  Canvas(
+    modifier
+      .clip(RoundedCornerShape(14.dp))
+      .background(Brush.verticalGradient(listOf(bp.skyTop, bp.skyBottom)))
+      .border(1.5.dp, bp.goldAccent, RoundedCornerShape(14.dp)),
+  ) {
+    val w = size.width; val h = size.height
+    // Left recurve bow
+    val bow =
+      Path().apply {
+        moveTo(w * 0.18f, h * 0.24f)
+        quadraticTo(w * 0.34f, h * 0.50f, w * 0.18f, h * 0.78f)
+      }
+    drawPath(bow, bp.bowWood, style = Stroke(width = 4.2f, cap = StrokeCap.Round))
+    drawLine(Color.White.copy(alpha = 0.85f), Offset(w * 0.18f, h * 0.24f), Offset(w * 0.18f, h * 0.78f), strokeWidth = 1.6f)
+    // Flying arrow
+    drawLine(Color(0xFFFEF3C7), Offset(w * 0.16f, h * 0.52f), Offset(w * 0.54f, h * 0.42f), strokeWidth = 2.6f, cap = StrokeCap.Round)
+    // Rising colored balloons on right
+    drawOval(BalloonKind.RED.fillColor, Offset(w * 0.48f, h * 0.50f), Size(w * 0.22f, h * 0.27f))
+    drawOval(BalloonKind.GOLD.fillColor, Offset(w * 0.62f, h * 0.18f), Size(w * 0.18f, h * 0.22f))
+    drawOval(BalloonKind.PURPLE.fillColor, Offset(w * 0.74f, h * 0.42f), Size(w * 0.19f, h * 0.24f))
+    drawLine(Color.White.copy(alpha = 0.6f), Offset(w * 0.59f, h * 0.77f), Offset(w * 0.59f, h * 0.90f), strokeWidth = 1.2f)
+    drawLine(Color.White.copy(alpha = 0.6f), Offset(w * 0.71f, h * 0.40f), Offset(w * 0.71f, h * 0.53f), strokeWidth = 1.2f)
   }
 }

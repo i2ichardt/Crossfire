@@ -83,6 +83,10 @@ object HubCatalog {
     ArcadeGame.ARCADE_HOOPS to HubEntry("ARCADE HOOPS", HubCategory.SPORTS, "Pop-a-shot basketball duel! Time the back-and-forth aiming arrow, mash LAUNCH BALL for swishes, 2× Gold Money Balls & Clutch sliding hoops!"),
     ArcadeGame.COIN_PUSHER to HubEntry("COIN PUSHER 3D", HubCategory.ACTION, "3D competitive coin pusher! Drop coins onto the moving shelf to topple tall 3D Coin Towers, complete Foil Card Sets & trigger Mega Coins & Coin Showers!"),
     ArcadeGame.WHACK_A_MOLE to HubEntry("WHACK RIVALS", HubCategory.PARTY, "Competitive twin 3×3 Whack-a-Mole duel PLUS a 12-hole Co-Op Team Blitz with Boss Moles, Golden Moles, Helmet Moles & Bomb Critters!"),
+    ArcadeGame.HANGMAN to HubEntry("HANGMAN DUEL", HubCategory.PARTY, "Classic Hangman! Let a non-playing Host type a secret custom category & word with privacy handoff, or play CPU's 50-word lists across 6 categories in 1P, 2P Versus, or 2P Co-Op!"),
+    ArcadeGame.WHEEL_OF_FORTUNE to HubEntry("FORTUNE WHEEL", HubCategory.PARTY, "Wheel of Fortune TV puzzle show! Spin the 24-wedge wheel, guess consonants for cash, buy vowels ($250), dodge Bankrupt & solve the glowing 4-row board in 1P vs CPU or 2P Local!"),
+    ArcadeGame.ASTEROIDS to HubEntry("ASTEROID RUSH", HubCategory.ACTION, "Two-player shared-screen Asteroids! Team up in Co-Op High Score with shared lives, or race to the target score first where every death subtracts points from your total!"),
+    ArcadeGame.BALLOON_ARCHERY to HubEntry("BALLOON BOW", HubCategory.ACTION, "Draw your recurve bow on the side as 6 colored balloon tiers float up & out of the screen! Play Split-Screen 2P, Turn-Based, or Solo — highscore wins!"),
     )
 
   fun titleOf(game: ArcadeGame): String = entries[game]?.title ?: game.name.replace('_', ' ')

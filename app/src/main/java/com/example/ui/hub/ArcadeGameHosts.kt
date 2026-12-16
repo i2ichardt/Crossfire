@@ -326,6 +326,30 @@ import com.example.ui.whack.WhackMoleHowToPlayDialog
 import com.example.ui.whack.WhackMoleLobbyScreen
 import com.example.ui.whack.WhackMolePauseModal
 import com.example.ui.whack.WhackMoleVictoryModal
+import com.example.ui.HangmanViewModel
+import com.example.ui.hangman.HangmanArenaScreen
+import com.example.ui.hangman.HangmanHowToPlayDialog
+import com.example.ui.hangman.HangmanLobbyScreen
+import com.example.ui.hangman.HangmanPauseModal
+import com.example.ui.hangman.HangmanVictoryModal
+import com.example.ui.WheelFortuneViewModel
+import com.example.ui.wheelfortune.WheelFortuneArenaScreen
+import com.example.ui.wheelfortune.WheelFortuneHowToPlayDialog
+import com.example.ui.wheelfortune.WheelFortuneLobbyScreen
+import com.example.ui.wheelfortune.WheelFortunePauseModal
+import com.example.ui.wheelfortune.WheelFortuneVictoryModal
+import com.example.ui.AsteroidsViewModel
+import com.example.ui.asteroids.AsteroidsArenaScreen
+import com.example.ui.asteroids.AsteroidsHowToPlayDialog
+import com.example.ui.asteroids.AsteroidsLobbyScreen
+import com.example.ui.asteroids.AsteroidsPauseModal
+import com.example.ui.asteroids.AsteroidsVictoryModal
+import com.example.ui.BalloonArcheryViewModel
+import com.example.ui.balloonarchery.BalloonArcheryArenaScreen
+import com.example.ui.balloonarchery.BalloonArcheryHowToPlayDialog
+import com.example.ui.balloonarchery.BalloonArcheryLobbyScreen
+import com.example.ui.balloonarchery.BalloonArcheryPauseModal
+import com.example.ui.balloonarchery.BalloonArcheryVictoryModal
 
 @Composable
 fun RoadRunnerHost(vm: RoadRunnerViewModel, onBackToPicker: () -> Unit) {
@@ -3473,5 +3497,233 @@ fun WhackMoleHost(vm: WhackMoleViewModel, onBackToPicker: () -> Unit) {
       }
     }
     if (howToPlay) WhackMoleHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun HangmanHost(vm: HangmanViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val hostError by vm.hostError.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      HangmanLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      HangmanArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        hostError = hostError,
+        onSubmitHostWord = vm::submitHostWord,
+        onClearHostError = vm::clearHostError,
+        onBeginFromHandoff = vm::beginFromHostHandoff,
+        onGuessLetter = vm::guessLetter,
+        onAttemptSolve = vm::attemptSolveWord,
+        onUseHint = vm::useHint,
+        onAdvanceNextRound = vm::advanceToNextRound,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        HangmanPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onSelectCategory = vm::updateLiveCategory,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        HangmanVictoryModal(settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) HangmanHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun WheelFortuneHost(vm: WheelFortuneViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      WheelFortuneLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      WheelFortuneArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onSpinWheel = vm::onSpinWheel,
+        onEnterBuyVowel = vm::onEnterBuyVowel,
+        onCancelBuyVowel = vm::onCancelBuyVowel,
+        onGuessLetter = vm::onGuessLetter,
+        onAttemptSolve = vm::onAttemptSolve,
+        onAdvanceNextRound = vm::onAdvanceNextRound,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        WheelFortunePauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        WheelFortuneVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) WheelFortuneHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun AsteroidsHost(vm: AsteroidsViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      AsteroidsLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      AsteroidsArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onStickChange = vm::onStickChange,
+        onFireChange = vm::onFireChange,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        AsteroidsPauseModal(
+          settings = settings,
+          onSelectVariant = vm::updateLiveVariant,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        AsteroidsVictoryModal(settings.gameMode, settings.paletteId, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) AsteroidsHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun BalloonArcheryHost(vm: BalloonArcheryViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      BalloonArcheryLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+    } else {
+      BalloonArcheryArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        onBowAim = vm::onBowAim,
+        onBowRelease = vm::onBowRelease,
+        onStartSecondTurn = vm::onStartSecondTurn,
+        onSkipCpuTurn = vm::onSkipCpuTurn,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        BalloonArcheryPauseModal(
+          settings = settings,
+          onSelectMultiplayerMode = vm::updateLiveMultiplayerMode,
+          onSelectPalette = vm::updateLivePalette,
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onSetupHub = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        BalloonArcheryVictoryModal(settings, snap, vm::restartMatch, vm::returnToLobby)
+      }
+    }
+    if (howToPlay) BalloonArcheryHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
   }
 }

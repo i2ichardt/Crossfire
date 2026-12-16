@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -48,12 +49,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.hoops.ArcadeHoopsEngine
 import com.example.hoops.ArcadeHoopsSnapshot
 import com.example.hoops.HoopsBallState
@@ -61,6 +64,9 @@ import com.example.hoops.HoopsCabinetState
 import com.example.model.ArcadeHoopsSettings
 import com.example.model.GameMode
 import com.example.model.HoopsPaletteId
+import com.example.ui.theme.AppStoreGlassIconButton
+import com.example.ui.theme.AppStoreGlossyButton
+import com.example.ui.theme.AppStoreStudioBackdrop
 import com.example.ui.theme.MonoTabularStyle
 import kotlin.math.PI
 import kotlin.math.ceil
@@ -78,58 +84,67 @@ fun ArcadeHoopsArenaScreen(
   val isTwoPlayer = settings.gameMode == GameMode.TWO_PLAYER_LOCAL
   val oppLabel = if (isTwoPlayer) "P2" else "CPU"
 
-  Column(
-    modifier =
-      Modifier
-        .fillMaxSize()
-        .background(Brush.verticalGradient(listOf(pal.bgTop, pal.bgBot)))
-        .windowInsetsPadding(WindowInsets.safeDrawing),
-  ) {
-    // Top cabinet: Player 2 (rotated 180° in 2P Local so P2 plays upright!) or CPU (upright spectator view)
-    Box(
-      modifier =
-        Modifier
-          .weight(if (isTwoPlayer) 1f else 0.78f)
-          .fillMaxWidth()
-          .graphicsLayer { rotationZ = if (isTwoPlayer) 180f else 0f },
-    ) {
-      HoopsCabinetPanel(
-        cabinet = snapshot.p2,
-        palette = pal,
-        playerLabel = oppLabel,
-        accentColor = pal.p2Color,
-        isClutch = snapshot.isClutchTime,
-        isInteractive = isTwoPlayer,
-        testTag = "hoops_p2_launch_button",
-        onLaunch = { onLaunchBall(false) },
-      )
-    }
-
-    // Center Arcade LED Scoreboard & Shot Clock bar
-    HoopsCenterScoreboard(
-      snapshot = snapshot,
-      palette = pal,
-      oppLabel = oppLabel,
-      onPauseClick = onPauseClick,
+  Box(modifier = Modifier.fillMaxSize()) {
+    AppStoreStudioBackdrop(
+      drawableRes = R.drawable.img_studio_arena_sports_1797419596771,
+      topTint = pal.bgTop,
+      bottomTint = pal.bgBot,
+      accentGlow = pal.p1Color,
+      secondaryGlow = pal.p2Color,
+      imageAlpha = 0.34f,
     )
-
-    // Bottom cabinet: Player 1 (upright)
-    Box(
+    Column(
       modifier =
         Modifier
-          .weight(1f)
-          .fillMaxWidth(),
+          .fillMaxSize()
+          .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-      HoopsCabinetPanel(
-        cabinet = snapshot.p1,
+      // Top cabinet: Player 2 (rotated 180° in 2P Local so P2 plays upright!) or CPU (upright spectator view)
+      Box(
+        modifier =
+          Modifier
+            .weight(if (isTwoPlayer) 1f else 0.78f)
+            .fillMaxWidth()
+            .graphicsLayer { rotationZ = if (isTwoPlayer) 180f else 0f },
+      ) {
+        HoopsCabinetPanel(
+          cabinet = snapshot.p2,
+          palette = pal,
+          playerLabel = oppLabel,
+          accentColor = pal.p2Color,
+          isClutch = snapshot.isClutchTime,
+          isInteractive = isTwoPlayer,
+          testTag = "hoops_p2_launch_button",
+          onLaunch = { onLaunchBall(false) },
+        )
+      }
+
+      // Center Arcade LED Scoreboard & Shot Clock bar
+      HoopsCenterScoreboard(
+        snapshot = snapshot,
         palette = pal,
-        playerLabel = "P1",
-        accentColor = pal.p1Color,
-        isClutch = snapshot.isClutchTime,
-        isInteractive = true,
-        testTag = "hoops_p1_launch_button",
-        onLaunch = { onLaunchBall(true) },
+        oppLabel = oppLabel,
+        onPauseClick = onPauseClick,
       )
+
+      // Bottom cabinet: Player 1 (upright)
+      Box(
+        modifier =
+          Modifier
+            .weight(1f)
+            .fillMaxWidth(),
+      ) {
+        HoopsCabinetPanel(
+          cabinet = snapshot.p1,
+          palette = pal,
+          playerLabel = "P1",
+          accentColor = pal.p1Color,
+          isClutch = snapshot.isClutchTime,
+          isInteractive = true,
+          testTag = "hoops_p1_launch_button",
+          onLaunch = { onLaunchBall(true) },
+        )
+      }
     }
   }
 }
@@ -153,8 +168,12 @@ private fun HoopsCenterScoreboard(
     modifier =
       Modifier
         .fillMaxWidth()
-        .background(Color(0xFF0A0D16))
-        .border(1.dp, clockColor.copy(alpha = 0.45f))
+        .background(Brush.verticalGradient(listOf(Color(0xFF151E32).copy(alpha = 0.94f), Color(0xFF070A14).copy(alpha = 0.98f))))
+        .border(
+          1.2.dp,
+          Brush.horizontalGradient(listOf(palette.p1Color.copy(alpha = 0.6f), clockColor.copy(alpha = 0.85f), palette.p2Color.copy(alpha = 0.6f))),
+          RoundedCornerShape(0.dp),
+        )
         .padding(horizontal = 12.dp, vertical = 6.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween,
@@ -163,8 +182,9 @@ private fun HoopsCenterScoreboard(
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
       Box(
         Modifier
-          .clip(RoundedCornerShape(6.dp))
-          .background(palette.p1Color.copy(alpha = 0.22f))
+          .clip(RoundedCornerShape(7.dp))
+          .background(palette.p1Color.copy(alpha = 0.24f))
+          .border(1.dp, palette.p1Color.copy(alpha = 0.55f), RoundedCornerShape(7.dp))
           .padding(horizontal = 6.dp, vertical = 2.dp),
       ) {
         Text("P1", color = palette.p1Color, fontWeight = FontWeight.Black, fontSize = 11.sp)
@@ -182,9 +202,9 @@ private fun HoopsCenterScoreboard(
         Box(
           modifier =
             Modifier
-              .clip(RoundedCornerShape(8.dp))
-              .background(Color(0xFF151926))
-              .border(1.5.dp, clockColor.copy(alpha = 0.75f), RoundedCornerShape(8.dp))
+              .clip(RoundedCornerShape(10.dp))
+              .background(Brush.verticalGradient(listOf(Color(0xFF1E293B), Color(0xFF0B1120))))
+              .border(1.5.dp, clockColor.copy(alpha = 0.85f), RoundedCornerShape(10.dp))
               .padding(horizontal = 12.dp, vertical = 2.dp),
         ) {
           Text(
@@ -204,15 +224,11 @@ private fun HoopsCenterScoreboard(
         }
       }
 
-      IconButton(
+      AppStoreGlassIconButton(
         onClick = onPauseClick,
-        modifier =
-          Modifier
-            .minimumInteractiveComponentSize()
-            .size(36.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.12f))
-            .testTag("hoops_pause_button"),
+        surfaceColor = Color(0xFF1E293B),
+        borderColor = clockColor,
+        modifier = Modifier.testTag("hoops_pause_button"),
       ) {
         Icon(Icons.Default.Pause, contentDescription = "Pause game", tint = Color.White, modifier = Modifier.size(20.dp))
       }
@@ -227,8 +243,9 @@ private fun HoopsCenterScoreboard(
       )
       Box(
         Modifier
-          .clip(RoundedCornerShape(6.dp))
-          .background(palette.p2Color.copy(alpha = 0.22f))
+          .clip(RoundedCornerShape(7.dp))
+          .background(palette.p2Color.copy(alpha = 0.24f))
+          .border(1.dp, palette.p2Color.copy(alpha = 0.55f), RoundedCornerShape(7.dp))
           .padding(horizontal = 6.dp, vertical = 2.dp),
       ) {
         Text(oppLabel, color = palette.p2Color, fontWeight = FontWeight.Black, fontSize = 11.sp)
@@ -298,16 +315,19 @@ private fun HoopsCabinetPanel(
     }
 
     // Main Arcade Basketball Court & Oscillating Arrow Canvas
+    val courtShape = RoundedCornerShape(18.dp)
+    val frameCol = if (cabinet.streak >= 3) palette.moneyGold else accentColor
     Box(
       modifier =
         Modifier
           .weight(1f)
           .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
+          .shadow(10.dp, courtShape, spotColor = frameCol.copy(alpha = 0.42f))
+          .clip(courtShape)
           .border(
-            width = if (cabinet.streak >= 3) 2.dp else 1.2.dp,
-            color = if (cabinet.streak >= 3) palette.moneyGold else accentColor.copy(alpha = 0.45f),
-            shape = RoundedCornerShape(16.dp),
+            width = if (cabinet.streak >= 3) 2.2.dp else 1.5.dp,
+            brush = Brush.verticalGradient(listOf(lerp(frameCol, Color.White, 0.45f), frameCol.copy(alpha = 0.45f))),
+            shape = courtShape,
           ),
     ) {
       Canvas(modifier = Modifier.fillMaxSize()) {
@@ -321,30 +341,22 @@ private fun HoopsCabinetPanel(
       }
     }
 
-    // Dedicated Tactile LAUNCH Button (for human players) or CPU badge
+    // Dedicated Tactile 3D Glossy LAUNCH Button (for human players) or CPU badge
     if (isInteractive) {
       Spacer(Modifier.height(6.dp))
       val isMoney = cabinet.nextIsMoneyBall
       val btnColor = if (isMoney) palette.moneyGold else accentColor
-      val btnTextColor = Color.Black
-      Button(
+      AppStoreGlossyButton(
         onClick = onLaunch,
-        modifier =
-          Modifier
-            .fillMaxWidth(0.76f)
-            .height(50.dp)
-            .testTag(testTag),
-        shape = RoundedCornerShape(14.dp),
-        colors =
-          ButtonDefaults.buttonColors(
-            containerColor = btnColor,
-            contentColor = btnTextColor,
-          ),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+        accentColor = btnColor,
+        height = 52.dp,
+        cornerRadius = 15.dp,
+        modifier = Modifier.fillMaxWidth(0.78f).testTag(testTag),
       ) {
         Icon(
           imageVector = Icons.Default.SportsBasketball,
           contentDescription = null,
+          tint = Color.Black,
           modifier = Modifier.size(20.dp),
         )
         Spacer(Modifier.width(8.dp))
@@ -353,6 +365,7 @@ private fun HoopsCabinetPanel(
           fontWeight = FontWeight.Black,
           fontSize = 15.sp,
           letterSpacing = 0.8.sp,
+          color = Color.Black,
         )
       }
     } else {
@@ -387,12 +400,24 @@ private fun DrawScope.drawHoopsCabinet(
   val w = size.width
   val h = size.height
 
-  // 1. Arcade Cabinet Background + Perspective Cage Netting
+  // 1. Arcade Cabinet Stadium Background + Overhead Floodlights + Perspective Hardwood Ramp
   drawRect(
-    brush = Brush.verticalGradient(listOf(palette.bgTop, palette.bgBot)),
+    brush = Brush.verticalGradient(listOf(palette.bgTop, lerp(palette.bgTop, palette.bgBot, 0.55f), palette.bgBot)),
     size = size,
   )
-  // Subtle perspective court ramp converging toward the backboard
+  // Sweeping stadium overhead floodlight blooms
+  drawCircle(
+    brush = Brush.radialGradient(listOf(accentColor.copy(alpha = 0.16f), Color.Transparent), Offset(w * 0.22f, h * 0.06f), w * 0.45f),
+    radius = w * 0.45f,
+    center = Offset(w * 0.22f, h * 0.06f),
+  )
+  drawCircle(
+    brush = Brush.radialGradient(listOf(palette.ledAccent.copy(alpha = 0.14f), Color.Transparent), Offset(w * 0.78f, h * 0.06f), w * 0.45f),
+    radius = w * 0.45f,
+    center = Offset(w * 0.78f, h * 0.06f),
+  )
+
+  // Glossy perspective court ramp converging toward the backboard
   val rampPath =
     Path().apply {
       moveTo(w * 0.04f, h)
@@ -401,17 +426,26 @@ private fun DrawScope.drawHoopsCabinet(
       lineTo(w * 0.96f, h)
       close()
     }
-  drawPath(rampPath, color = Color.White.copy(alpha = 0.04f))
-  // Perspective lane guide lines & cage rails
+  drawPath(
+    rampPath,
+    brush = Brush.verticalGradient(listOf(Color(0xFFB45309).copy(alpha = 0.18f), Color(0xFF78350F).copy(alpha = 0.08f)), h * 0.46f, h),
+  )
+  // Perspective lane guide lines & metallic side cage rails
   for (i in 0..4) {
     val frac = i / 4f
     val topX = w * (0.18f + frac * 0.64f)
     val botX = w * (0.04f + frac * 0.92f)
-    drawLine(palette.cageTint, Offset(topX, h * 0.46f), Offset(botX, h), strokeWidth = 1.2f)
+    val isEdge = i == 0 || i == 4
+    drawLine(
+      color = if (isEdge) accentColor.copy(alpha = 0.42f) else palette.cageTint,
+      start = Offset(topX, h * 0.46f),
+      end = Offset(botX, h),
+      strokeWidth = if (isEdge) 2.6f else 1.2f,
+    )
   }
   for (row in 1..3) {
     val ry = h * (0.46f + row * 0.14f)
-    drawLine(palette.cageTint.copy(alpha = 0.18f), Offset(w * 0.06f, ry), Offset(w * 0.94f, ry), strokeWidth = 1f)
+    drawLine(palette.cageTint.copy(alpha = 0.20f), Offset(w * 0.06f, ry), Offset(w * 0.94f, ry), strokeWidth = 1f)
   }
 
   val hoopCx = cabinet.hoopX * w
@@ -425,43 +459,65 @@ private fun DrawScope.drawHoopsCabinet(
   val boardLeft = hoopCx - boardW * 0.5f
   val boardTop = (hoopY - boardH * 0.80f).coerceAtLeast(h * 0.03f)
 
-  // Glowing "ON FIRE" aura behind backboard when streak >= 3
+  // Glowing "ON FIRE" / Clutch LED aura behind backboard
   if (cabinet.streak >= 3 || isClutch) {
     val auraColor = if (cabinet.streak >= 3) palette.moneyGold else palette.rimColor
     drawRoundRect(
-      color = auraColor.copy(alpha = 0.22f),
-      topLeft = Offset(boardLeft - 8f, boardTop - 6f),
-      size = Size(boardW + 16f, boardH + 12f),
-      cornerRadius = CornerRadius(14f, 14f),
+      brush = Brush.radialGradient(listOf(auraColor.copy(alpha = 0.44f), Color.Transparent), Offset(hoopCx, boardTop + boardH * 0.5f), boardW * 0.85f),
+      topLeft = Offset(boardLeft - 14f, boardTop - 10f),
+      size = Size(boardW + 28f, boardH + 20f),
+      cornerRadius = CornerRadius(18f, 18f),
     )
   }
 
-  // Sliding rail behind the backboard
+  // Brushed chrome sliding rail behind the backboard
   drawLine(
-    color = Color.White.copy(alpha = 0.18f),
+    brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.4f)), boardTop + boardH * 0.38f, boardTop + boardH * 0.46f),
     start = Offset(w * 0.12f, boardTop + boardH * 0.42f),
     end = Offset(w * 0.88f, boardTop + boardH * 0.42f),
-    strokeWidth = 5f,
+    strokeWidth = 6f,
     cap = StrokeCap.Round,
   )
 
-  // Backboard acrylic glass panel
+  // Backboard acrylic glass panel with diagonal studio glass reflections
   val flashAlpha = (cabinet.backboardFlash * 0.45f).coerceIn(0f, 0.45f)
   drawRoundRect(
-    color = palette.backboardTint.copy(alpha = (palette.backboardTint.alpha + flashAlpha).coerceAtMost(0.85f)),
+    brush =
+      Brush.linearGradient(
+        listOf(
+          Color.White.copy(alpha = 0.28f + flashAlpha * 0.4f),
+          palette.backboardTint.copy(alpha = (palette.backboardTint.alpha + flashAlpha).coerceAtMost(0.88f)),
+          Color.White.copy(alpha = 0.16f),
+        ),
+        start = Offset(boardLeft, boardTop),
+        end = Offset(boardLeft + boardW, boardTop + boardH),
+      ),
     topLeft = Offset(boardLeft, boardTop),
     size = Size(boardW, boardH),
     cornerRadius = CornerRadius(10f, 10f),
+  )
+  // Diagonal glass reflection streak
+  drawLine(
+    color = Color.White.copy(alpha = 0.24f),
+    start = Offset(boardLeft + boardW * 0.16f, boardTop + 4f),
+    end = Offset(boardLeft + boardW * 0.34f, boardTop + boardH - 4f),
+    strokeWidth = 6f,
+    cap = StrokeCap.Round,
   )
   drawRoundRect(
-    color = if (cabinet.backboardFlash > 0.1f) palette.moneyGold else Color.White.copy(alpha = 0.78f),
+    brush =
+      Brush.linearGradient(
+        listOf(Color.White.copy(alpha = 0.92f), if (cabinet.backboardFlash > 0.1f) palette.moneyGold else accentColor.copy(alpha = 0.85f), Color.White.copy(alpha = 0.65f)),
+        Offset(boardLeft, boardTop),
+        Offset(boardLeft + boardW, boardTop + boardH),
+      ),
     topLeft = Offset(boardLeft, boardTop),
     size = Size(boardW, boardH),
     cornerRadius = CornerRadius(10f, 10f),
-    style = Stroke(width = 2.6f),
+    style = Stroke(width = 3.0f),
   )
 
-  // Inner shooter's target square on backboard
+  // Inner shooter's glowing LED target square on backboard
   val sqW = rimHalfW * 1.45f
   val sqH = boardH * 0.44f
   val sqLeft = hoopCx - sqW * 0.5f
@@ -470,7 +526,7 @@ private fun DrawScope.drawHoopsCabinet(
     color = if (cabinet.streak >= 3) palette.moneyGold else palette.rimColor,
     topLeft = Offset(sqLeft, sqTop),
     size = Size(sqW, sqH),
-    style = Stroke(width = 2.6f),
+    style = Stroke(width = 2.8f),
   )
 
   // 3. Back Half of Orange Rim
@@ -684,21 +740,33 @@ private fun DrawScope.drawBasketballBody(
   val shadowColor = if (isMoneyBall) Color(0xFFB45309) else Color(0xFF9A3412)
   val seamColor = if (isMoneyBall) Color(0xFF78350F) else Color(0xFF271308)
 
+  // Soft cast drop shadow + radiant golden Money Ball aura
+  drawCircle(
+    color = Color.Black.copy(alpha = 0.28f * alpha),
+    radius = radius * 1.04f,
+    center = center + Offset(radius * 0.12f, radius * 0.18f),
+  )
   if (isMoneyBall) {
     drawCircle(
-      color = palette.moneyGold.copy(alpha = 0.30f * alpha),
-      radius = radius * 1.32f,
+      brush = Brush.radialGradient(listOf(palette.moneyGold.copy(alpha = 0.52f * alpha), Color.Transparent), center, radius * 1.62f),
+      radius = radius * 1.62f,
       center = center,
     )
   }
 
-  // Shaded spherical gradient
+  // Rich 3D PBR-lit leather/gold spherical gradient
   drawCircle(
     brush =
       Brush.radialGradient(
-        colors = listOf(Color.White.copy(alpha = 0.42f * alpha), baseColor.copy(alpha = alpha), shadowColor.copy(alpha = alpha)),
+        colorStops =
+          arrayOf(
+            0.0f to lerp(baseColor, Color.White, 0.58f).copy(alpha = alpha),
+            0.35f to baseColor.copy(alpha = alpha),
+            0.82f to shadowColor.copy(alpha = alpha),
+            1.0f to lerp(baseColor, Color.White, 0.22f).copy(alpha = alpha),
+          ),
         center = Offset(center.x - radius * 0.30f, center.y - radius * 0.30f),
-        radius = radius * 1.35f,
+        radius = radius * 1.38f,
       ),
     radius = radius,
     center = center,
@@ -739,11 +807,21 @@ private fun DrawScope.drawBasketballBody(
     )
   }
 
-  // Outer crisp rim outline
+  // Glossy clear-coat dome sheen + pinpoint specular catchlight + rim outline
+  drawOval(
+    brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.38f * alpha), Color.Transparent), center.y - radius * 0.86f, center.y - radius * 0.10f),
+    topLeft = Offset(center.x - radius * 0.54f, center.y - radius * 0.84f),
+    size = Size(radius * 1.08f, radius * 0.52f),
+  )
   drawCircle(
-    color = seamColor.copy(alpha = 0.7f * alpha),
+    color = Color.White.copy(alpha = 0.78f * alpha),
+    radius = radius * 0.14f,
+    center = Offset(center.x - radius * 0.34f, center.y - radius * 0.36f),
+  )
+  drawCircle(
+    brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.45f * alpha), seamColor.copy(alpha = 0.75f * alpha)), center - Offset(radius, radius), center + Offset(radius, radius)),
     radius = radius,
     center = center,
-    style = Stroke(width = 1.6f),
+    style = Stroke(width = 1.8f),
   )
 }

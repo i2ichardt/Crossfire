@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.model.CoinPusherCardGoal
 import com.example.model.CoinPusherDuration
 import com.example.model.CoinPusherPaletteId
@@ -55,6 +56,11 @@ import com.example.model.CoinPusherVariant
 import com.example.model.GameMode
 import com.example.ui.boardgames.OptionSectionCard
 import com.example.ui.components.CpuDifficultySlider
+import com.example.ui.theme.AppStoreGlassCard
+import com.example.ui.theme.AppStoreGlassIconButton
+import com.example.ui.theme.AppStoreGlossyButton
+import com.example.ui.theme.AppStoreHeroCard
+import com.example.ui.theme.AppStoreStudioBackdrop
 import com.example.ui.theme.MonoTabularStyle
 
 @Composable
@@ -69,16 +75,22 @@ fun CoinPusherLobbyScreen(
   val pal = settings.paletteId
 
   Box(
-    modifier =
-      Modifier
-        .fillMaxSize()
-        .background(Brush.verticalGradient(listOf(pal.cabinetTop, pal.cabinetBot)))
-        .windowInsetsPadding(WindowInsets.safeDrawing),
+    modifier = Modifier.fillMaxSize(),
     contentAlignment = Alignment.TopCenter,
   ) {
+    AppStoreStudioBackdrop(
+      drawableRes = R.drawable.img_studio_arcade_neon_1797419594813,
+      topTint = pal.cabinetTop,
+      bottomTint = pal.cabinetBot,
+      accentGlow = pal.coinGold,
+      secondaryGlow = pal.ledAccent,
+      imageAlpha = 0.56f,
+    )
+
     Column(
       modifier =
         Modifier
+          .windowInsetsPadding(WindowInsets.safeDrawing)
           .widthIn(max = 600.dp)
           .fillMaxSize()
           .verticalScroll(rememberScrollState())
@@ -90,90 +102,87 @@ fun CoinPusherLobbyScreen(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        IconButton(
+        AppStoreGlassIconButton(
           onClick = onBackToPicker,
-          modifier =
-            Modifier
-              .minimumInteractiveComponentSize()
-              .clip(CircleShape)
-              .background(Color.White.copy(alpha = 0.10f))
-              .testTag("pusher_back_button"),
+          surfaceColor = pal.cabinetTop,
+          borderColor = pal.ledAccent,
+          modifier = Modifier.testTag("pusher_back_button"),
         ) {
           Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to games", tint = Color.White)
         }
 
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-          Text(
-            text = "COIN PUSHER 3D",
-            color = pal.ledAccent,
-            fontWeight = FontWeight.Black,
-            fontSize = 23.sp,
-            letterSpacing = 1.8.sp,
-          )
-          Text(
-            text = "TOWERS · CARD SETS · BONUS COINS",
-            color = Color.White.copy(alpha = 0.72f),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.8.sp,
-          )
-        }
+        Text(
+          text = "ARCADE CABINET 3D",
+          style = MonoTabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.6.sp),
+          color = pal.ledAccent,
+        )
 
-        IconButton(
+        AppStoreGlassIconButton(
           onClick = onOpenHowToPlay,
-          modifier =
-            Modifier
-              .minimumInteractiveComponentSize()
-              .clip(CircleShape)
-              .background(Color.White.copy(alpha = 0.10f))
-              .testTag("pusher_help_button"),
+          surfaceColor = pal.cabinetTop,
+          borderColor = pal.ledAccent,
+          modifier = Modifier.testTag("pusher_help_button"),
         ) {
           Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = "How to play", tint = Color.White)
         }
       }
 
+      Spacer(Modifier.height(12.dp))
+
+      AppStoreHeroCard(
+        backdropRes = R.drawable.img_studio_arcade_neon_1797419594813,
+        editionLabel = "ARCADE STUDIO 3D",
+        title = "COIN PUSHER 3D",
+        subtitle = "TOWERS · CARD SETS · BONUS COINS",
+        accentColor = pal.coinGold,
+        bottomScrimColor = pal.cabinetBot,
+        height = 148.dp,
+      )
+
       Spacer(Modifier.height(14.dp))
 
       // Stats Bar
-      Row(
-        modifier =
-          Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, pal.ledAccent.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
-            .padding(vertical = 10.dp, horizontal = 12.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+      AppStoreGlassCard(
+        surfaceTop = pal.cabinetTop,
+        surfaceBottom = pal.cabinetBot,
+        accentBorder = pal.ledAccent,
+        cornerRadius = 18.dp,
+        modifier = Modifier.fillMaxWidth(),
       ) {
-        PusherStatPill("HIGH", "${stats.highScore}", pal.coinGold)
-        PusherStatPill("TOWERS", "${stats.towersToppled}", pal.p1Color)
-        PusherStatPill("SETS", "${stats.cardSetsCompleted}", pal.ledAccent)
-        PusherStatPill("WINS", "${stats.p1Wins}-${stats.p2Wins}/${stats.cpuWins}", pal.p2Color)
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 12.dp),
+          horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+          PusherStatPill("HIGH", "${stats.highScore}", pal.coinGold)
+          PusherStatPill("TOWERS", "${stats.towersToppled}", pal.p1Color)
+          PusherStatPill("SETS", "${stats.cardSetsCompleted}", pal.ledAccent)
+          PusherStatPill("WINS", "${stats.p1Wins}-${stats.p2Wins}/${stats.cpuWins}", pal.p2Color)
+        }
       }
 
       Spacer(Modifier.height(14.dp))
 
       // Launch Buttons
       Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Button(
+        AppStoreGlossyButton(
           onClick = { onLaunchMatch(GameMode.TWO_PLAYER_LOCAL) },
-          modifier = Modifier.weight(1f).height(56.dp).testTag("pusher_launch_2p_button"),
-          shape = RoundedCornerShape(16.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = pal.coinGold, contentColor = Color.Black),
+          accentColor = pal.coinGold,
+          height = 56.dp,
+          modifier = Modifier.weight(1f).testTag("pusher_launch_2p_button"),
         ) {
-          Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(20.dp))
+          Icon(Icons.Default.Groups, contentDescription = null, tint = Color.Black, modifier = Modifier.size(20.dp))
           Spacer(Modifier.width(8.dp))
-          Text("2P DUEL", fontWeight = FontWeight.Black, fontSize = 15.sp)
+          Text("2P DUEL", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 15.sp)
         }
-        Button(
+        AppStoreGlossyButton(
           onClick = { onLaunchMatch(GameMode.ONE_PLAYER_CPU) },
-          modifier = Modifier.weight(1f).height(56.dp).testTag("pusher_launch_1p_button"),
-          shape = RoundedCornerShape(16.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = pal.p1Color, contentColor = Color.Black),
+          accentColor = pal.p1Color,
+          height = 56.dp,
+          modifier = Modifier.weight(1f).testTag("pusher_launch_1p_button"),
         ) {
-          Icon(Icons.Default.SmartToy, contentDescription = null, modifier = Modifier.size(20.dp))
+          Icon(Icons.Default.SmartToy, contentDescription = null, tint = Color.Black, modifier = Modifier.size(20.dp))
           Spacer(Modifier.width(8.dp))
-          Text("1P VS CPU", fontWeight = FontWeight.Black, fontSize = 15.sp)
+          Text("1P VS CPU", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 15.sp)
         }
       }
 

@@ -8,7 +8,14 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.model.ArcadeGame
 import com.example.model.ArenaTheme
+import com.example.model.BalloonArcherySettings
+import com.example.model.BalloonArcheryStats
+import com.example.model.BalloonMultiplayerMode
+import com.example.model.BalloonPaletteId
+import com.example.model.BalloonPlayerSetup
+import com.example.model.BalloonRoundDuration
 import com.example.model.BaseDefenseMapId
 import com.example.model.BaseDefensePaletteId
 import com.example.model.BaseDefenseSettings
@@ -272,6 +279,21 @@ import com.example.model.WhackPaletteId
 import com.example.model.WhackSpeedTier
 import com.example.model.WhackTimerOption
 import com.example.model.WhackVariant
+import com.example.model.HangmanCategory
+import com.example.model.HangmanPaletteId
+import com.example.model.HangmanPlayStyle
+import com.example.model.HangmanSettings
+import com.example.model.HangmanStats
+import com.example.model.HangmanWordSource
+import com.example.model.WheelFortuneSettings
+import com.example.model.WheelFortuneStats
+import com.example.model.WheelPaletteId
+import com.example.model.WheelPuzzleCategory
+import com.example.model.AsteroidsPaletteId
+import com.example.model.AsteroidsSettings
+import com.example.model.AsteroidsStats
+import com.example.model.AsteroidsTargetScore
+import com.example.model.AsteroidsVariant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -1109,6 +1131,73 @@ class PreferencesRepository(private val context: Context) {
     val WHACK_HIGH = intPreferencesKey("whack_high")
     val WHACK_HITS = intPreferencesKey("whack_hits")
     val WHACK_TOT = intPreferencesKey("whack_tot")
+
+    // Hangman Duel
+    val HANG_SOURCE = stringPreferencesKey("hang_source")
+    val HANG_STYLE = stringPreferencesKey("hang_style")
+    val HANG_CAT = stringPreferencesKey("hang_cat")
+    val HANG_ROUNDS = intPreferencesKey("hang_rounds")
+    val HANG_HINTS = booleanPreferencesKey("hang_hints")
+    val HANG_PAL = stringPreferencesKey("hang_pal")
+    val HANG_SOUND = booleanPreferencesKey("hang_sound")
+    val HANG_HAPTICS = booleanPreferencesKey("hang_haptics")
+    val HANG_SOLVED = intPreferencesKey("hang_solved")
+    val HANG_MISSED = intPreferencesKey("hang_missed")
+    val HANG_HOST = intPreferencesKey("hang_host")
+    val HANG_P1 = intPreferencesKey("hang_p1")
+    val HANG_P2 = intPreferencesKey("hang_p2")
+    val HANG_STREAK = intPreferencesKey("hang_streak")
+    val HANG_TOT = intPreferencesKey("hang_tot")
+
+    // Fortune Wheel (Wheel of Fortune)
+    val WHEEL_MODE = stringPreferencesKey("wheel_mode")
+    val WHEEL_CAT = stringPreferencesKey("wheel_cat")
+    val WHEEL_ROUNDS = intPreferencesKey("wheel_rounds")
+    val WHEEL_PAL = stringPreferencesKey("wheel_pal")
+    val WHEEL_DIFF = stringPreferencesKey("wheel_diff")
+    val WHEEL_SOUND = booleanPreferencesKey("wheel_sound")
+    val WHEEL_HAPTICS = booleanPreferencesKey("wheel_haptics")
+    val WHEEL_P1 = intPreferencesKey("wheel_p1")
+    val WHEEL_P2 = intPreferencesKey("wheel_p2")
+    val WHEEL_CPU = intPreferencesKey("wheel_cpu")
+    val WHEEL_SOLVED = intPreferencesKey("wheel_solved")
+    val WHEEL_HIGH = intPreferencesKey("wheel_high")
+    val WHEEL_TOT = intPreferencesKey("wheel_tot")
+
+    // Asteroid Rush
+    val AST_MODE = stringPreferencesKey("ast_mode")
+    val AST_VAR = stringPreferencesKey("ast_var")
+    val AST_LIVES = intPreferencesKey("ast_lives")
+    val AST_GOAL = stringPreferencesKey("ast_goal")
+    val AST_PEN = intPreferencesKey("ast_pen")
+    val AST_PAL = stringPreferencesKey("ast_pal")
+    val AST_DIFF = stringPreferencesKey("ast_diff")
+    val AST_SOUND = booleanPreferencesKey("ast_sound")
+    val AST_HAPTICS = booleanPreferencesKey("ast_haptics")
+    val AST_COOP_HIGH = intPreferencesKey("ast_coop_high")
+    val AST_BEST_WAVE = intPreferencesKey("ast_best_wave")
+    val AST_P1 = intPreferencesKey("ast_p1")
+    val AST_P2 = intPreferencesKey("ast_p2")
+    val AST_CPU = intPreferencesKey("ast_cpu")
+    val AST_ROCKS = intPreferencesKey("ast_rocks")
+    val AST_TOT = intPreferencesKey("ast_tot")
+
+    // Balloon Bow (Archery)
+    val BOW_MP = stringPreferencesKey("bow_mp")
+    val BOW_SETUP = stringPreferencesKey("bow_setup")
+    val BOW_DUR = stringPreferencesKey("bow_dur")
+    val BOW_WIND = booleanPreferencesKey("bow_wind")
+    val BOW_PAL = stringPreferencesKey("bow_pal")
+    val BOW_DIFF = stringPreferencesKey("bow_diff")
+    val BOW_SOUND = booleanPreferencesKey("bow_sound")
+    val BOW_HAPTICS = booleanPreferencesKey("bow_haptics")
+    val BOW_P1 = intPreferencesKey("bow_p1")
+    val BOW_P2 = intPreferencesKey("bow_p2")
+    val BOW_CPU = intPreferencesKey("bow_cpu")
+    val BOW_TOT = intPreferencesKey("bow_tot")
+    val BOW_HIGH = intPreferencesKey("bow_high")
+    val BOW_POPPED = intPreferencesKey("bow_popped")
+    val BOW_MULTI = intPreferencesKey("bow_multi")
   }
 
   val settingsFlow: Flow<MatchSettings> =
@@ -2489,6 +2578,113 @@ class PreferencesRepository(private val context: Context) {
       )
     }
 
+  val hangmanSettingsFlow: Flow<HangmanSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      HangmanSettings(
+        wordSource = enumValueOrDefault(prefs[Keys.HANG_SOURCE], HangmanWordSource.CPU_CATEGORY),
+        playStyle = enumValueOrDefault(prefs[Keys.HANG_STYLE], HangmanPlayStyle.COMPETITIVE_2P),
+        category = enumValueOrDefault(prefs[Keys.HANG_CAT], HangmanCategory.ANIMALS),
+        targetRounds = (prefs[Keys.HANG_ROUNDS] ?: 3).takeIf { it in listOf(1, 3, 5) } ?: 3,
+        hintsEnabled = prefs[Keys.HANG_HINTS] ?: true,
+        paletteId = enumValueOrDefault(prefs[Keys.HANG_PAL], HangmanPaletteId.CHALKBOARD_CLASSIC),
+        soundEnabled = prefs[Keys.HANG_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.HANG_HAPTICS] ?: true,
+      )
+    }
+
+  val hangmanStatsFlow: Flow<HangmanStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      HangmanStats(
+        wordsSolved = prefs[Keys.HANG_SOLVED] ?: 0,
+        wordsMissed = prefs[Keys.HANG_MISSED] ?: 0,
+        hostGamesPlayed = prefs[Keys.HANG_HOST] ?: 0,
+        p1Wins = prefs[Keys.HANG_P1] ?: 0,
+        p2Wins = prefs[Keys.HANG_P2] ?: 0,
+        bestStreak = prefs[Keys.HANG_STREAK] ?: 0,
+        totalMatches = prefs[Keys.HANG_TOT] ?: 0,
+      )
+    }
+
+  val wheelFortuneSettingsFlow: Flow<WheelFortuneSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      WheelFortuneSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.WHEEL_MODE], GameMode.ONE_PLAYER_CPU),
+        category = enumValueOrDefault(prefs[Keys.WHEEL_CAT], WheelPuzzleCategory.ALL_MIX),
+        targetRounds = (prefs[Keys.WHEEL_ROUNDS] ?: 3).takeIf { it in listOf(1, 3, 5) } ?: 3,
+        paletteId = enumValueOrDefault(prefs[Keys.WHEEL_PAL], WheelPaletteId.PRIMETIME_GOLD),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.WHEEL_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.WHEEL_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.WHEEL_HAPTICS] ?: true,
+      )
+    }
+
+  val wheelFortuneStatsFlow: Flow<WheelFortuneStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      WheelFortuneStats(
+        p1Wins = prefs[Keys.WHEEL_P1] ?: 0,
+        p2Wins = prefs[Keys.WHEEL_P2] ?: 0,
+        cpuWins = prefs[Keys.WHEEL_CPU] ?: 0,
+        puzzlesSolved = prefs[Keys.WHEEL_SOLVED] ?: 0,
+        highestBank = prefs[Keys.WHEEL_HIGH] ?: 0,
+        totalMatches = prefs[Keys.WHEEL_TOT] ?: 0,
+      )
+    }
+
+  val asteroidsSettingsFlow: Flow<AsteroidsSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      AsteroidsSettings(
+        gameMode = enumValueOrDefault(prefs[Keys.AST_MODE], GameMode.TWO_PLAYER_LOCAL),
+        variant = enumValueOrDefault(prefs[Keys.AST_VAR], AsteroidsVariant.COOP_SURVIVAL),
+        sharedLives = (prefs[Keys.AST_LIVES] ?: 5).takeIf { it in listOf(3, 5, 7) } ?: 5,
+        targetScore = enumValueOrDefault(prefs[Keys.AST_GOAL], AsteroidsTargetScore.CLASSIC_5000),
+        deathPenalty = (prefs[Keys.AST_PEN] ?: 250).takeIf { it in listOf(150, 250, 400) } ?: 250,
+        paletteId = enumValueOrDefault(prefs[Keys.AST_PAL], AsteroidsPaletteId.VECTOR_NEON),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.AST_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.AST_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.AST_HAPTICS] ?: true,
+      )
+    }
+
+  val asteroidsStatsFlow: Flow<AsteroidsStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      AsteroidsStats(
+        coopHighScore = prefs[Keys.AST_COOP_HIGH] ?: 0,
+        bestWave = prefs[Keys.AST_BEST_WAVE] ?: 0,
+        p1Wins = prefs[Keys.AST_P1] ?: 0,
+        p2Wins = prefs[Keys.AST_P2] ?: 0,
+        cpuWins = prefs[Keys.AST_CPU] ?: 0,
+        rocksDestroyed = prefs[Keys.AST_ROCKS] ?: 0,
+        totalMatches = prefs[Keys.AST_TOT] ?: 0,
+      )
+    }
+
+  val balloonArcherySettingsFlow: Flow<BalloonArcherySettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      BalloonArcherySettings(
+        multiplayerMode = enumValueOrDefault(prefs[Keys.BOW_MP], BalloonMultiplayerMode.SPLIT_SCREEN),
+        playerSetup = enumValueOrDefault(prefs[Keys.BOW_SETUP], BalloonPlayerSetup.TWO_PLAYER_LOCAL),
+        roundDuration = enumValueOrDefault(prefs[Keys.BOW_DUR], BalloonRoundDuration.SEC_60),
+        windEnabled = prefs[Keys.BOW_WIND] ?: false,
+        paletteId = enumValueOrDefault(prefs[Keys.BOW_PAL], BalloonPaletteId.CARNIVAL_FAIR),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.BOW_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.BOW_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.BOW_HAPTICS] ?: true,
+      )
+    }
+
+  val balloonArcheryStatsFlow: Flow<BalloonArcheryStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      BalloonArcheryStats(
+        p1Wins = prefs[Keys.BOW_P1] ?: 0,
+        p2Wins = prefs[Keys.BOW_P2] ?: 0,
+        cpuWins = prefs[Keys.BOW_CPU] ?: 0,
+        totalMatches = prefs[Keys.BOW_TOT] ?: 0,
+        highScore = prefs[Keys.BOW_HIGH] ?: 0,
+        totalPopped = prefs[Keys.BOW_POPPED] ?: 0,
+        bestMultiPop = prefs[Keys.BOW_MULTI] ?: 0,
+      )
+    }
+
   fun boardSettingsFlow(prefix: String): Flow<BoardGameSettings> =
     context.crossfireDataStore.data.map { prefs ->
       BoardGameSettings(
@@ -2558,22 +2754,30 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.CROSSFIRE, winnerIsP1, gameMode, maxOf(1, totalGoalsInMatch))
   }
 
   suspend fun recordCombatResult(winnerIsP1: Boolean, gameMode: GameMode) {
+    var winCount = 1
     context.crossfireDataStore.edit { prefs ->
       prefs[Keys.COMBAT_TOTAL_MATCHES] = (prefs[Keys.COMBAT_TOTAL_MATCHES] ?: 0) + 1
       if (winnerIsP1) {
-        prefs[Keys.COMBAT_P1_WINS] = (prefs[Keys.COMBAT_P1_WINS] ?: 0) + 1
+        winCount = (prefs[Keys.COMBAT_P1_WINS] ?: 0) + 1
+        prefs[Keys.COMBAT_P1_WINS] = winCount
       } else {
         when (gameMode) {
-          GameMode.ONE_PLAYER_CPU ->
-            prefs[Keys.COMBAT_CPU_WINS] = (prefs[Keys.COMBAT_CPU_WINS] ?: 0) + 1
-          GameMode.TWO_PLAYER_LOCAL ->
-            prefs[Keys.COMBAT_P2_WINS] = (prefs[Keys.COMBAT_P2_WINS] ?: 0) + 1
+          GameMode.ONE_PLAYER_CPU -> {
+            winCount = (prefs[Keys.COMBAT_CPU_WINS] ?: 0) + 1
+            prefs[Keys.COMBAT_CPU_WINS] = winCount
+          }
+          GameMode.TWO_PLAYER_LOCAL -> {
+            winCount = (prefs[Keys.COMBAT_P2_WINS] ?: 0) + 1
+            prefs[Keys.COMBAT_P2_WINS] = winCount
+          }
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.COMBAT, winnerIsP1, gameMode, winCount)
   }
 
   suspend fun saveNascarSettings(settings: NascarSettings) {
@@ -2604,6 +2808,8 @@ class PreferencesRepository(private val context: Context) {
         else -> prefs[Keys.NASCAR_CPU_WINS] = (prefs[Keys.NASCAR_CPU_WINS] ?: 0) + 1
       }
     }
+    val nascarPts = 500 + totalPitStops * 50
+    LeaderboardStore.recordMatchWinner(ArcadeGame.NASCAR, winnerId == 1, gameMode, nascarPts, detail = "$totalPitStops pits")
   }
 
   suspend fun saveBaseDefenseSettings(settings: BaseDefenseSettings) {
@@ -2640,6 +2846,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.BASE_DEFENSE, winnerIsP1, gameMode, maxOf(1, survivalSec))
   }
 
   suspend fun saveHoldSteadySettings(settings: HoldSteadySettings) {
@@ -2677,6 +2884,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.HOLD_STEADY, winnerIsP1, gameMode, maxOf(1, longestHoldSec))
   }
 
   suspend fun saveRoadRunnerSettings(settings: RoadRunnerSettings) {
@@ -2713,6 +2921,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.ROAD_RUNNER, winnerIsP1, gameMode, maxOf(1, bestSurvivalSec))
   }
 
   suspend fun saveRobotBoxingSettings(settings: RobotBoxingSettings) {
@@ -2746,6 +2955,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.ROBOT_BOXING, winnerIsP1, gameMode, maxOf(1, knockoutsInMatch) * 100, detail = "$knockoutsInMatch KOs")
   }
 
   suspend fun saveSolitaireSettings(settings: SolitaireSettings) {
@@ -2781,6 +2991,9 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    if (clearTimeSec > 0) {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.SOLITAIRE_RACE, winnerIsP1, gameMode, clearTimeSec)
+    }
   }
 
   suspend fun saveSandDrainSettings(settings: SandDrainSettings) {
@@ -2814,6 +3027,9 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    if (clearTimeSec > 0) {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.SAND_DRAIN, winnerIsP1, gameMode, clearTimeSec)
+    }
   }
 
   suspend fun saveDotLinkSettings(settings: DotLinkSettings) {
@@ -2845,6 +3061,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.DOT_LINK, winnerIsP1, gameMode, maxOf(1, bestChainInMatch))
   }
 
   suspend fun saveScratchRaceSettings(settings: ScratchRaceSettings) {
@@ -2879,6 +3096,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.SCRATCH_RACE, winnerIsP1, gameMode, maxOf(1, ticketsScratchedInMatch))
   }
 
   suspend fun saveFlickShuffleSettings(settings: FlickShuffleSettings) {
@@ -2903,6 +3121,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.SHUFFLE_P2] = (prefs[Keys.SHUFFLE_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.FLICK_SHUFFLE, winnerIsP1, gameMode, 100 + bullseyesInMatch * 50, detail = "$bullseyesInMatch bullseyes")
   }
 
   suspend fun saveFlickSoccerSettings(settings: FlickSoccerSettings) {
@@ -2927,6 +3146,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.SOCCER_P2] = (prefs[Keys.SOCCER_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.FLICK_SOCCER, winnerIsP1, gameMode, maxOf(1, goalsInMatch))
   }
 
   suspend fun saveSlingshotSiegeSettings(settings: SlingshotSiegeSettings) {
@@ -2951,6 +3171,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.SIEGE_P2] = (prefs[Keys.SIEGE_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.SLINGSHOT_SIEGE, winnerIsP1, gameMode, maxOf(1, fortressesInMatch) * 150)
   }
 
   suspend fun saveSlingPuckSettings(settings: SlingPuckSettings) {
@@ -2976,6 +3197,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.SLING_P2] = (prefs[Keys.SLING_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.SLING_PUCK, winnerIsP1, gameMode, maxOf(1, shotsInMatch))
   }
 
   suspend fun saveBoardSettings(prefix: String, settings: BoardGameSettings) {
@@ -2996,24 +3218,39 @@ class PreferencesRepository(private val context: Context) {
     winnerIsP1: Boolean?,
     gameMode: GameMode,
   ) {
+    var winCount = 1
     context.crossfireDataStore.edit { prefs ->
       val totKey = intPreferencesKey("${prefix}_tot")
       prefs[totKey] = (prefs[totKey] ?: 0) + 1
       if (winnerIsP1 == true) {
         val k = intPreferencesKey("${prefix}_p1")
-        prefs[k] = (prefs[k] ?: 0) + 1
+        winCount = (prefs[k] ?: 0) + 1
+        prefs[k] = winCount
       } else if (winnerIsP1 == false) {
         when (gameMode) {
           GameMode.ONE_PLAYER_CPU -> {
             val k = intPreferencesKey("${prefix}_cpu")
-            prefs[k] = (prefs[k] ?: 0) + 1
+            winCount = (prefs[k] ?: 0) + 1
+            prefs[k] = winCount
           }
           GameMode.TWO_PLAYER_LOCAL -> {
             val k = intPreferencesKey("${prefix}_p2")
-            prefs[k] = (prefs[k] ?: 0) + 1
+            winCount = (prefs[k] ?: 0) + 1
+            prefs[k] = winCount
           }
         }
       }
+    }
+    val boardGame =
+      when (prefix) {
+        "cf4" -> ArcadeGame.CONNECT_FOUR
+        "chk" -> ArcadeGame.CHECKERS
+        "ttt" -> ArcadeGame.TIC_TAC_TOE
+        "dab" -> ArcadeGame.DOTS_BOXES
+        else -> null
+      }
+    if (boardGame != null && winnerIsP1 != null) {
+      LeaderboardStore.recordMatchWinner(boardGame, winnerIsP1, gameMode, winCount)
     }
   }
 
@@ -3040,6 +3277,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.PLUMB_P2] = (prefs[Keys.PLUMB_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.PLUMBER_DASH, winnerIsP1, gameMode, maxOf(1, levelsClearedInMatch))
   }
 
   suspend fun saveRedLightSettings(settings: RedLightSettings) {
@@ -3064,6 +3302,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.RLGL_P2] = (prefs[Keys.RLGL_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.RED_LIGHT_GREEN_LIGHT, winnerIsP1, gameMode, 250 + caughtCountInMatch * 25)
   }
 
   suspend fun saveSimonBlitzSettings(settings: SimonBlitzSettings) {
@@ -3089,6 +3328,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.SIMON_P2] = (prefs[Keys.SIMON_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.SIMON_BLITZ, winnerIsP1, gameMode, maxOf(1, bestChainInMatch))
   }
 
   suspend fun saveCornholeSettings(settings: CornholeSettings) {
@@ -3114,6 +3354,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.CORN_P2] = (prefs[Keys.CORN_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.CORNHOLE_TOSS, winnerIsP1, gameMode, 21 + cornholesInMatch * 3, detail = "$cornholesInMatch holes")
   }
 
   suspend fun saveGauntletSettings(settings: GauntletSettings) {
@@ -3138,6 +3379,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.GAUNT_P2] = (prefs[Keys.GAUNT_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.GAUNTLET_MAZE, winnerIsP1, gameMode, maxOf(100, 500 - resetsInMatch * 30))
   }
 
   suspend fun saveInvadersSettings(settings: InvadersSettings) {
@@ -3172,6 +3414,11 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    if (isCoop) {
+      LeaderboardStore.recordScore(ArcadeGame.SPACE_INVADERS, "CO-OP SQUAD", maxOf(100, bestScoreInMatch), "CO-OP")
+    } else {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.SPACE_INVADERS, winnerIsP1, gameMode, maxOf(100, bestScoreInMatch))
+    }
   }
 
   suspend fun saveSnapMatchSettings(settings: SnapMatchSettings) {
@@ -3198,6 +3445,9 @@ class PreferencesRepository(private val context: Context) {
         GameMode.ONE_PLAYER_CPU -> prefs[Keys.SNAP_CPU] = (prefs[Keys.SNAP_CPU] ?: 0) + 1
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.SNAP_P2] = (prefs[Keys.SNAP_P2] ?: 0) + 1
       }
+    }
+    if (fastestSnapMs > 0) {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.SNAP_MATCH, winnerIsP1, gameMode, fastestSnapMs)
     }
   }
 
@@ -3234,6 +3484,12 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    val mazePts = maxOf(100, (if (isCoop) coopClearsInMatch else 1) * 250 - dropsInMatch * 15)
+    if (isCoop) {
+      LeaderboardStore.recordScore(ArcadeGame.WOODEN_MAZE, "CO-OP TEAM", mazePts, "CO-OP")
+    } else {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.WOODEN_MAZE, winnerIsP1, gameMode, mazePts)
+    }
   }
 
   suspend fun saveMotoCrossSettings(settings: MotoCrossSettings) {
@@ -3265,6 +3521,8 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.MOTO_P2] = (prefs[Keys.MOTO_P2] ?: 0) + 1
       }
     }
+    val motoPts = maxOf(100, 2000 - raceTenthsSec)
+    LeaderboardStore.recordMatchWinner(ArcadeGame.MOTO_CROSS, winnerIsP1, gameMode, motoPts, detail = "${raceTenthsSec / 10f}s")
   }
 
   suspend fun saveFoosKickSettings(settings: FoosKickSettings) {
@@ -3290,6 +3548,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.FOOS_P2] = (prefs[Keys.FOOS_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.FOOS_KICK, winnerIsP1, gameMode, maxOf(1, kicksWonInMatch))
   }
 
   suspend fun saveMinesweeperSettings(settings: MinesweeperSettings) {
@@ -3315,6 +3574,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.MINE_P2] = (prefs[Keys.MINE_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.MINESWEEPER, winnerIsP1, gameMode, maxOf(1, boardsClearedInMatch) * 200)
   }
 
   suspend fun saveGallerySettings(settings: GallerySettings) {
@@ -3343,6 +3603,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.GAL_P2] = (prefs[Keys.GAL_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.GALLERY_SHOOT, winnerIsP1, gameMode, maxOf(10, bestScoreInMatch))
   }
 
   suspend fun saveZipperSettings(settings: ZipperSettings) {
@@ -3367,6 +3628,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.ZIP_P2] = (prefs[Keys.ZIP_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.ZIPPER_BLITZ, winnerIsP1, gameMode, maxOf(1, totalUnzippedInMatch))
   }
 
   suspend fun saveFruitSliceSettings(settings: FruitSliceSettings) {
@@ -3393,6 +3655,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.FRUIT_P2] = (prefs[Keys.FRUIT_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.FRUIT_SLICE, winnerIsP1, gameMode, maxOf(10, bestScoreInMatch))
   }
 
   suspend fun saveDerbySettings(settings: DerbySettings) {
@@ -3419,6 +3682,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.DERBY_P2] = (prefs[Keys.DERBY_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.DERBY_LOGIC, winnerIsP1, gameMode, maxOf(100, bestBankroll))
   }
 
   suspend fun saveFroggerSettings(settings: FroggerSettings) {
@@ -3443,6 +3707,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.FROG_P2] = (prefs[Keys.FROG_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.FROGGER_DUEL, winnerIsP1, gameMode, maxOf(1, totalCrossingsInMatch))
   }
 
   suspend fun saveBistroSettings(settings: BistroSettings) {
@@ -3466,6 +3731,7 @@ class PreferencesRepository(private val context: Context) {
       if (score > prevHigh) prefs[Keys.BISTRO_HIGH] = score
       if (shiftCleared) prefs[Keys.BISTRO_CLEARED] = (prefs[Keys.BISTRO_CLEARED] ?: 0) + 1
     }
+    LeaderboardStore.recordScore(ArcadeGame.BISTRO_COOP, "CHEF CREW", maxOf(10, score), "CO-OP", "$ordersServed orders")
   }
 
   suspend fun saveHarvestSettings(settings: HarvestSettings) {
@@ -3488,6 +3754,7 @@ class PreferencesRepository(private val context: Context) {
       val prevHigh = prefs[Keys.HARV_HIGH] ?: 0
       if (score > prevHigh) prefs[Keys.HARV_HIGH] = score
     }
+    LeaderboardStore.recordScore(ArcadeGame.HARVEST_COOP, "FARM CREW", maxOf(10, score), "CO-OP", "$cropsHarvested crops")
   }
 
   suspend fun saveSlidePuzzleSettings(settings: SlidePuzzleSettings) {
@@ -3514,6 +3781,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.SLIDE_P2] = (prefs[Keys.SLIDE_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.SLIDE_PUZZLE, winnerIsP1, gameMode, maxOf(1, puzzlesSolvedInMatch))
   }
 
   suspend fun saveColorNumberSettings(settings: ColorNumberSettings) {
@@ -3548,6 +3816,11 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    if (variant == ColorNumberVariant.COOP_MURAL) {
+      LeaderboardStore.recordScore(ArcadeGame.COLOR_BY_NUMBER, "ART CREW", maxOf(1, cellsPaintedInMatch), "CO-OP")
+    } else {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.COLOR_BY_NUMBER, winnerIsP1, gameMode, maxOf(1, cellsPaintedInMatch))
+    }
   }
 
   suspend fun saveMirrorLaserSettings(settings: MirrorLaserSettings) {
@@ -3574,6 +3847,7 @@ class PreferencesRepository(private val context: Context) {
         GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.MIR_P2] = (prefs[Keys.MIR_P2] ?: 0) + 1
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.MIRROR_LASER, winnerIsP1, gameMode, maxOf(1, beamsSolvedInMatch))
   }
 
   suspend fun saveMiniGolfSettings(settings: MiniGolfSettings) {
@@ -3606,6 +3880,7 @@ class PreferencesRepository(private val context: Context) {
         null -> Unit
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.MINI_GOLF, winnerIsP1, gameMode, 100 + holesInOneInMatch * 75, detail = "$holesInOneInMatch HIO")
   }
 
   suspend fun saveBowlingSettings(settings: BowlingSettings) {
@@ -3641,6 +3916,7 @@ class PreferencesRepository(private val context: Context) {
         null -> Unit
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.BOWLING, winnerIsP1, gameMode, maxOf(10, bestScoreInMatch), detail = "$strikesInMatch strikes")
   }
 
   suspend fun saveMemoryMatchSettings(settings: MemoryMatchSettings) {
@@ -3674,6 +3950,7 @@ class PreferencesRepository(private val context: Context) {
         null -> Unit
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.MEMORY_MATCH, winnerIsP1, gameMode, maxOf(1, pairsFoundInMatch))
   }
 
   suspend fun saveKingGuardSettings(settings: KingGuardSettings) {
@@ -3696,6 +3973,7 @@ class PreferencesRepository(private val context: Context) {
       val prevWave = prefs[Keys.KING_BEST_WAVE] ?: 0
       if (waveReached > prevWave) prefs[Keys.KING_BEST_WAVE] = waveReached
     }
+    LeaderboardStore.recordScore(ArcadeGame.KING_GUARD, "VANGUARD", waveReached * 100 + killsInRun * 5, "CO-OP", "Wave $waveReached · $killsInRun kills")
   }
 
   suspend fun saveFiveCardMontySettings(settings: FiveCardMontySettings) {
@@ -3727,6 +4005,12 @@ class PreferencesRepository(private val context: Context) {
         else -> prefs[Keys.MONTY_CPU] = (prefs[Keys.MONTY_CPU] ?: 0) + 1
       }
     }
+    val montyName = when {
+      winnerIsP1 -> LeaderboardStore.p1Name
+      winnerIsHumanP2 -> LeaderboardStore.p2Name
+      else -> "CPU"
+    }
+    LeaderboardStore.recordScore(ArcadeGame.FIVE_CARD_MONTY, montyName, 200 + eliminationsInMatch * 50, "SURVIVAL")
   }
 
   suspend fun saveBossBarrageSettings(settings: BossBarrageSettings) {
@@ -3760,6 +4044,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.BOSS_BARRAGE, winnerIsP1, gameMode, maxOf(1, survivalSec))
   }
 
   suspend fun saveFloorDropSettings(settings: FloorDropSettings) {
@@ -3793,6 +4078,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.FLOOR_DROP, winnerIsP1, gameMode, maxOf(1, survivalSec))
   }
 
   suspend fun saveGuitarDuelSettings(settings: GuitarDuelSettings) {
@@ -3828,6 +4114,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.GUITAR_DUEL, winnerIsP1, gameMode, maxOf(50, bestScoreInMatch), detail = "${bestStreakInMatch}x streak")
   }
 
   suspend fun saveGateRushSettings(settings: GateRushSettings) {
@@ -3860,6 +4147,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.GATE_RUSH_3D, winnerIsP1, gameMode, maxOf(1, peakArmyCount))
   }
 
   suspend fun saveJumpRopeSettings(settings: JumpRopeSettings) {
@@ -3893,6 +4181,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.JUMP_ROPE, winnerIsP1, gameMode, maxOf(1, bestStreakInMatch))
   }
 
   suspend fun saveEggHuntSettings(settings: EggHuntSettings) {
@@ -3928,6 +4217,7 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.EGG_HUNT, winnerIsP1, gameMode, maxOf(1, bestPlayerHaulInMatch))
   }
 
   suspend fun saveSkeeballSettings(settings: SkeeballSettings) {
@@ -3963,6 +4253,7 @@ class PreferencesRepository(private val context: Context) {
         null -> Unit
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.SKEEBALL, winnerIsP1, gameMode, maxOf(10, bestScoreInMatch), detail = "$hundredPocketsInMatch x100")
   }
 
   suspend fun saveLawnMowerSettings(settings: LawnMowerSettings) {
@@ -4003,6 +4294,11 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    if (isCoop) {
+      LeaderboardStore.recordScore(ArcadeGame.LAWN_MOWER, "TURF CREW", maxOf(1, coveragePct), "CO-OP")
+    } else {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.LAWN_MOWER, winnerIsP1, gameMode, maxOf(1, coveragePct))
+    }
   }
 
   suspend fun saveChessSettings(settings: ChessSettings) {
@@ -4024,6 +4320,7 @@ class PreferencesRepository(private val context: Context) {
     isCheckmate: Boolean,
     gameMode: GameMode,
   ) {
+    var winCount = 1
     context.crossfireDataStore.edit { prefs ->
       prefs[Keys.CHESS_TOT] = (prefs[Keys.CHESS_TOT] ?: 0) + 1
       if (isCheckmate) prefs[Keys.CHESS_MATES] = (prefs[Keys.CHESS_MATES] ?: 0) + 1
@@ -4031,15 +4328,27 @@ class PreferencesRepository(private val context: Context) {
         prefs[Keys.CHESS_DRAWS] = (prefs[Keys.CHESS_DRAWS] ?: 0) + 1
       } else {
         when (winnerIsWhite) {
-          true -> prefs[Keys.CHESS_P1] = (prefs[Keys.CHESS_P1] ?: 0) + 1
+          true -> {
+            winCount = (prefs[Keys.CHESS_P1] ?: 0) + 1
+            prefs[Keys.CHESS_P1] = winCount
+          }
           false ->
             when (gameMode) {
-              GameMode.ONE_PLAYER_CPU -> prefs[Keys.CHESS_CPU] = (prefs[Keys.CHESS_CPU] ?: 0) + 1
-              GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.CHESS_P2] = (prefs[Keys.CHESS_P2] ?: 0) + 1
+              GameMode.ONE_PLAYER_CPU -> {
+                winCount = (prefs[Keys.CHESS_CPU] ?: 0) + 1
+                prefs[Keys.CHESS_CPU] = winCount
+              }
+              GameMode.TWO_PLAYER_LOCAL -> {
+                winCount = (prefs[Keys.CHESS_P2] ?: 0) + 1
+                prefs[Keys.CHESS_P2] = winCount
+              }
             }
           null -> Unit
         }
       }
+    }
+    if (!isDraw && winnerIsWhite != null) {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.CHESS, winnerIsWhite, gameMode, winCount, detail = if (isCheckmate) "Checkmate" else "Win")
     }
   }
 
@@ -4085,6 +4394,11 @@ class PreferencesRepository(private val context: Context) {
         }
       }
     }
+    if (isCoop) {
+      LeaderboardStore.recordScore(ArcadeGame.FLAPPY_DUEL, "FLAP CREW", maxOf(1, coopGatesCleared), "CO-OP", "Gates")
+    } else {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.FLAPPY_DUEL, winnerIsP1, gameMode, maxOf(1, bestScoreInMatch))
+    }
   }
 
   suspend fun saveCraftBenchSettings(settings: CraftBenchSettings) {
@@ -4120,6 +4434,9 @@ class PreferencesRepository(private val context: Context) {
           GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.CRAFT_P2] = (prefs[Keys.CRAFT_P2] ?: 0) + 1
         }
       }
+    }
+    if (elapsedSec > 0) {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.CRAFT_BENCH, winnerIsP1, gameMode, elapsedSec, detail = "$itemsCraftedInMatch crafted")
     }
   }
 
@@ -4157,6 +4474,7 @@ class PreferencesRepository(private val context: Context) {
         null -> Unit
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.ARCADE_HOOPS, winnerIsP1, gameMode, maxOf(1, bestScoreInMatch), detail = "$swishesInMatch swishes")
   }
 
   suspend fun saveCoinPusherSettings(settings: CoinPusherSettings) {
@@ -4195,6 +4513,7 @@ class PreferencesRepository(private val context: Context) {
         null -> Unit
       }
     }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.COIN_PUSHER, winnerIsP1, gameMode, maxOf(10, bestScoreInMatch), detail = "$towersInMatch towers")
   }
 
   suspend fun saveWhackMoleSettings(settings: WhackMoleSettings) {
@@ -4237,6 +4556,212 @@ class PreferencesRepository(private val context: Context) {
           null -> Unit
         }
       }
+    }
+    if (isCoop) {
+      LeaderboardStore.recordScore(ArcadeGame.WHACK_A_MOLE, "WHACK CREW", maxOf(10, bestScoreInMatch), "CO-OP", "$whacksInMatch hits")
+    } else {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.WHACK_A_MOLE, winnerIsP1, gameMode, maxOf(10, bestScoreInMatch), detail = "$whacksInMatch hits")
+    }
+  }
+
+  suspend fun saveHangmanSettings(settings: HangmanSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.HANG_SOURCE] = settings.wordSource.name
+      prefs[Keys.HANG_STYLE] = settings.playStyle.name
+      prefs[Keys.HANG_CAT] = settings.category.name
+      prefs[Keys.HANG_ROUNDS] = settings.targetRounds
+      prefs[Keys.HANG_HINTS] = settings.hintsEnabled
+      prefs[Keys.HANG_PAL] = settings.paletteId.name
+      prefs[Keys.HANG_SOUND] = settings.soundEnabled
+      prefs[Keys.HANG_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordHangmanResult(
+    isHostCustom: Boolean,
+    playStyle: HangmanPlayStyle,
+    winnerPlayer: Int?,
+    wordsSolved: Int,
+    wordsMissed: Int,
+    bestStreak: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.HANG_TOT] = (prefs[Keys.HANG_TOT] ?: 0) + 1
+      prefs[Keys.HANG_SOLVED] = (prefs[Keys.HANG_SOLVED] ?: 0) + wordsSolved
+      prefs[Keys.HANG_MISSED] = (prefs[Keys.HANG_MISSED] ?: 0) + wordsMissed
+      if (isHostCustom) prefs[Keys.HANG_HOST] = (prefs[Keys.HANG_HOST] ?: 0) + 1
+      val prevStreak = prefs[Keys.HANG_STREAK] ?: 0
+      if (bestStreak > prevStreak) prefs[Keys.HANG_STREAK] = bestStreak
+      if (playStyle == HangmanPlayStyle.COMPETITIVE_2P) {
+        when (winnerPlayer) {
+          1 -> prefs[Keys.HANG_P1] = (prefs[Keys.HANG_P1] ?: 0) + 1
+          2 -> prefs[Keys.HANG_P2] = (prefs[Keys.HANG_P2] ?: 0) + 1
+        }
+      }
+    }
+    val hangName = when {
+      playStyle == HangmanPlayStyle.COOP_2P -> "CO-OP TEAM"
+      winnerPlayer == 2 -> LeaderboardStore.p2Name
+      else -> LeaderboardStore.p1Name
+    }
+    LeaderboardStore.recordScore(ArcadeGame.HANGMAN, hangName, maxOf(1, maxOf(bestStreak, wordsSolved)), playStyle.displayName, "$wordsSolved solved")
+  }
+
+  suspend fun saveWheelFortuneSettings(settings: WheelFortuneSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.WHEEL_MODE] = settings.gameMode.name
+      prefs[Keys.WHEEL_CAT] = settings.category.name
+      prefs[Keys.WHEEL_ROUNDS] = settings.targetRounds
+      prefs[Keys.WHEEL_PAL] = settings.paletteId.name
+      prefs[Keys.WHEEL_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.WHEEL_SOUND] = settings.soundEnabled
+      prefs[Keys.WHEEL_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordWheelFortuneResult(
+    winnerIsP1: Boolean?,
+    gameMode: GameMode,
+    puzzlesSolved: Int,
+    bestBankInMatch: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.WHEEL_TOT] = (prefs[Keys.WHEEL_TOT] ?: 0) + 1
+      prefs[Keys.WHEEL_SOLVED] = (prefs[Keys.WHEEL_SOLVED] ?: 0) + puzzlesSolved
+      val prevHigh = prefs[Keys.WHEEL_HIGH] ?: 0
+      if (bestBankInMatch > prevHigh) prefs[Keys.WHEEL_HIGH] = bestBankInMatch
+      when (winnerIsP1) {
+        true -> prefs[Keys.WHEEL_P1] = (prefs[Keys.WHEEL_P1] ?: 0) + 1
+        false ->
+          when (gameMode) {
+            GameMode.ONE_PLAYER_CPU -> prefs[Keys.WHEEL_CPU] = (prefs[Keys.WHEEL_CPU] ?: 0) + 1
+            GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.WHEEL_P2] = (prefs[Keys.WHEEL_P2] ?: 0) + 1
+          }
+        null -> Unit
+      }
+    }
+    LeaderboardStore.recordMatchWinner(ArcadeGame.WHEEL_OF_FORTUNE, winnerIsP1, gameMode, maxOf(100, bestBankInMatch), detail = "$puzzlesSolved solved")
+  }
+
+  suspend fun saveAsteroidsSettings(settings: AsteroidsSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.AST_MODE] = settings.gameMode.name
+      prefs[Keys.AST_VAR] = settings.variant.name
+      prefs[Keys.AST_LIVES] = settings.sharedLives
+      prefs[Keys.AST_GOAL] = settings.targetScore.name
+      prefs[Keys.AST_PEN] = settings.deathPenalty
+      prefs[Keys.AST_PAL] = settings.paletteId.name
+      prefs[Keys.AST_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.AST_SOUND] = settings.soundEnabled
+      prefs[Keys.AST_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordAsteroidsResult(
+    isCoop: Boolean,
+    gameMode: GameMode,
+    winnerIsP1: Boolean?,
+    coopScore: Int,
+    waveReached: Int,
+    rocksDestroyed: Int,
+  ) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.AST_TOT] = (prefs[Keys.AST_TOT] ?: 0) + 1
+      prefs[Keys.AST_ROCKS] = (prefs[Keys.AST_ROCKS] ?: 0) + rocksDestroyed
+      val prevWave = prefs[Keys.AST_BEST_WAVE] ?: 0
+      if (waveReached > prevWave) prefs[Keys.AST_BEST_WAVE] = waveReached
+      if (isCoop) {
+        val prevHigh = prefs[Keys.AST_COOP_HIGH] ?: 0
+        if (coopScore > prevHigh) prefs[Keys.AST_COOP_HIGH] = coopScore
+      } else {
+        when (winnerIsP1) {
+          true -> prefs[Keys.AST_P1] = (prefs[Keys.AST_P1] ?: 0) + 1
+          false ->
+            when (gameMode) {
+              GameMode.ONE_PLAYER_CPU -> prefs[Keys.AST_CPU] = (prefs[Keys.AST_CPU] ?: 0) + 1
+            GameMode.TWO_PLAYER_LOCAL -> prefs[Keys.AST_P2] = (prefs[Keys.AST_P2] ?: 0) + 1
+            }
+          null -> Unit
+        }
+      }
+    }
+    val astScore = maxOf(coopScore, waveReached * 250 + rocksDestroyed * 25)
+    if (isCoop) {
+      LeaderboardStore.recordScore(ArcadeGame.ASTEROIDS, "CO-OP SQUAD", astScore, "CO-OP", "Wave $waveReached")
+    } else {
+      LeaderboardStore.recordMatchWinner(ArcadeGame.ASTEROIDS, winnerIsP1, gameMode, astScore, "SCORE RACE", "Wave $waveReached")
+    }
+  }
+
+  suspend fun saveBalloonArcherySettings(settings: BalloonArcherySettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.BOW_MP] = settings.multiplayerMode.name
+      prefs[Keys.BOW_SETUP] = settings.playerSetup.name
+      prefs[Keys.BOW_DUR] = settings.roundDuration.name
+      prefs[Keys.BOW_WIND] = settings.windEnabled
+      prefs[Keys.BOW_PAL] = settings.paletteId.name
+      prefs[Keys.BOW_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.BOW_SOUND] = settings.soundEnabled
+      prefs[Keys.BOW_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordBalloonArcheryResult(
+    multiplayerMode: BalloonMultiplayerMode,
+    playerSetup: BalloonPlayerSetup,
+    p1Score: Int,
+    p2Score: Int,
+    winnerPlayer: Int?,
+    totalPoppedInMatch: Int,
+    bestMultiPopInMatch: Int,
+  ) {
+    val bestScore = maxOf(p1Score, p2Score)
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.BOW_TOT] = (prefs[Keys.BOW_TOT] ?: 0) + 1
+      prefs[Keys.BOW_POPPED] = (prefs[Keys.BOW_POPPED] ?: 0) + totalPoppedInMatch
+      val prevHigh = prefs[Keys.BOW_HIGH] ?: 0
+      if (bestScore > prevHigh) prefs[Keys.BOW_HIGH] = bestScore
+      val prevMulti = prefs[Keys.BOW_MULTI] ?: 0
+      if (bestMultiPopInMatch > prevMulti) prefs[Keys.BOW_MULTI] = bestMultiPopInMatch
+      if (playerSetup != BalloonPlayerSetup.SOLO_HIGHSCORE) {
+        when (winnerPlayer) {
+          1 -> prefs[Keys.BOW_P1] = (prefs[Keys.BOW_P1] ?: 0) + 1
+          2 -> {
+            if (playerSetup == BalloonPlayerSetup.ONE_PLAYER_CPU) {
+              prefs[Keys.BOW_CPU] = (prefs[Keys.BOW_CPU] ?: 0) + 1
+            } else {
+              prefs[Keys.BOW_P2] = (prefs[Keys.BOW_P2] ?: 0) + 1
+            }
+          }
+        }
+      }
+    }
+    val modeLabel =
+      when (playerSetup) {
+        BalloonPlayerSetup.SOLO_HIGHSCORE -> "SOLO"
+        BalloonPlayerSetup.ONE_PLAYER_CPU ->
+          if (multiplayerMode == BalloonMultiplayerMode.SPLIT_SCREEN) "SPLIT vs CPU" else "TURNS vs CPU"
+        BalloonPlayerSetup.TWO_PLAYER_LOCAL ->
+          if (multiplayerMode == BalloonMultiplayerMode.SPLIT_SCREEN) "2P SPLIT" else "2P TURNS"
+      }
+    if (playerSetup == BalloonPlayerSetup.SOLO_HIGHSCORE) {
+      LeaderboardStore.recordScore(
+        game = ArcadeGame.BALLOON_ARCHERY,
+        playerName = LeaderboardStore.p1Name,
+        score = p1Score,
+        modeTag = modeLabel,
+        detail = "$totalPoppedInMatch popped",
+      )
+    } else {
+      LeaderboardStore.recordDualScores(
+        game = ArcadeGame.BALLOON_ARCHERY,
+        p1Score = p1Score,
+        p2Score = p2Score,
+        isP2Human = playerSetup == BalloonPlayerSetup.TWO_PLAYER_LOCAL,
+        modeTag = modeLabel,
+        p1Detail = "P1",
+        p2Detail = if (playerSetup == BalloonPlayerSetup.TWO_PLAYER_LOCAL) "P2" else "CPU",
+      )
     }
   }
 

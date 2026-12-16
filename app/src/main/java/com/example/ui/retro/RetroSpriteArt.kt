@@ -15,14 +15,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
@@ -383,7 +386,7 @@ fun DrawScope.drawCrispSpriteCentered(
   }
 }
 
-/** Compact 1-tap badge to cycle Vector / 8-Bit / 16-Bit live inside any game HUD or lobby. */
+/** Compact 1-tap frosted-glass glossy badge to cycle Vector / 8-Bit / 16-Bit live inside any game HUD or lobby. */
 @Composable
 fun RetroArtToggleChip(
   accent: Color = Color(0xFFFACC15),
@@ -391,32 +394,43 @@ fun RetroArtToggleChip(
   onChanged: ((SpriteArtStyle) -> Unit)? = null,
 ) {
   val style = HubPreferences.spriteArtStyle
+  val shape = RoundedCornerShape(12.dp)
+  val hiAccent = lerp(accent, Color.White, 0.42f)
   Box(
     modifier =
       modifier
         .minimumInteractiveComponentSize()
-        .clip(RoundedCornerShape(10.dp))
-        .background(Color.Black.copy(alpha = 0.62f))
-        .border(1.2.dp, accent.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
+        .shadow(6.dp, shape, spotColor = accent.copy(alpha = 0.42f))
+        .clip(shape)
+        .background(
+          Brush.verticalGradient(
+            listOf(Color(0xFF1E293B).copy(alpha = 0.88f), Color(0xFF090D1A).copy(alpha = 0.94f)),
+          ),
+        )
+        .border(
+          width = 1.2.dp,
+          brush = Brush.verticalGradient(listOf(hiAccent.copy(alpha = 0.85f), accent.copy(alpha = 0.35f))),
+          shape = shape,
+        )
         .clickable {
           val next = style.next()
           HubPreferences.updateSpriteArtStyle(next)
           onChanged?.invoke(next)
         }
-        .padding(horizontal = 8.dp, vertical = 5.dp)
+        .padding(horizontal = 10.dp, vertical = 6.dp)
         .testTag("retro_art_toggle_chip"),
     contentAlignment = Alignment.Center,
   ) {
     Text(
       text = "ART: ${style.shortLabel}",
-      style = MonoTabularStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
-      color = accent,
+      style = MonoTabularStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 0.6.sp),
+      color = hiAccent,
       maxLines = 1,
     )
   }
 }
 
-/** 3-pill selector bar (VECTOR / 8-BIT / 16-BIT) for the Game Hub header & game lobbies. */
+/** 3-pill frosted-glass selector bar (VECTOR / 8-BIT / 16-BIT) for the Game Hub header & game lobbies. */
 @Composable
 fun RetroArtSelectorBar(
   accent: Color = Color(0xFF38BDF8),
@@ -424,23 +438,54 @@ fun RetroArtSelectorBar(
   onSelected: ((SpriteArtStyle) -> Unit)? = null,
 ) {
   val current = HubPreferences.spriteArtStyle
+  val outerShape = RoundedCornerShape(14.dp)
+  val hiAccent = lerp(accent, Color.White, 0.38f)
+  val loAccent = lerp(accent, Color.Black, 0.22f)
   Row(
     modifier =
       modifier
-        .clip(RoundedCornerShape(12.dp))
-        .background(Color(0xFF0F172A).copy(alpha = 0.85f))
-        .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
-        .padding(3.dp),
+        .shadow(8.dp, outerShape, spotColor = accent.copy(alpha = 0.35f))
+        .clip(outerShape)
+        .background(
+          Brush.verticalGradient(
+            listOf(Color(0xFF17223B).copy(alpha = 0.90f), Color(0xFF090E1C).copy(alpha = 0.96f)),
+          ),
+        )
+        .border(
+          width = 1.dp,
+          brush = Brush.verticalGradient(listOf(hiAccent.copy(alpha = 0.55f), accent.copy(alpha = 0.20f))),
+          shape = outerShape,
+        )
+        .padding(3.5.dp),
     horizontalArrangement = Arrangement.spacedBy(4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     SpriteArtStyle.entries.forEach { option ->
       val selected = current == option
+      val pillShape = RoundedCornerShape(10.dp)
       Box(
         modifier =
           Modifier
-            .clip(RoundedCornerShape(9.dp))
-            .background(if (selected) accent else Color.Transparent)
+            .minimumInteractiveComponentSize()
+            .clip(pillShape)
+            .background(
+              if (selected) {
+                Brush.verticalGradient(listOf(hiAccent, accent, loAccent))
+              } else {
+                Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+              },
+            )
+            .then(
+              if (selected) {
+                Modifier.border(
+                  1.dp,
+                  Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.72f), Color.Transparent)),
+                  pillShape,
+                )
+              } else {
+                Modifier
+              },
+            )
             .clickable {
               HubPreferences.updateSpriteArtStyle(option)
               onSelected?.invoke(option)
@@ -451,8 +496,8 @@ fun RetroArtSelectorBar(
       ) {
         Text(
           text = option.shortLabel,
-          style = MonoTabularStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.ExtraBold),
-          color = if (selected) Color(0xFF04070D) else Color(0xFF94A3B8),
+          style = MonoTabularStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp),
+          color = if (selected) Color(0xFF04070D) else Color(0xFFCBD5E1),
           maxLines = 1,
         )
       }

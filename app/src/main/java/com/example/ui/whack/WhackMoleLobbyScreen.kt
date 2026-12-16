@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.model.GameMode
 import com.example.model.WhackCoopGoal
 import com.example.model.WhackMoleSettings
@@ -56,6 +57,11 @@ import com.example.model.WhackTimerOption
 import com.example.model.WhackVariant
 import com.example.ui.boardgames.OptionSectionCard
 import com.example.ui.components.CpuDifficultySlider
+import com.example.ui.theme.AppStoreGlassCard
+import com.example.ui.theme.AppStoreGlassIconButton
+import com.example.ui.theme.AppStoreGlossyButton
+import com.example.ui.theme.AppStoreHeroCard
+import com.example.ui.theme.AppStoreStudioBackdrop
 import com.example.ui.theme.MonoTabularStyle
 
 @Composable
@@ -71,16 +77,22 @@ fun WhackMoleLobbyScreen(
   val isCoop = settings.variant == WhackVariant.COOP_TEAM
 
   Box(
-    modifier =
-      Modifier
-        .fillMaxSize()
-        .background(Brush.verticalGradient(listOf(pal.bgTop, pal.bgBot)))
-        .windowInsetsPadding(WindowInsets.safeDrawing),
+    modifier = Modifier.fillMaxSize(),
     contentAlignment = Alignment.TopCenter,
   ) {
+    AppStoreStudioBackdrop(
+      drawableRes = R.drawable.img_studio_arena_sports_1797419596771,
+      topTint = pal.bgTop,
+      bottomTint = pal.bgBot,
+      accentGlow = pal.accentGold,
+      secondaryGlow = pal.p1Color,
+      imageAlpha = 0.56f,
+    )
+
     Column(
       modifier =
         Modifier
+          .windowInsetsPadding(WindowInsets.safeDrawing)
           .widthIn(max = 600.dp)
           .fillMaxSize()
           .verticalScroll(rememberScrollState())
@@ -92,89 +104,87 @@ fun WhackMoleLobbyScreen(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        IconButton(
+        AppStoreGlassIconButton(
           onClick = onBackToPicker,
-          modifier =
-            Modifier
-              .minimumInteractiveComponentSize()
-              .clip(CircleShape)
-              .background(Color.White.copy(alpha = 0.10f))
-              .testTag("whack_back_button"),
+          surfaceColor = pal.bgTop,
+          borderColor = pal.accentGold,
+          modifier = Modifier.testTag("whack_back_button"),
         ) {
           Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to games", tint = Color.White)
         }
 
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-          Text(
-            text = "WHACK RIVALS",
-            color = pal.accentGold,
-            fontWeight = FontWeight.Black,
-            fontSize = 24.sp,
-            letterSpacing = 1.8.sp,
-          )
-          Text(
-            text = "COMPETITIVE DUEL & CO-OP MOLE BLITZ",
-            color = Color.White.copy(alpha = 0.72f),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-          )
-        }
+        Text(
+          text = "CARNIVAL ARENA",
+          style = MonoTabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.6.sp),
+          color = pal.accentGold,
+        )
 
-        IconButton(
+        AppStoreGlassIconButton(
           onClick = onOpenHowToPlay,
-          modifier =
-            Modifier
-              .minimumInteractiveComponentSize()
-              .clip(CircleShape)
-              .background(Color.White.copy(alpha = 0.10f))
-              .testTag("whack_help_button"),
+          surfaceColor = pal.bgTop,
+          borderColor = pal.accentGold,
+          modifier = Modifier.testTag("whack_help_button"),
         ) {
           Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = "How to play", tint = Color.White)
         }
       }
 
+      Spacer(Modifier.height(12.dp))
+
+      AppStoreHeroCard(
+        backdropRes = R.drawable.img_studio_arena_sports_1797419596771,
+        editionLabel = "CARNIVAL STUDIO 3D",
+        title = "WHACK RIVALS",
+        subtitle = "COMPETITIVE DUEL & CO-OP MOLE BLITZ",
+        accentColor = pal.accentGold,
+        bottomScrimColor = pal.bgBot,
+        height = 148.dp,
+      )
+
       Spacer(Modifier.height(14.dp))
 
       // Stats Row
-      Row(
-        modifier =
-          Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, pal.accentGold.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
-            .padding(vertical = 10.dp, horizontal = 12.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+      AppStoreGlassCard(
+        surfaceTop = pal.bgTop,
+        surfaceBottom = pal.bgBot,
+        accentBorder = pal.accentGold,
+        cornerRadius = 18.dp,
+        modifier = Modifier.fillMaxWidth(),
       ) {
-        WhackStatPill("HIGH", "${stats.highScore}", pal.accentGold)
-        WhackStatPill("CO-OP WINS", "${stats.coopClears}", pal.p1Color)
-        WhackStatPill("WHACKS", "${stats.totalWhacks}", pal.p2Color)
-        WhackStatPill("P1/P2/CPU", "${stats.p1Wins}/${stats.p2Wins}/${stats.cpuWins}", Color.White)
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 12.dp),
+          horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+          WhackStatPill("HIGH", "${stats.highScore}", pal.accentGold)
+          WhackStatPill("CO-OP WINS", "${stats.coopClears}", pal.p1Color)
+          WhackStatPill("WHACKS", "${stats.totalWhacks}", pal.p2Color)
+          WhackStatPill("P1/P2/CPU", "${stats.p1Wins}/${stats.p2Wins}/${stats.cpuWins}", Color.White)
+        }
       }
 
       Spacer(Modifier.height(14.dp))
 
       // Launch Buttons
       Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Button(
+        AppStoreGlossyButton(
           onClick = { onLaunchMatch(GameMode.TWO_PLAYER_LOCAL) },
-          modifier = Modifier.weight(1f).height(56.dp).testTag("whack_launch_2p_button"),
-          shape = RoundedCornerShape(16.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = pal.accentGold, contentColor = Color.Black),
+          accentColor = pal.accentGold,
+          height = 56.dp,
+          modifier = Modifier.weight(1f).testTag("whack_launch_2p_button"),
         ) {
-          Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(20.dp))
+          Icon(Icons.Default.Groups, contentDescription = null, tint = Color.Black, modifier = Modifier.size(20.dp))
           Spacer(Modifier.width(8.dp))
-          Text(if (isCoop) "2P CO-OP" else "2P DUEL", fontWeight = FontWeight.Black, fontSize = 15.sp)
+          Text(if (isCoop) "2P CO-OP" else "2P DUEL", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 15.sp)
         }
-        Button(
+        AppStoreGlossyButton(
           onClick = { onLaunchMatch(GameMode.ONE_PLAYER_CPU) },
-          modifier = Modifier.weight(1f).height(56.dp).testTag("whack_launch_1p_button"),
-          shape = RoundedCornerShape(16.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = pal.p1Color, contentColor = Color.Black),
+          accentColor = pal.p1Color,
+          height = 56.dp,
+          modifier = Modifier.weight(1f).testTag("whack_launch_1p_button"),
         ) {
-          Icon(Icons.Default.SmartToy, contentDescription = null, modifier = Modifier.size(20.dp))
+          Icon(Icons.Default.SmartToy, contentDescription = null, tint = Color.Black, modifier = Modifier.size(20.dp))
           Spacer(Modifier.width(8.dp))
-          Text(if (isCoop) "1P + CPU" else "1P VS CPU", fontWeight = FontWeight.Black, fontSize = 15.sp)
+          Text(if (isCoop) "1P + CPU" else "1P VS CPU", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 15.sp)
         }
       }
 

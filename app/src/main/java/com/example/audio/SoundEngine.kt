@@ -963,4 +963,82 @@ class SoundEngine {
     spawnVoice(Waveform.TRIANGLE, freqStart = 380f, freqEnd = 150f, durationMs = 58, gain = 0.19f, decayRate = 13.0f)
     spawnVoice(Waveform.SINE, freqStart = 760f, freqEnd = 1120f, durationMs = 52, gain = 0.14f, decayRate = 12.0f, delayMs = 18)
   }
+
+  fun playHangmanCorrect() {
+    spawnVoice(Waveform.TRIANGLE, freqStart = 587.33f, freqEnd = 880f, durationMs = 82, gain = 0.16f, decayRate = 7.5f)
+    spawnVoice(Waveform.SINE, freqStart = 1174.66f, freqEnd = 1318.51f, durationMs = 90, gain = 0.12f, decayRate = 7.0f, delayMs = 34)
+  }
+
+  fun playHangmanMiss() {
+    spawnVoice(Waveform.SQUARE, freqStart = 210f, freqEnd = 128f, durationMs = 115, gain = 0.16f, decayRate = 6.5f)
+  }
+
+  fun playWheelPegTick(speedRatio: Float = 0.5f) {
+    val pitch = 680f + speedRatio.coerceIn(0f, 1f) * 380f
+    spawnVoice(Waveform.TRIANGLE, freqStart = pitch, freqEnd = pitch * 0.62f, durationMs = 24, gain = 0.14f, decayRate = 19.0f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 1850f, freqEnd = 800f, durationMs = 16, gain = 0.08f, decayRate = 22.0f)
+  }
+
+  fun playWheelLetterDing(count: Int = 1) {
+    val notes = listOf(659.25f, 783.99f, 987.77f, 1174.66f, 1318.51f)
+    val n = count.coerceIn(1, 4)
+    for (i in 0 until n) {
+      val f = notes[i % notes.size]
+      spawnVoice(Waveform.SINE, freqStart = f, freqEnd = f * 1.01f, durationMs = 150, gain = 0.18f, decayRate = 4.8f, delayMs = i * 75)
+      spawnVoice(Waveform.TRIANGLE, freqStart = f * 2f, freqEnd = f * 2f, durationMs = 95, gain = 0.07f, decayRate = 6.5f, delayMs = i * 75)
+    }
+  }
+
+  fun playWheelBankrupt() {
+    spawnVoice(Waveform.SQUARE, freqStart = 390f, freqEnd = 82f, durationMs = 420, gain = 0.24f, decayRate = 2.8f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = 260f, freqEnd = 58f, durationMs = 380, gain = 0.18f, decayRate = 3.1f, delayMs = 40)
+  }
+
+  fun playAsteroidLaser(isP1: Boolean) {
+    val startF = if (isP1) 1180f else 980f
+    spawnVoice(Waveform.SQUARE, freqStart = startF, freqEnd = 240f, durationMs = 72, gain = 0.13f, decayRate = 8.5f)
+  }
+
+  fun playAsteroidSplit(sizeTier: Int) {
+    val dur = when (sizeTier) {
+      3 -> 165
+      2 -> 125
+      else -> 88
+    }
+    val fStart = when (sizeTier) {
+      3 -> 280f
+      2 -> 380f
+      else -> 520f
+    }
+    spawnVoice(Waveform.NOISE_BURST, freqStart = fStart * 3f, freqEnd = 90f, durationMs = dur, gain = 0.19f, decayRate = 5.5f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = fStart, freqEnd = 62f, durationMs = dur, gain = 0.14f, decayRate = 6.2f)
+  }
+
+  fun playAsteroidShipCrash() {
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 720f, freqEnd = 65f, durationMs = 360, gain = 0.26f, decayRate = 3.4f)
+    spawnVoice(Waveform.SQUARE, freqStart = 185f, freqEnd = 48f, durationMs = 320, gain = 0.20f, decayRate = 3.8f)
+  }
+
+  fun playBowRelease(power: Float = 0.8f) {
+    val p = power.coerceIn(0.2f, 1f)
+    spawnVoice(Waveform.TRIANGLE, freqStart = 210f + p * 110f, freqEnd = 115f, durationMs = 95, gain = 0.17f, decayRate = 9.5f)
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 1800f + p * 900f, freqEnd = 620f, durationMs = 68, gain = 0.09f, decayRate = 12.0f, delayMs = 10)
+  }
+
+  fun playBalloonPop(points: Int, combo: Int = 1) {
+    val baseFreq =
+      when {
+        points >= 350 -> 1046.5f
+        points >= 200 -> 880f
+        points >= 100 -> 783.99f
+        points >= 50 -> 659.25f
+        points >= 25 -> 587.33f
+        else -> 523.25f
+      }
+    spawnVoice(Waveform.NOISE_BURST, freqStart = 2400f, freqEnd = 480f, durationMs = 46, gain = 0.22f, decayRate = 16.0f)
+    spawnVoice(Waveform.SINE, freqStart = baseFreq, freqEnd = baseFreq * (1.12f + (combo - 1) * 0.08f), durationMs = 95, gain = 0.16f, decayRate = 8.5f, delayMs = 12)
+    if (combo >= 2 || points >= 200) {
+      spawnVoice(Waveform.TRIANGLE, freqStart = baseFreq * 1.5f, freqEnd = baseFreq * 1.54f, durationMs = 110, gain = 0.12f, decayRate = 7.5f, delayMs = 42)
+    }
+  }
 }

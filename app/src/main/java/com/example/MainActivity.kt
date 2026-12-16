@@ -5,14 +5,25 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.LeaderboardStore
 import com.example.model.ArcadeGame
 import com.example.model.MatchScreen
 import com.example.ui.BaseDefenseViewModel
@@ -74,6 +85,10 @@ import com.example.ui.CraftBenchViewModel
 import com.example.ui.ArcadeHoopsViewModel
 import com.example.ui.CoinPusherViewModel
 import com.example.ui.WhackMoleViewModel
+import com.example.ui.HangmanViewModel
+import com.example.ui.WheelFortuneViewModel
+import com.example.ui.AsteroidsViewModel
+import com.example.ui.BalloonArcheryViewModel
 import com.example.ui.arena.GameArenaScreen
 import com.example.ui.basedefense.BaseDefenseArenaScreen
 import com.example.ui.basedefense.BaseDefenseHowToPlayDialog
@@ -146,6 +161,13 @@ import com.example.ui.hub.CraftBenchHost
 import com.example.ui.hub.ArcadeHoopsHost
 import com.example.ui.hub.CoinPusherHost
 import com.example.ui.hub.WhackMoleHost
+import com.example.ui.hub.HangmanHost
+import com.example.ui.hub.WheelFortuneHost
+import com.example.ui.hub.AsteroidsHost
+import com.example.ui.hub.BalloonArcheryHost
+import com.example.ui.leaderboard.GameLeaderboardDialog
+import com.example.ui.leaderboard.NewHighScoreToastBanner
+import com.example.ui.leaderboard.careerSummaryFor
 import com.example.ui.lobby.LobbyScreen
 import com.example.ui.modals.HowToPlayDialog
 import com.example.ui.modals.PauseModalOverlay
@@ -167,8 +189,10 @@ class MainActivity : ComponentActivity() {
     enableEdgeToEdge()
     MotionPreferences.init(applicationContext)
     HubPreferences.init(applicationContext)
+    LeaderboardStore.init(applicationContext)
     setContent {
       var activeGame by rememberSaveable { mutableStateOf(ArcadeGame.PICKER) }
+      var toastLeaderboardGameName by rememberSaveable { mutableStateOf<String?>(null) }
 
       val crossfireVm: CrossfireViewModel = viewModel()
       val crossfireSettings by crossfireVm.settings.collectAsStateWithLifecycle()
@@ -318,6 +342,14 @@ class MainActivity : ComponentActivity() {
       val coinPusherStats by coinPusherVm.stats.collectAsStateWithLifecycle()
       val whackMoleVm: WhackMoleViewModel = viewModel()
       val whackMoleStats by whackMoleVm.stats.collectAsStateWithLifecycle()
+      val hangmanVm: HangmanViewModel = viewModel()
+      val hangmanStats by hangmanVm.stats.collectAsStateWithLifecycle()
+      val wheelFortuneVm: WheelFortuneViewModel = viewModel()
+      val wheelFortuneStats by wheelFortuneVm.stats.collectAsStateWithLifecycle()
+      val asteroidsVm: AsteroidsViewModel = viewModel()
+      val asteroidsStats by asteroidsVm.stats.collectAsStateWithLifecycle()
+      val balloonArcheryVm: BalloonArcheryViewModel = viewModel()
+      val balloonArcheryStats by balloonArcheryVm.stats.collectAsStateWithLifecycle()
 
       // Frame loops for first 5 core games
       LaunchedEffect(activeGame, crossfireScreen) {
@@ -453,78 +485,88 @@ class MainActivity : ComponentActivity() {
         arcadeHoopsVm.returnToLobby()
         coinPusherVm.returnToLobby()
         whackMoleVm.returnToLobby()
+        hangmanVm.returnToLobby()
+        wheelFortuneVm.returnToLobby()
+        asteroidsVm.returnToLobby()
+        balloonArcheryVm.returnToLobby()
       }
 
       CrossfireDuelTheme(arenaTheme = crossfireSettings.arenaTheme) {
         // Every game renders inside a gyroscope/accelerometer-driven 3D parallax stage.
         DeviceTiltHost { tiltModifier ->
         val inGame = activeGame != ArcadeGame.PICKER
+        val hubStats =
+          HubStatsBundle(
+            crossfire = crossfireStats,
+            combat = combatStats,
+            nascar = nascarStats,
+            baseDefense = baseDefenseStats,
+            holdSteady = holdStats,
+            roadRunner = roadStats,
+            robotBoxing = botStats,
+            solitaire = solStats,
+            sandDrain = sandStats,
+            connectFour = cf4Stats,
+            checkers = chkStats,
+            ticTacToe = tttStats,
+            dotsBoxes = dabStats,
+            dotLink = linkStats,
+            scratchRace = scratchStats,
+            flickShuffle = shuffleStats,
+            flickSoccer = soccerStats,
+            slingshotSiege = siegeStats,
+            slingPuck = slingPuckStats,
+            plumberDash = plumberStats,
+            redLight = redLightStats,
+            simonBlitz = simonStats,
+            cornhole = cornholeStats,
+            gauntlet = gauntletStats,
+            invaders = invadersStats,
+            snapMatch = snapStats,
+            woodenMaze = mazeStats,
+            motoCross = motoStats,
+            foosKick = foosStats,
+            minesweeper = mineStats,
+            gallery = galStats,
+            zipper = zipStats,
+            fruitSlice = fruitStats,
+            derby = derbyStats,
+            frogger = froggerStats,
+            bistro = bistroStats,
+            harvest = harvestStats,
+            slidePuzzle = slideStats,
+            colorNumber = colorNumberStats,
+            mirrorLaser = mirrorStats,
+            miniGolf = miniGolfStats,
+            bowling = bowlingStats,
+            memoryMatch = memoryStats,
+            kingGuard = kingGuardStats,
+            fiveCardMonty = montyStats,
+            bossBarrage = bossBarrageStats,
+            floorDrop = floorDropStats,
+            guitarDuel = guitarDuelStats,
+            gateRush = gateRushStats,
+            jumpRope = jumpRopeStats,
+            eggHunt = eggHuntStats,
+            skeeball = skeeballStats,
+            lawnMower = lawnMowerStats,
+            chess = chessStats,
+            flappy = flappyStats,
+            craftBench = craftBenchStats,
+            arcadeHoops = arcadeHoopsStats,
+            coinPusher = coinPusherStats,
+            whackMole = whackMoleStats,
+            hangman = hangmanStats,
+            wheelFortune = wheelFortuneStats,
+            asteroids = asteroidsStats,
+            balloonArchery = balloonArcheryStats,
+          )
+        Box(Modifier.fillMaxSize()) {
         ParallaxStage(modifier = tiltModifier, rotateContent = inGame, showGlass = inGame) {
           when (activeGame) {
             ArcadeGame.PICKER -> {
               GamePickerScreen(
-                stats =
-                  HubStatsBundle(
-                    crossfire = crossfireStats,
-                    combat = combatStats,
-                    nascar = nascarStats,
-                    baseDefense = baseDefenseStats,
-                    holdSteady = holdStats,
-                    roadRunner = roadStats,
-                    robotBoxing = botStats,
-                    solitaire = solStats,
-                    sandDrain = sandStats,
-                    connectFour = cf4Stats,
-                    checkers = chkStats,
-                    ticTacToe = tttStats,
-                    dotsBoxes = dabStats,
-                    dotLink = linkStats,
-                    scratchRace = scratchStats,
-                    flickShuffle = shuffleStats,
-                    flickSoccer = soccerStats,
-                    slingshotSiege = siegeStats,
-                    slingPuck = slingPuckStats,
-                    plumberDash = plumberStats,
-                    redLight = redLightStats,
-                    simonBlitz = simonStats,
-                    cornhole = cornholeStats,
-                    gauntlet = gauntletStats,
-                    invaders = invadersStats,
-                    snapMatch = snapStats,
-                    woodenMaze = mazeStats,
-                    motoCross = motoStats,
-                    foosKick = foosStats,
-                    minesweeper = mineStats,
-                    gallery = galStats,
-                    zipper = zipStats,
-                    fruitSlice = fruitStats,
-                    derby = derbyStats,
-                    frogger = froggerStats,
-                    bistro = bistroStats,
-                    harvest = harvestStats,
-                    slidePuzzle = slideStats,
-                    colorNumber = colorNumberStats,
-                    mirrorLaser = mirrorStats,
-                    miniGolf = miniGolfStats,
-                    bowling = bowlingStats,
-                    memoryMatch = memoryStats,
-                    kingGuard = kingGuardStats,
-                    fiveCardMonty = montyStats,
-                    bossBarrage = bossBarrageStats,
-                    floorDrop = floorDropStats,
-                    guitarDuel = guitarDuelStats,
-                    gateRush = gateRushStats,
-                    jumpRope = jumpRopeStats,
-                    eggHunt = eggHuntStats,
-                    skeeball = skeeballStats,
-                    lawnMower = lawnMowerStats,
-                    chess = chessStats,
-                    flappy = flappyStats,
-                    craftBench = craftBenchStats,
-                    arcadeHoops = arcadeHoopsStats,
-                    coinPusher = coinPusherStats,
-                    whackMole = whackMoleStats,
-                  ),
+                stats = hubStats,
                 onSelectGame = { target ->
                   HubPreferences.recordPlayed(target)
                   resetAllToLobby()
@@ -821,6 +863,44 @@ class MainActivity : ComponentActivity() {
             ArcadeGame.ARCADE_HOOPS -> ArcadeHoopsHost(arcadeHoopsVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.COIN_PUSHER -> CoinPusherHost(coinPusherVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.WHACK_A_MOLE -> WhackMoleHost(whackMoleVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.HANGMAN -> HangmanHost(hangmanVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.WHEEL_OF_FORTUNE -> WheelFortuneHost(wheelFortuneVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.ASTEROIDS -> AsteroidsHost(asteroidsVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.BALLOON_ARCHERY -> BalloonArcheryHost(balloonArcheryVm) { activeGame = ArcadeGame.PICKER }
+          }
+        }
+          if (activeGame != ArcadeGame.PICKER) {
+            com.example.ui.theme.AppStoreStageLightingOverlay(
+              accentColor =
+                when (com.example.ui.hub.HubCatalog.entries[activeGame]?.category) {
+                  com.example.ui.hub.HubCategory.SPORTS, com.example.ui.hub.HubCategory.COOP -> Color(0xFFFACC15)
+                  com.example.ui.hub.HubCategory.BOARD_CARD, com.example.ui.hub.HubCategory.PUZZLE -> Color(0xFF34D399)
+                  com.example.ui.hub.HubCategory.PARTY -> Color(0xFFF472B6)
+                  else -> Color(0xFF38BDF8)
+                },
+            )
+          }
+          NewHighScoreToastBanner(
+            event = LeaderboardStore.latestBanner,
+            onViewLeaderboard = { g ->
+              LeaderboardStore.dismissBanner()
+              toastLeaderboardGameName = g.name
+            },
+            onDismiss = { LeaderboardStore.dismissBanner() },
+            modifier =
+              Modifier
+                .align(Alignment.TopCenter)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+          )
+          toastLeaderboardGameName?.let { name ->
+            ArcadeGame.entries.firstOrNull { it.name == name }?.let { g ->
+              GameLeaderboardDialog(
+                game = g,
+                career = careerSummaryFor(g, hubStats),
+                onDismiss = { toastLeaderboardGameName = null },
+              )
+            }
           }
         }
         }

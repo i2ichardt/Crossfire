@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.model.ArcadeHoopsSettings
 import com.example.model.ArcadeHoopsStats
 import com.example.model.GameMode
@@ -55,6 +56,11 @@ import com.example.model.HoopsTimerOption
 import com.example.model.HoopsVariant
 import com.example.ui.boardgames.OptionSectionCard
 import com.example.ui.components.CpuDifficultySlider
+import com.example.ui.theme.AppStoreGlassCard
+import com.example.ui.theme.AppStoreGlassIconButton
+import com.example.ui.theme.AppStoreGlossyButton
+import com.example.ui.theme.AppStoreHeroCard
+import com.example.ui.theme.AppStoreStudioBackdrop
 import com.example.ui.theme.MonoTabularStyle
 
 @Composable
@@ -69,16 +75,22 @@ fun ArcadeHoopsLobbyScreen(
   val pal = settings.paletteId
 
   Box(
-    modifier =
-      Modifier
-        .fillMaxSize()
-        .background(Brush.verticalGradient(listOf(pal.bgTop, pal.bgBot)))
-        .windowInsetsPadding(WindowInsets.safeDrawing),
+    modifier = Modifier.fillMaxSize(),
     contentAlignment = Alignment.TopCenter,
   ) {
+    AppStoreStudioBackdrop(
+      drawableRes = R.drawable.img_studio_arena_sports_1797419596771,
+      topTint = pal.bgTop,
+      bottomTint = pal.bgBot,
+      accentGlow = pal.ledAccent,
+      secondaryGlow = pal.p1Color,
+      imageAlpha = 0.56f,
+    )
+
     Column(
       modifier =
         Modifier
+          .windowInsetsPadding(WindowInsets.safeDrawing)
           .widthIn(max = 600.dp)
           .fillMaxSize()
           .verticalScroll(rememberScrollState())
@@ -91,65 +103,62 @@ fun ArcadeHoopsLobbyScreen(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        IconButton(
+        AppStoreGlassIconButton(
           onClick = onBackToPicker,
-          modifier =
-            Modifier
-              .minimumInteractiveComponentSize()
-              .clip(CircleShape)
-              .background(Color.White.copy(alpha = 0.10f))
-              .testTag("hoops_back_button"),
+          surfaceColor = pal.bgTop,
+          borderColor = pal.ledAccent,
+          modifier = Modifier.testTag("hoops_back_button"),
         ) {
           Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to games", tint = Color.White)
         }
 
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-          Text(
-            text = "ARCADE HOOPS",
-            color = pal.ledAccent,
-            fontWeight = FontWeight.Black,
-            fontSize = 24.sp,
-            letterSpacing = 2.sp,
-          )
-          Text(
-            text = "SWING-ARROW POP-A-SHOT DUEL",
-            color = Color.White.copy(alpha = 0.72f),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
-          )
-        }
+        Text(
+          text = "POP-A-SHOT ARENA",
+          style = MonoTabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.6.sp),
+          color = pal.ledAccent,
+        )
 
-        IconButton(
+        AppStoreGlassIconButton(
           onClick = onOpenHowToPlay,
-          modifier =
-            Modifier
-              .minimumInteractiveComponentSize()
-              .clip(CircleShape)
-              .background(Color.White.copy(alpha = 0.10f))
-              .testTag("hoops_help_button"),
+          surfaceColor = pal.bgTop,
+          borderColor = pal.ledAccent,
+          modifier = Modifier.testTag("hoops_help_button"),
         ) {
           Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = "How to play", tint = Color.White)
         }
       }
 
+      Spacer(Modifier.height(12.dp))
+
+      AppStoreHeroCard(
+        backdropRes = R.drawable.img_studio_arena_sports_1797419596771,
+        editionLabel = "STADIUM STUDIO 3D",
+        title = "ARCADE HOOPS",
+        subtitle = "SWING-ARROW POP-A-SHOT DUEL",
+        accentColor = pal.ledAccent,
+        bottomScrimColor = pal.bgBot,
+        height = 148.dp,
+      )
+
       Spacer(Modifier.height(14.dp))
 
       // Career Stats Bar
-      Row(
-        modifier =
-          Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, pal.ledAccent.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
-            .padding(vertical = 10.dp, horizontal = 12.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+      AppStoreGlassCard(
+        surfaceTop = pal.bgTop,
+        surfaceBottom = pal.bgBot,
+        accentBorder = pal.ledAccent,
+        cornerRadius = 18.dp,
+        modifier = Modifier.fillMaxWidth(),
       ) {
-        StatPill("HIGH", "${stats.highScore}", pal.moneyGold)
-        StatPill("SWISHES", "${stats.totalSwishes}", pal.p1Color)
-        StatPill("P1 WINS", "${stats.p1Wins}", pal.p1Color)
-        StatPill("P2 / CPU", "${stats.p2Wins} / ${stats.cpuWins}", pal.p2Color)
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 12.dp),
+          horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+          StatPill("HIGH", "${stats.highScore}", pal.moneyGold)
+          StatPill("SWISHES", "${stats.totalSwishes}", pal.p1Color)
+          StatPill("P1 WINS", "${stats.p1Wins}", pal.p1Color)
+          StatPill("P2 / CPU", "${stats.p2Wins} / ${stats.cpuWins}", pal.p2Color)
+        }
       }
 
       Spacer(Modifier.height(14.dp))
@@ -159,26 +168,26 @@ fun ArcadeHoopsLobbyScreen(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        Button(
+        AppStoreGlossyButton(
           onClick = { onLaunchMatch(GameMode.TWO_PLAYER_LOCAL) },
-          modifier = Modifier.weight(1f).height(56.dp).testTag("hoops_launch_2p_button"),
-          shape = RoundedCornerShape(16.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = pal.ledAccent, contentColor = Color.Black),
+          accentColor = pal.ledAccent,
+          height = 56.dp,
+          modifier = Modifier.weight(1f).testTag("hoops_launch_2p_button"),
         ) {
-          Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(20.dp))
+          Icon(Icons.Default.Groups, contentDescription = null, tint = Color.Black, modifier = Modifier.size(20.dp))
           Spacer(Modifier.width(8.dp))
-          Text("2P DUEL", fontWeight = FontWeight.Black, fontSize = 15.sp)
+          Text("2P DUEL", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 15.sp)
         }
 
-        Button(
+        AppStoreGlossyButton(
           onClick = { onLaunchMatch(GameMode.ONE_PLAYER_CPU) },
-          modifier = Modifier.weight(1f).height(56.dp).testTag("hoops_launch_1p_button"),
-          shape = RoundedCornerShape(16.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = pal.p1Color, contentColor = Color.Black),
+          accentColor = pal.p1Color,
+          height = 56.dp,
+          modifier = Modifier.weight(1f).testTag("hoops_launch_1p_button"),
         ) {
-          Icon(Icons.Default.SmartToy, contentDescription = null, modifier = Modifier.size(20.dp))
+          Icon(Icons.Default.SmartToy, contentDescription = null, tint = Color.Black, modifier = Modifier.size(20.dp))
           Spacer(Modifier.width(8.dp))
-          Text("1P VS CPU", fontWeight = FontWeight.Black, fontSize = 15.sp)
+          Text("1P VS CPU", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 15.sp)
         }
       }
 
