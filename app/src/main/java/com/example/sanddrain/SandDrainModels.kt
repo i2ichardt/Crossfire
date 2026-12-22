@@ -1,5 +1,16 @@
 package com.example.sanddrain
 
+data class QuantizedSandArt(
+  val cols: Int,
+  val rows: Int,
+  val cells: IntArray,
+  val shades: IntArray,
+  val paletteArgb: IntArray,
+  val title: String,
+  val query: String,
+  val sourceName: String,
+)
+
 data class SandBoardSnapshot(
   val cols: Int = 54,
   val rows: Int = 64,
@@ -30,4 +41,6 @@ data class SandDrainSnapshot(
   val p2Board: SandBoardSnapshot = SandBoardSnapshot(),
   val elapsedSec: Float = 0f,
   val winnerIsP1: Boolean? = null,
+  val customSandColorsArgb: IntArray? = null,
+  val pictureTitle: String = "",
 )

@@ -89,6 +89,7 @@ import com.example.ui.HangmanViewModel
 import com.example.ui.WheelFortuneViewModel
 import com.example.ui.AsteroidsViewModel
 import com.example.ui.BalloonArcheryViewModel
+import com.example.ui.PongViewModel
 import com.example.ui.arena.GameArenaScreen
 import com.example.ui.basedefense.BaseDefenseArenaScreen
 import com.example.ui.basedefense.BaseDefenseHowToPlayDialog
@@ -118,6 +119,7 @@ import com.example.ui.hub.HubStatsBundle
 import com.example.ui.hub.InvadersHost
 import com.example.ui.hub.MotoCrossHost
 import com.example.ui.hub.PlumberDashHost
+import com.example.ui.hub.PongHost
 import com.example.ui.hub.RedLightHost
 import com.example.ui.hub.RoadRunnerHost
 import com.example.ui.hub.RobotBoxingHost
@@ -350,6 +352,8 @@ class MainActivity : ComponentActivity() {
       val asteroidsStats by asteroidsVm.stats.collectAsStateWithLifecycle()
       val balloonArcheryVm: BalloonArcheryViewModel = viewModel()
       val balloonArcheryStats by balloonArcheryVm.stats.collectAsStateWithLifecycle()
+      val pongVm: PongViewModel = viewModel()
+      val pongStats by pongVm.stats.collectAsStateWithLifecycle()
 
       // Frame loops for first 5 core games
       LaunchedEffect(activeGame, crossfireScreen) {
@@ -489,6 +493,7 @@ class MainActivity : ComponentActivity() {
         wheelFortuneVm.returnToLobby()
         asteroidsVm.returnToLobby()
         balloonArcheryVm.returnToLobby()
+        pongVm.returnToLobby()
       }
 
       CrossfireDuelTheme(arenaTheme = crossfireSettings.arenaTheme) {
@@ -560,6 +565,7 @@ class MainActivity : ComponentActivity() {
             wheelFortune = wheelFortuneStats,
             asteroids = asteroidsStats,
             balloonArchery = balloonArcheryStats,
+            pong = pongStats,
           )
         Box(Modifier.fillMaxSize()) {
         ParallaxStage(modifier = tiltModifier, rotateContent = inGame, showGlass = inGame) {
@@ -867,6 +873,7 @@ class MainActivity : ComponentActivity() {
             ArcadeGame.WHEEL_OF_FORTUNE -> WheelFortuneHost(wheelFortuneVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.ASTEROIDS -> AsteroidsHost(asteroidsVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.BALLOON_ARCHERY -> BalloonArcheryHost(balloonArcheryVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.PONG -> PongHost(pongVm) { activeGame = ArcadeGame.PICKER }
           }
         }
           if (activeGame != ArcadeGame.PICKER) {

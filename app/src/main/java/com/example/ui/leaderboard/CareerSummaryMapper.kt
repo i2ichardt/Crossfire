@@ -73,4 +73,5 @@ fun careerSummaryFor(game: ArcadeGame, stats: HubStatsBundle): GameCareerSummary
     ArcadeGame.WHEEL_OF_FORTUNE -> GameCareerSummary(stats.wheelFortune.totalMatches, stats.wheelFortune.p1Wins, stats.wheelFortune.p2Wins, stats.wheelFortune.cpuWins, "BEST", "$${stats.wheelFortune.highestBank}")
     ArcadeGame.ASTEROIDS -> GameCareerSummary(stats.asteroids.totalMatches, stats.asteroids.p1Wins, stats.asteroids.p2Wins, stats.asteroids.cpuWins, "CO-OP", "${stats.asteroids.coopHighScore}")
     ArcadeGame.BALLOON_ARCHERY -> GameCareerSummary(stats.balloonArchery.totalMatches, stats.balloonArchery.p1Wins, stats.balloonArchery.p2Wins, stats.balloonArchery.cpuWins, "HIGH", "${stats.balloonArchery.highScore}")
+    ArcadeGame.PONG -> GameCareerSummary(stats.pong.totalMatches, stats.pong.p1Wins, stats.pong.p2Wins, stats.pong.cpuWins, "RALLY", "${stats.pong.longestRally}")
   }

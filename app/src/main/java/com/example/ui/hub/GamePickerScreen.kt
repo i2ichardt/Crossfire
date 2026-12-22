@@ -222,6 +222,8 @@ import com.example.model.AsteroidsStats
 import com.example.model.BalloonArcheryStats
 import com.example.model.BalloonKind
 import com.example.model.BalloonPaletteId
+import com.example.model.PongPaletteId
+import com.example.model.PongStats
 import com.example.model.LeaderboardCatalog
 import com.example.data.LeaderboardStore
 import com.example.ui.leaderboard.AllGamesLeaderboardDialog
@@ -302,6 +304,7 @@ data class HubStatsBundle(
   val wheelFortune: WheelFortuneStats,
   val asteroids: AsteroidsStats,
   val balloonArchery: BalloonArcheryStats,
+  val pong: PongStats,
 )
 
 @Composable
@@ -1583,6 +1586,25 @@ fun GamePickerScreen(
           buttonTextColor = Color.Black,
           onClick = { onSelectGame(ArcadeGame.BALLOON_ARCHERY) },
           badge = { BalloonBowPreviewBadge(Modifier.size(80.dp)) },
+        )
+      }
+
+      // 64. Neon Pong
+      gameItem(ArcadeGame.PONG) {
+        val pp = PongPaletteId.CYBER_ARENA
+        ArcadeGameCard(
+          title = "NEON PONG",
+          description = "120Hz Neon Pong with real curve spin, Arcade Power-Ups (Wide Paddle, Hyper Smash, Multi-Ball & Shield), 2P Simultaneous Tabletop Duel, 1P vs AI & Endless Rally!",
+          leftStat = "HIGH ${stats.pong.highScore} · RALLY ${stats.pong.longestRally}",
+          rightStat = "P1 ${stats.pong.p1Wins} · P2 ${stats.pong.p2Wins} · CPU ${stats.pong.cpuWins}",
+          buttonLabel = "PLAY NEON PONG",
+          testTag = "pick_pong_button",
+          bgTop = pp.hudSurface,
+          bgBottom = pp.arenaTop,
+          accent = pp.p1Color,
+          buttonTextColor = Color.Black,
+          onClick = { onSelectGame(ArcadeGame.PONG) },
+          badge = { PongPreviewBadge(Modifier.size(80.dp)) },
         )
       }
     }
@@ -3287,5 +3309,39 @@ private fun BalloonBowPreviewBadge(modifier: Modifier = Modifier) {
     drawOval(BalloonKind.PURPLE.fillColor, Offset(w * 0.74f, h * 0.42f), Size(w * 0.19f, h * 0.24f))
     drawLine(Color.White.copy(alpha = 0.6f), Offset(w * 0.59f, h * 0.77f), Offset(w * 0.59f, h * 0.90f), strokeWidth = 1.2f)
     drawLine(Color.White.copy(alpha = 0.6f), Offset(w * 0.71f, h * 0.40f), Offset(w * 0.71f, h * 0.53f), strokeWidth = 1.2f)
+  }
+}
+
+@Composable
+private fun PongPreviewBadge(modifier: Modifier = Modifier) {
+  val pp = PongPaletteId.CYBER_ARENA
+  Canvas(
+    modifier
+      .clip(RoundedCornerShape(14.dp))
+      .background(Brush.verticalGradient(listOf(pp.arenaTop, pp.arenaBottom)))
+      .border(1.5.dp, pp.p1Color, RoundedCornerShape(14.dp)),
+  ) {
+    val w = size.width; val h = size.height
+    // Center dashed line & ring
+    drawLine(pp.courtLine.copy(alpha = 0.35f), Offset(w * 0.12f, h * 0.5f), Offset(w * 0.88f, h * 0.5f), strokeWidth = 2f)
+    drawCircle(pp.courtLine.copy(alpha = 0.35f), radius = w * 0.16f, center = Offset(w * 0.5f, h * 0.5f), style = Stroke(2f))
+    // Top P2 coral paddle
+    drawRoundRect(
+      color = pp.p2Color,
+      topLeft = Offset(w * 0.38f, h * 0.16f),
+      size = Size(w * 0.38f, h * 0.09f),
+      cornerRadius = CornerRadius(6f, 6f),
+    )
+    // Bottom P1 cyan paddle
+    drawRoundRect(
+      color = pp.p1Color,
+      topLeft = Offset(w * 0.20f, h * 0.76f),
+      size = Size(w * 0.40f, h * 0.09f),
+      cornerRadius = CornerRadius(6f, 6f),
+    )
+    // Ball trail + glowing core
+    drawCircle(pp.goldAccent.copy(alpha = 0.25f), radius = w * 0.06f, center = Offset(w * 0.46f, h * 0.56f))
+    drawCircle(pp.goldAccent.copy(alpha = 0.48f), radius = w * 0.075f, center = Offset(w * 0.54f, h * 0.47f))
+    drawCircle(Color.White, radius = w * 0.09f, center = Offset(w * 0.62f, h * 0.38f))
   }
 }

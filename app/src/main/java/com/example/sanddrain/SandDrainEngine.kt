@@ -73,6 +73,7 @@ class SandDrainEngine(initialSettings: SandDrainSettings = SandDrainSettings()) 
 
   private var cpuDecisionTimer = 0f
   private val rng = Random(101)
+  private var activeCustomArt: QuantizedSandArt? = null
 
   var snapshot = SandDrainSnapshot()
     private set
@@ -81,9 +82,19 @@ class SandDrainEngine(initialSettings: SandDrainSettings = SandDrainSettings()) 
     resetMatch(initialSettings)
   }
 
-  fun resetMatch(newSettings: SandDrainSettings) {
+  fun resetMatch(newSettings: SandDrainSettings, customArt: QuantizedSandArt? = activeCustomArt) {
     settings = newSettings
-    val (templateCells, templateShades) = generatePictureGrid(newSettings.pictureId)
+    if (customArt != null) {
+      activeCustomArt = customArt
+    }
+    val useCustom = newSettings.pictureId == SandPictureId.WEB_SEARCH && activeCustomArt != null
+    val (templateCells, templateShades) =
+      if (useCustom) {
+        val art = activeCustomArt!!
+        art.cells to art.shades
+      } else {
+        generatePictureGrid(newSettings.pictureId)
+      }
     val count = templateCells.count { it >= 0 }.coerceAtLeast(1)
 
     p1 = MutableSandBoard().apply {
@@ -196,6 +207,19 @@ class SandDrainEngine(initialSettings: SandDrainSettings = SandDrainSettings()) 
                 y >= oasisY && abs(cx) < 16f -> if ((x + y) % 5 == 0) 3 else 0 // Turquoise & emerald lagoon
                 y >= oasisY -> 3 // Oasis palms/shore
                 else -> 1 // Warm golden dunes
+              }
+            }
+            SandPictureId.WEB_SEARCH -> {
+              // Fallback geometric craft mosaic if WEB_SEARCH starts before an image is loaded
+              val cx = x - 26.5f
+              val cy = y - 34f
+              val dist = hypot(cx, cy)
+              when {
+                y < 6 -> -1
+                dist < 8f -> 1
+                dist < 16f -> 2
+                (x / 6 + y / 6) % 2 == 0 -> 0
+                else -> 3
               }
             }
           }
@@ -441,12 +465,15 @@ class SandDrainEngine(initialSettings: SandDrainSettings = SandDrainSettings()) 
   }
 
   private fun publishSnapshot() {
+    val custom = if (settings.pictureId == SandPictureId.WEB_SEARCH) activeCustomArt else null
     snapshot =
       SandDrainSnapshot(
         p1Board = p1.toSnapshot(),
         p2Board = p2.toSnapshot(),
         elapsedSec = elapsedSec,
         winnerIsP1 = winnerIsP1,
+        customSandColorsArgb = custom?.paletteArgb?.copyOf(),
+        pictureTitle = custom?.title ?: settings.pictureId.displayName,
       )
   }
 }

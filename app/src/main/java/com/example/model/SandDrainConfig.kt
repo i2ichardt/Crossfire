@@ -9,6 +9,7 @@ enum class SandPictureId(
   NEON_SUNSET("Neon Sunset", "Layered sky, glowing sun disc & ocean waves"),
   ARCADE_CREST("Arcade Crest", "Pixel shield emblem with diagonal color bands"),
   VOLCANO_OASIS("Volcano Peak", "Twin mountains, magma plumes & emerald basin"),
+  WEB_SEARCH("Web Image Search", "Pull a random web image from any search term"),
 }
 
 enum class SandDrainPaletteId(
@@ -89,6 +90,7 @@ data class SandDrainSettings(
   val cpuDifficulty: CpuDifficulty = CpuDifficulty.CHALLENGER,
   val soundEnabled: Boolean = true,
   val hapticsEnabled: Boolean = true,
+  val searchQuery: String = "craft teddy bear art",
 )
 
 data class SandDrainStats(

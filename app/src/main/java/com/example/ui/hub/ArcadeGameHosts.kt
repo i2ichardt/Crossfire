@@ -350,6 +350,12 @@ import com.example.ui.balloonarchery.BalloonArcheryHowToPlayDialog
 import com.example.ui.balloonarchery.BalloonArcheryLobbyScreen
 import com.example.ui.balloonarchery.BalloonArcheryPauseModal
 import com.example.ui.balloonarchery.BalloonArcheryVictoryModal
+import com.example.ui.PongViewModel
+import com.example.ui.pong.PongArenaScreen
+import com.example.ui.pong.PongHowToPlayDialog
+import com.example.ui.pong.PongLobbyScreen
+import com.example.ui.pong.PongPauseModal
+import com.example.ui.pong.PongVictoryModal
 
 @Composable
 fun RoadRunnerHost(vm: RoadRunnerViewModel, onBackToPicker: () -> Unit) {
@@ -535,6 +541,7 @@ fun SandDrainHost(vm: SandDrainViewModel, onBackToPicker: () -> Unit) {
   val screen by vm.screenState.collectAsStateWithLifecycle()
   val snap by vm.snapshot.collectAsStateWithLifecycle()
   val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+  val webArtState by vm.webArtState.collectAsStateWithLifecycle()
 
   LaunchedEffect(screen) {
     if (screen == MatchScreen.PLAYING) {
@@ -558,7 +565,16 @@ fun SandDrainHost(vm: SandDrainViewModel, onBackToPicker: () -> Unit) {
 
   Box(Modifier.fillMaxSize()) {
     if (screen == MatchScreen.LOBBY) {
-      SandDrainLobbyScreen(settings, stats, vm::updateSettings, vm::launchMatch, onBackToPicker, vm::openHowToPlay)
+      SandDrainLobbyScreen(
+        settings = settings,
+        stats = stats,
+        webArtState = webArtState,
+        onUpdateSettings = vm::updateSettings,
+        onFetchWebImage = { q -> vm.fetchRandomWebImage(queryOverride = q) },
+        onLaunchMatch = vm::launchMatch,
+        onBackToPicker = onBackToPicker,
+        onOpenHowToPlay = vm::openHowToPlay,
+      )
     } else {
       SandDrainArenaScreen(
         settings = settings,
@@ -571,8 +587,10 @@ fun SandDrainHost(vm: SandDrainViewModel, onBackToPicker: () -> Unit) {
       if (screen == MatchScreen.PAUSED) {
         SandDrainPauseModal(
           settings = settings,
+          isFetchingWebImage = webArtState is com.example.ui.WebSandArtState.Loading,
           onSelectPalette = vm::updateLivePalette,
           onSelectPicture = vm::updateLivePicture,
+          onRollNewWebImage = vm::rollNewWebImageInMatch,
           onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
           onResume = vm::resumeMatch,
           onRestart = vm::restartMatch,
@@ -3725,5 +3743,76 @@ fun BalloonArcheryHost(vm: BalloonArcheryViewModel, onBackToPicker: () -> Unit) 
       }
     }
     if (howToPlay) BalloonArcheryHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
+  }
+}
+
+@Composable
+fun PongHost(vm: PongViewModel, onBackToPicker: () -> Unit) {
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val stats by vm.stats.collectAsStateWithLifecycle()
+  val screen by vm.screenState.collectAsStateWithLifecycle()
+  val countdown by vm.countdownText.collectAsStateWithLifecycle()
+  val snap by vm.snapshot.collectAsStateWithLifecycle()
+  val howToPlay by vm.showHowToPlay.collectAsStateWithLifecycle()
+
+  LaunchedEffect(screen) {
+    if (screen == MatchScreen.PLAYING) {
+      var last = withFrameNanos { it }
+      while (true) {
+        val now = withFrameNanos { it }
+        val dt = (now - last) / 1_000_000_000f
+        last = now
+        vm.stepFrame(dt)
+      }
+    }
+  }
+
+  BackHandler {
+    when (screen) {
+      MatchScreen.PLAYING, MatchScreen.COUNTDOWN -> vm.pauseMatch()
+      MatchScreen.PAUSED, MatchScreen.VICTORY -> vm.returnToLobby()
+      MatchScreen.LOBBY -> onBackToPicker()
+    }
+  }
+
+  Box(Modifier.fillMaxSize()) {
+    if (screen == MatchScreen.LOBBY) {
+      PongLobbyScreen(
+        settings = settings,
+        stats = stats,
+        onUpdateSettings = vm::updateSettings,
+        onLaunchMatch = vm::launchMatch,
+        onBackToPicker = onBackToPicker,
+        onOpenHowToPlay = vm::openHowToPlay,
+      )
+    } else {
+      PongArenaScreen(
+        settings = settings,
+        snapshot = snap,
+        screenState = screen,
+        countdownText = countdown,
+        onPaddleTarget = vm::setPaddleTarget,
+        onPauseClick = vm::pauseMatch,
+      )
+      if (screen == MatchScreen.PAUSED) {
+        PongPauseModal(
+          settings = settings,
+          onSelectPalette = vm::updateLivePalette,
+          onTogglePowerUps = { vm.updateSettings(settings.copy(powerUpsEnabled = it)) },
+          onToggleSound = { vm.updateSettings(settings.copy(soundEnabled = it)) },
+          onResume = vm::resumeMatch,
+          onRestart = vm::restartMatch,
+          onLobby = vm::returnToLobby,
+        )
+      } else if (screen == MatchScreen.VICTORY) {
+        PongVictoryModal(
+          settings = settings,
+          snapshot = snap,
+          onPlayAgain = vm::restartMatch,
+          onLobby = vm::returnToLobby,
+        )
+      }
+    }
+    if (howToPlay) PongHowToPlayDialog(settings.paletteId, vm::closeHowToPlay)
   }
 }

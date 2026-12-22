@@ -53,8 +53,10 @@ import com.example.ui.theme.ScoreboardDisplayStyle
 @Composable
 fun SandDrainPauseModal(
   settings: SandDrainSettings,
+  isFetchingWebImage: Boolean = false,
   onSelectPalette: (SandDrainPaletteId) -> Unit,
   onSelectPicture: (SandPictureId) -> Unit,
+  onRollNewWebImage: () -> Unit = {},
   onToggleSound: (Boolean) -> Unit,
   onResume: () -> Unit,
   onRestart: () -> Unit,
@@ -141,6 +143,24 @@ fun SandDrainPauseModal(
               maxLines = 1,
             )
           }
+        }
+      }
+
+      if (settings.pictureId == SandPictureId.WEB_SEARCH) {
+        OutlinedButton(
+          onClick = onRollNewWebImage,
+          enabled = !isFetchingWebImage,
+          modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
+          shape = RoundedCornerShape(12.dp),
+        ) {
+          Icon(Icons.Filled.Refresh, contentDescription = null, tint = palette.sandColors[1])
+          Spacer(Modifier.width(8.dp))
+          Text(
+            text = if (isFetchingWebImage) "FETCHING NEW IMAGE..." else "NEW RANDOM \"${settings.searchQuery.take(18)}\" IMAGE",
+            style = MaterialTheme.typography.labelLarge,
+            color = palette.sandColors[1],
+            maxLines = 1,
+          )
         }
       }
 

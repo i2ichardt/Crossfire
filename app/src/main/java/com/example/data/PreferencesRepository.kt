@@ -16,6 +16,11 @@ import com.example.model.BalloonMultiplayerMode
 import com.example.model.BalloonPaletteId
 import com.example.model.BalloonPlayerSetup
 import com.example.model.BalloonRoundDuration
+import com.example.model.PongMode
+import com.example.model.PongPaletteId
+import com.example.model.PongSettings
+import com.example.model.PongStats
+import com.example.model.PongTargetScore
 import com.example.model.BaseDefenseMapId
 import com.example.model.BaseDefensePaletteId
 import com.example.model.BaseDefenseSettings
@@ -433,6 +438,7 @@ class PreferencesRepository(private val context: Context) {
     val SAND_CPU_DIFF = stringPreferencesKey("sand_cpu_diff")
     val SAND_SOUND = booleanPreferencesKey("sand_sound")
     val SAND_HAPTICS = booleanPreferencesKey("sand_haptics")
+    val SAND_SEARCH_QUERY = stringPreferencesKey("sand_search_query")
     val SAND_P1_WINS = intPreferencesKey("sand_p1_wins")
     val SAND_P2_WINS = intPreferencesKey("sand_p2_wins")
     val SAND_CPU_WINS = intPreferencesKey("sand_cpu_wins")
@@ -1198,6 +1204,21 @@ class PreferencesRepository(private val context: Context) {
     val BOW_HIGH = intPreferencesKey("bow_high")
     val BOW_POPPED = intPreferencesKey("bow_popped")
     val BOW_MULTI = intPreferencesKey("bow_multi")
+
+    // Neon Pong
+    val PONG_MODE = stringPreferencesKey("pong_mode")
+    val PONG_TARGET = stringPreferencesKey("pong_target")
+    val PONG_POWERUPS = booleanPreferencesKey("pong_powerups")
+    val PONG_PAL = stringPreferencesKey("pong_pal")
+    val PONG_DIFF = stringPreferencesKey("pong_diff")
+    val PONG_SOUND = booleanPreferencesKey("pong_sound")
+    val PONG_HAPTICS = booleanPreferencesKey("pong_haptics")
+    val PONG_P1 = intPreferencesKey("pong_p1")
+    val PONG_P2 = intPreferencesKey("pong_p2")
+    val PONG_CPU = intPreferencesKey("pong_cpu")
+    val PONG_TOT = intPreferencesKey("pong_tot")
+    val PONG_RALLY = intPreferencesKey("pong_rally")
+    val PONG_HIGH = intPreferencesKey("pong_high")
   }
 
   val settingsFlow: Flow<MatchSettings> =
@@ -1411,6 +1432,7 @@ class PreferencesRepository(private val context: Context) {
         cpuDifficulty = enumValueOrDefault(prefs[Keys.SAND_CPU_DIFF], CpuDifficulty.CHALLENGER),
         soundEnabled = prefs[Keys.SAND_SOUND] ?: true,
         hapticsEnabled = prefs[Keys.SAND_HAPTICS] ?: true,
+        searchQuery = prefs[Keys.SAND_SEARCH_QUERY] ?: "craft teddy bear art",
       )
     }
 
@@ -2685,6 +2707,31 @@ class PreferencesRepository(private val context: Context) {
       )
     }
 
+  val pongSettingsFlow: Flow<PongSettings> =
+    context.crossfireDataStore.data.map { prefs ->
+      PongSettings(
+        mode = enumValueOrDefault(prefs[Keys.PONG_MODE], PongMode.ONE_PLAYER_CPU),
+        targetScore = enumValueOrDefault(prefs[Keys.PONG_TARGET], PongTargetScore.SEVEN),
+        powerUpsEnabled = prefs[Keys.PONG_POWERUPS] ?: true,
+        paletteId = enumValueOrDefault(prefs[Keys.PONG_PAL], PongPaletteId.CYBER_ARENA),
+        cpuDifficulty = enumValueOrDefault(prefs[Keys.PONG_DIFF], CpuDifficulty.CHALLENGER),
+        soundEnabled = prefs[Keys.PONG_SOUND] ?: true,
+        hapticsEnabled = prefs[Keys.PONG_HAPTICS] ?: true,
+      )
+    }
+
+  val pongStatsFlow: Flow<PongStats> =
+    context.crossfireDataStore.data.map { prefs ->
+      PongStats(
+        p1Wins = prefs[Keys.PONG_P1] ?: 0,
+        p2Wins = prefs[Keys.PONG_P2] ?: 0,
+        cpuWins = prefs[Keys.PONG_CPU] ?: 0,
+        totalMatches = prefs[Keys.PONG_TOT] ?: 0,
+        longestRally = prefs[Keys.PONG_RALLY] ?: 0,
+        highScore = prefs[Keys.PONG_HIGH] ?: 0,
+      )
+    }
+
   fun boardSettingsFlow(prefix: String): Flow<BoardGameSettings> =
     context.crossfireDataStore.data.map { prefs ->
       BoardGameSettings(
@@ -3004,6 +3051,7 @@ class PreferencesRepository(private val context: Context) {
       prefs[Keys.SAND_CPU_DIFF] = settings.cpuDifficulty.name
       prefs[Keys.SAND_SOUND] = settings.soundEnabled
       prefs[Keys.SAND_HAPTICS] = settings.hapticsEnabled
+      prefs[Keys.SAND_SEARCH_QUERY] = settings.searchQuery
     }
   }
 
@@ -4761,6 +4809,66 @@ class PreferencesRepository(private val context: Context) {
         modeTag = modeLabel,
         p1Detail = "P1",
         p2Detail = if (playerSetup == BalloonPlayerSetup.TWO_PLAYER_LOCAL) "P2" else "CPU",
+      )
+    }
+  }
+
+  suspend fun savePongSettings(settings: PongSettings) {
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.PONG_MODE] = settings.mode.name
+      prefs[Keys.PONG_TARGET] = settings.targetScore.name
+      prefs[Keys.PONG_POWERUPS] = settings.powerUpsEnabled
+      prefs[Keys.PONG_PAL] = settings.paletteId.name
+      prefs[Keys.PONG_DIFF] = settings.cpuDifficulty.name
+      prefs[Keys.PONG_SOUND] = settings.soundEnabled
+      prefs[Keys.PONG_HAPTICS] = settings.hapticsEnabled
+    }
+  }
+
+  suspend fun recordPongResult(
+    mode: PongMode,
+    winnerIsP1: Boolean,
+    p1Score: Int,
+    p2Score: Int,
+    soloPoints: Int,
+    bestRally: Int,
+  ) {
+    val computedScore =
+      if (mode == PongMode.SOLO_RALLY) soloPoints
+      else maxOf(p1Score, p2Score) * 100 + bestRally * 15
+    context.crossfireDataStore.edit { prefs ->
+      prefs[Keys.PONG_TOT] = (prefs[Keys.PONG_TOT] ?: 0) + 1
+      val prevRally = prefs[Keys.PONG_RALLY] ?: 0
+      if (bestRally > prevRally) prefs[Keys.PONG_RALLY] = bestRally
+      val prevHigh = prefs[Keys.PONG_HIGH] ?: 0
+      if (computedScore > prevHigh) prefs[Keys.PONG_HIGH] = computedScore
+      if (mode != PongMode.SOLO_RALLY) {
+        if (winnerIsP1) {
+          prefs[Keys.PONG_P1] = (prefs[Keys.PONG_P1] ?: 0) + 1
+        } else if (mode == PongMode.TWO_PLAYER_LOCAL) {
+          prefs[Keys.PONG_P2] = (prefs[Keys.PONG_P2] ?: 0) + 1
+        } else {
+          prefs[Keys.PONG_CPU] = (prefs[Keys.PONG_CPU] ?: 0) + 1
+        }
+      }
+    }
+    if (mode == PongMode.SOLO_RALLY) {
+      LeaderboardStore.recordScore(
+        game = ArcadeGame.PONG,
+        playerName = LeaderboardStore.p1Name,
+        score = soloPoints,
+        modeTag = "ENDLESS RALLY",
+        detail = "Best rally $bestRally",
+      )
+    } else {
+      val gm = if (mode == PongMode.TWO_PLAYER_LOCAL) GameMode.TWO_PLAYER_LOCAL else GameMode.ONE_PLAYER_CPU
+      LeaderboardStore.recordMatchWinner(
+        game = ArcadeGame.PONG,
+        winnerIsP1 = winnerIsP1,
+        gameMode = gm,
+        score = computedScore,
+        modeTag = if (mode == PongMode.TWO_PLAYER_LOCAL) "2P DUEL" else "1P vs CPU",
+        detail = "$p1Score–$p2Score · Rally $bestRally",
       )
     }
   }

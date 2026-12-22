@@ -109,6 +109,7 @@ object LeaderboardCatalog {
       ArcadeGame.WHEEL_OF_FORTUNE to LeaderboardMetricSpec("HIGHEST BANK", "", unitPrefix = "$"),
       ArcadeGame.ASTEROIDS to LeaderboardMetricSpec("HIGH SCORE", "PTS"),
       ArcadeGame.BALLOON_ARCHERY to LeaderboardMetricSpec("HIGH SCORE", "PTS"),
+      ArcadeGame.PONG to LeaderboardMetricSpec("HIGH SCORE", "PTS"),
     )
 
   fun specFor(game: ArcadeGame): LeaderboardMetricSpec =

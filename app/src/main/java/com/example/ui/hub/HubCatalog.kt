@@ -87,6 +87,7 @@ object HubCatalog {
     ArcadeGame.WHEEL_OF_FORTUNE to HubEntry("FORTUNE WHEEL", HubCategory.PARTY, "Wheel of Fortune TV puzzle show! Spin the 24-wedge wheel, guess consonants for cash, buy vowels ($250), dodge Bankrupt & solve the glowing 4-row board in 1P vs CPU or 2P Local!"),
     ArcadeGame.ASTEROIDS to HubEntry("ASTEROID RUSH", HubCategory.ACTION, "Two-player shared-screen Asteroids! Team up in Co-Op High Score with shared lives, or race to the target score first where every death subtracts points from your total!"),
     ArcadeGame.BALLOON_ARCHERY to HubEntry("BALLOON BOW", HubCategory.ACTION, "Draw your recurve bow on the side as 6 colored balloon tiers float up & out of the screen! Play Split-Screen 2P, Turn-Based, or Solo — highscore wins!"),
+    ArcadeGame.PONG to HubEntry("NEON PONG", HubCategory.SPORTS, "120Hz Neon Pong with real curve spin, Arcade Power-Ups (Wide Paddle, Hyper Smash, Multi-Ball & Shield), 2P Simultaneous Tabletop Duel, 1P vs AI, and Endless Rally High Score!"),
     )
 
   fun titleOf(game: ArcadeGame): String = entries[game]?.title ?: game.name.replace('_', ' ')

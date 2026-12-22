@@ -67,6 +67,11 @@ fun SandDrainArenaScreen(
 ) {
   val palette = settings.paletteId
   val isTwoPlayer = settings.gameMode == GameMode.TWO_PLAYER_LOCAL
+  val activeSandColors =
+    remember(palette, snapshot.customSandColorsArgb) {
+      val custom = snapshot.customSandColorsArgb
+      if (custom != null && custom.size == 4) custom.map(::Color) else palette.sandColors
+    }
 
   Column(
     modifier =
@@ -82,6 +87,7 @@ fun SandDrainArenaScreen(
       elapsedSec = snapshot.elapsedSec,
       accent = palette.p2Accent,
       palette = palette,
+      activeSandColors = activeSandColors,
       isInteractive = isTwoPlayer,
       onValveHold = { c -> onValveHold(false, c) },
       onCanvasTap = { nx, ny -> onCanvasTap(false, nx, ny) },
@@ -110,11 +116,21 @@ fun SandDrainArenaScreen(
         color = palette.p1Accent,
       )
 
-      Text(
-        text = "%.1fs".format(snapshot.elapsedSec),
-        style = ScoreboardDisplayStyle.copy(fontSize = 18.sp),
-        color = Color.White,
-      )
+      Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+          text = "%.1fs".format(snapshot.elapsedSec),
+          style = ScoreboardDisplayStyle.copy(fontSize = 18.sp),
+          color = Color.White,
+        )
+        if (snapshot.customSandColorsArgb != null && snapshot.pictureTitle.isNotBlank()) {
+          Text(
+            text = snapshot.pictureTitle.take(22),
+            style = MonoTabularStyle.copy(fontSize = 9.sp),
+            color = Color(0xFFCBD5E1),
+            maxLines = 1,
+          )
+        }
+      }
 
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val opp = if (isTwoPlayer) "P2" else "CPU"
@@ -152,6 +168,7 @@ fun SandDrainArenaScreen(
       elapsedSec = snapshot.elapsedSec,
       accent = palette.p1Accent,
       palette = palette,
+      activeSandColors = activeSandColors,
       isInteractive = true,
       onValveHold = { c -> onValveHold(true, c) },
       onCanvasTap = { nx, ny -> onCanvasTap(true, nx, ny) },
@@ -168,6 +185,7 @@ private fun SandVesselPanel(
   elapsedSec: Float,
   accent: Color,
   palette: SandDrainPaletteId,
+  activeSandColors: List<Color>,
   isInteractive: Boolean,
   onValveHold: (Int?) -> Unit,
   onCanvasTap: (Float, Float) -> Unit,
@@ -175,13 +193,13 @@ private fun SandVesselPanel(
   modifier: Modifier = Modifier,
 ) {
   val shadedColors =
-    remember(palette) {
-      palette.sandColors.map { base ->
+    remember(activeSandColors) {
+      activeSandColors.map { base ->
         arrayOf(
-          lerp(base, Color.White, 0.24f), // 0: crystalline sparkle highlight
+          lerp(base, Color.White, 0.28f), // 0: crystalline sparkle highlight
           base,                           // 1: pure base grain
-          lerp(base, Color.Black, 0.14f), // 2: subtle warm shadow
-          lerp(base, Color.Black, 0.28f), // 3: deep crevice grain
+          lerp(base, Color.Black, 0.18f), // 2: subtle warm shadow
+          lerp(base, Color.Black, 0.34f), // 3: deep crevice grain
         )
       }
     }
@@ -343,7 +361,7 @@ private fun SandVesselPanel(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        palette.sandColors.forEachIndexed { cIdx, col ->
+        activeSandColors.forEachIndexed { cIdx, col ->
           val isOpen = board.activeValveColor == cIdx
           val hasTouch = board.availableBottomColors.getOrElse(cIdx) { false }
           Box(

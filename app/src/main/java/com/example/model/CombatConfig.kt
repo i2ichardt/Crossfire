@@ -67,6 +67,7 @@ enum class ArcadeGame {
   WHEEL_OF_FORTUNE,
   ASTEROIDS,
   BALLOON_ARCHERY,
+  PONG,
 }
 
 enum class CombatMapId(

@@ -79,7 +79,7 @@ fun studioBackdropDrawableFor(game: ArcadeGame): Int =
     ArcadeGame.BALLOON_ARCHERY, ArcadeGame.ARCADE_HOOPS, ArcadeGame.WHACK_A_MOLE ->
       R.drawable.img_studio_arena_sports_1797419596771
     ArcadeGame.HANGMAN -> R.drawable.img_wheel_studio_backdrop_1797384674721
-    ArcadeGame.COIN_PUSHER, ArcadeGame.ASTEROIDS, ArcadeGame.CROSSFIRE ->
+    ArcadeGame.COIN_PUSHER, ArcadeGame.ASTEROIDS, ArcadeGame.CROSSFIRE, ArcadeGame.PONG ->
       R.drawable.img_studio_arcade_neon_1797419594813
     else -> studioBackdropDrawableFor(HubCatalog.entries[game]?.category)
   }
