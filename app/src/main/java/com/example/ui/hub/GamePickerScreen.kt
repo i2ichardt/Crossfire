@@ -1641,6 +1641,18 @@ fun GamePickerScreen(
           Triple(ArcadeGame.SUDOKU_BLITZ, Color(0xFF38BDF8), Color(0xFFA855F7)),
           Triple(ArcadeGame.PIPE_FLOW, Color(0xFF06B6D4), Color(0xFF34D399)),
           Triple(ArcadeGame.TUG_OF_WAR, Color(0xFF22D3EE), Color(0xFFF472B6)),
+          Triple(ArcadeGame.CANOE_RAPIDS, Color(0xFF38BDF8), Color(0xFFFACC15)),
+          Triple(ArcadeGame.ROBOT_WALK, Color(0xFF4ADE80), Color(0xFFF472B6)),
+          Triple(ArcadeGame.PARACHUTE_CATCH, Color(0xFFEC4899), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.BALLOON_KEEPY, Color(0xFFF43F5E), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.COASTER_BALANCE, Color(0xFFFACC15), Color(0xFFEF4444)),
+          Triple(ArcadeGame.ICE_CREAM_STACK, Color(0xFFF472B6), Color(0xFF4ADE80)),
+          Triple(ArcadeGame.FIREWORKS_FINALE, Color(0xFFFACC15), Color(0xFFF472B6)),
+          Triple(ArcadeGame.SNACK_TOSS, Color(0xFFF97316), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.GHOST_FLASHLIGHT, Color(0xFFFDE047), Color(0xFFA855F7)),
+          Triple(ArcadeGame.TRAIN_BRIDGE, Color(0xFF38BDF8), Color(0xFFEF4444)),
+          Triple(ArcadeGame.TANDEM_SUB, Color(0xFFFACC15), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.PARADE_BAND, Color(0xFFFACC15), Color(0xFFA855F7)),
         )
       suiteCards.forEach { (suiteGame, accentCol, secondaryCol) ->
         gameItem(suiteGame) {

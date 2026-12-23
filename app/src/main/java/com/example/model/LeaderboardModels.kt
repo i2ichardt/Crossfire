@@ -140,6 +140,18 @@ object LeaderboardCatalog {
       ArcadeGame.SUDOKU_BLITZ to LeaderboardMetricSpec("SPEED SCORE", "PTS"),
       ArcadeGame.PIPE_FLOW to LeaderboardMetricSpec("CIRCUIT SCORE", "PTS"),
       ArcadeGame.TUG_OF_WAR to LeaderboardMetricSpec("PULL SCORE", "PTS"),
+      ArcadeGame.CANOE_RAPIDS to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
+      ArcadeGame.ROBOT_WALK to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
+      ArcadeGame.PARACHUTE_CATCH to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
+      ArcadeGame.BALLOON_KEEPY to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
+      ArcadeGame.COASTER_BALANCE to LeaderboardMetricSpec("TICKETS WON", "TIX"),
+      ArcadeGame.ICE_CREAM_STACK to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
+      ArcadeGame.FIREWORKS_FINALE to LeaderboardMetricSpec("SHOW SCORE", "PTS"),
+      ArcadeGame.SNACK_TOSS to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
+      ArcadeGame.GHOST_FLASHLIGHT to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
+      ArcadeGame.TRAIN_BRIDGE to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
+      ArcadeGame.TANDEM_SUB to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
+      ArcadeGame.PARADE_BAND to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
     )
 
   fun specFor(game: ArcadeGame): LeaderboardMetricSpec =

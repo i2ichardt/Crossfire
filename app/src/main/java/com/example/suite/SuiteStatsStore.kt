@@ -57,6 +57,18 @@ object SuiteStatsStore {
       ArcadeGame.SUDOKU_BLITZ,
       ArcadeGame.PIPE_FLOW,
       ArcadeGame.TUG_OF_WAR,
+      ArcadeGame.CANOE_RAPIDS,
+      ArcadeGame.ROBOT_WALK,
+      ArcadeGame.PARACHUTE_CATCH,
+      ArcadeGame.BALLOON_KEEPY,
+      ArcadeGame.COASTER_BALANCE,
+      ArcadeGame.ICE_CREAM_STACK,
+      ArcadeGame.FIREWORKS_FINALE,
+      ArcadeGame.SNACK_TOSS,
+      ArcadeGame.GHOST_FLASHLIGHT,
+      ArcadeGame.TRAIN_BRIDGE,
+      ArcadeGame.TANDEM_SUB,
+      ArcadeGame.PARADE_BAND,
     )
 
   fun init(context: Context) {

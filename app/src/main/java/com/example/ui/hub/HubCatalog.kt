@@ -118,6 +118,18 @@ object HubCatalog {
     ArcadeGame.SUDOKU_BLITZ to HubEntry("SUDOKU BLITZ", HubCategory.PUZZLE, "Classic 9×9 number grid with conflict highlights, mistake tracking & speed-based leaderboard scoring."),
     ArcadeGame.PIPE_FLOW to HubEntry("PIPE FLOW", HubCategory.PUZZLE, "Rotate glowing conduits to route power from the source to the exit terminal before the timer hits zero."),
     ArcadeGame.TUG_OF_WAR to HubEntry("TUG OF WAR TAP", HubCategory.PARTY, "Frantic 2P couch showdown with rapid-tap streaks, Golden Surge power boosts & a mud-pit finish line."),
+    ArcadeGame.CANOE_RAPIDS to HubEntry("CANOE RAIDERS", HubCategory.COOP, "Stand side-by-side! Kid 1 rows LEFT oar, Kid 2 rows RIGHT oar to dodge river boulders and scoop up rubber ducks."),
+    ArcadeGame.ROBOT_WALK to HubEntry("GIANT ROBOT WALK", HubCategory.COOP, "Hilarious teamwork! Alternate tapping LEFT LEG and RIGHT LEG in sync to march a goofy mascot without tipping over."),
+    ArcadeGame.PARACHUTE_CATCH to HubEntry("PARACHUTE CATCH", HubCategory.COOP, "Hold opposite ends of the prize net together to catch colorful parachuting plushies while dodging heavy anvils!"),
+    ArcadeGame.BALLOON_KEEPY to HubEntry("KEEPY-UPPY", HubCategory.COOP, "Tap to keep up to 3 giant colorful balloons bouncing high in the air without letting any touch the grass!"),
+    ArcadeGame.COASTER_BALANCE to HubEntry("COASTER BALANCE", HubCategory.COOP, "One kid holds BRAKE, the other holds BOOST! Keep the runaway roller-coaster cart upright over wild sunset hills."),
+    ArcadeGame.ICE_CREAM_STACK to HubEntry("ICE CREAM STACK", HubCategory.COOP, "Build giant waffle cones from the bottom up! Kid 1 taps Pink/Mint, Kid 2 taps Choco/Vanilla before time melts."),
+    ArcadeGame.FIREWORKS_FINALE to HubEntry("FIREWORKS FINALE", HubCategory.COOP, "Count down 3-2-1 together! Launch twin rockets at the same moment for massive golden finale bursts."),
+    ArcadeGame.SNACK_TOSS to HubEntry("SNACK CART TOSS", HubCategory.COOP, "Kid 1 flicks popcorn and hot dogs off the cart while Kid 2 slides the basket across the midway to catch them!"),
+    ArcadeGame.GHOST_FLASHLIGHT to HubEntry("FLASHLIGHT GHOSTS", HubCategory.COOP, "Cute haunted house! One kid drags the flashlight beam to reveal silly ghosts while the other taps to scoop them up."),
+    ArcadeGame.TRAIN_BRIDGE to HubEntry("RUNAWAY BRIDGE", HubCategory.COOP, "A toy park train is chugging toward a gap! Snap the matching BLUE or RED rail beam in place just in time."),
+    ArcadeGame.TANDEM_SUB to HubEntry("TANDEM SUB", HubCategory.COOP, "Kid 1 steers the yellow submarine's height while Kid 2 fires the grabber claw to collect sunken ocean treasures!"),
+    ArcadeGame.PARADE_BAND to HubEntry("PARADE BAND", HubCategory.COOP, "Tap drums and cymbals together right on the beat line to keep the park marching band crowd cheering!"),
     )
 
   fun titleOf(game: ArcadeGame): String = entries[game]?.title ?: game.name.replace('_', ' ')
