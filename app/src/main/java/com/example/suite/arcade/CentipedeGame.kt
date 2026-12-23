@@ -273,29 +273,49 @@ fun CentipedeGameHost(onBackToPicker: () -> Unit) {
           @Suppress("UNUSED_EXPRESSION") tick
           val w = size.width
           val h = size.height
-          // Mushrooms
+          drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF052E16), Color(0xFF14532D), Color(0xFF052E16))))
+          // Spotted mushrooms
           state.mushrooms.forEach { m ->
-            val col = when (m.hp) { 3 -> Color(0xFFF59E0B); 2 -> Color(0xFFD97706); else -> Color(0xFF92400E) }
-            drawCircle(col, w * 0.025f, Offset(m.x * w, m.y * h))
-            drawRect(Color(0xFFFEF3C7), Offset(m.x * w - 4f, m.y * h + 2f), androidx.compose.ui.geometry.Size(8f, 10f))
+            val mx = m.x * w; val my = m.y * h
+            val col = when (m.hp) { 3 -> Color(0xFFEF4444); 2 -> Color(0xFFF59E0B); else -> Color(0xFFD97706) }
+            drawRect(Color(0xFFFEF3C7), Offset(mx - 6f, my + 2f), androidx.compose.ui.geometry.Size(12f, 14f))
+            drawArc(col, 180f, 180f, true, Offset(mx - w * 0.03f, my - w * 0.025f), androidx.compose.ui.geometry.Size(w * 0.06f, w * 0.05f))
+            drawCircle(Color.White.copy(alpha = 0.8f), 4f, Offset(mx - 8f, my - 6f))
+            drawCircle(Color.White.copy(alpha = 0.8f), 3f, Offset(mx + 9f, my - 4f))
           }
           // Centipede segments
-          state.segments.forEachIndexed { idx, seg ->
-            val col = if (idx == 0) Color(0xFFFDE047) else c1
-            drawCircle(col, w * 0.026f, Offset(seg.x * w, seg.y * h))
-            drawCircle(Color(0xFF052E16), w * 0.008f, Offset(seg.x * w - 5f, seg.y * h - 3f))
+          with(com.example.suite.SuiteArtKit) {
+            state.segments.forEachIndexed { idx, seg ->
+              val sx = seg.x * w; val sy = seg.y * h
+              drawGlossyOrb(Offset(sx, sy), w * 0.028f, if (idx == 0) Color(0xFFFDE047) else c1)
+              drawCircle(Color(0xFF0F172A), w * 0.009f, Offset(sx - 6f, sy - 4f))
+              drawCircle(Color(0xFF0F172A), w * 0.009f, Offset(sx + 6f, sy - 4f))
+            }
           }
-          // Spider
+          // Leggy Spider
           if (state.spiderActive) {
-            drawCircle(c2, w * 0.032f, Offset(state.spiderX * w, state.spiderY * h))
+            val spx = state.spiderX * w; val spy = state.spiderY * h
+            listOf(-18f to -10f, -20f to 6f, 18f to -10f, 20f to 6f).forEach { (dx, dy) ->
+              drawLine(c2, Offset(spx, spy), Offset(spx + dx, spy + dy), 4f)
+            }
+            with(com.example.suite.SuiteArtKit) { drawGlossyOrb(Offset(spx, spy), w * 0.032f, c2) }
           }
-          // Shots
+          // Laser Shots
           state.shots.forEach { s ->
-            drawLine(Color(0xFFFDE047), Offset(s.x * w, s.y * h), Offset(s.x * w, (s.y + 0.025f) * h), 5f)
+            drawLine(Color(0xFFFDE047).copy(alpha = 0.45f), Offset(s.x * w, s.y * h), Offset(s.x * w, (s.y + 0.032f) * h), 10f)
+            drawLine(Color.White, Offset(s.x * w, s.y * h), Offset(s.x * w, (s.y + 0.028f) * h), 4f)
           }
-          // Ship
-          drawCircle(Color(0xFF38BDF8), w * 0.03f, Offset(state.shipX * w, state.shipY * h))
-          drawCircle(Color.White, w * 0.012f, Offset(state.shipX * w, state.shipY * h - 8f))
+          // Starfighter Ship
+          val px = state.shipX * w; val py = state.shipY * h
+          val ship = androidx.compose.ui.graphics.Path().apply {
+            moveTo(px, py - w * 0.042f)
+            lineTo(px - w * 0.034f, py + w * 0.028f)
+            lineTo(px, py + w * 0.012f)
+            lineTo(px + w * 0.034f, py + w * 0.028f)
+            close()
+          }
+          drawPath(ship, Color(0xFF38BDF8))
+          drawCircle(Color(0xFFFEF08A), w * 0.012f, Offset(px, py - w * 0.008f))
         }
       }
     }

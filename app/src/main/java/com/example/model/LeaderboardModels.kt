@@ -152,6 +152,17 @@ object LeaderboardCatalog {
       ArcadeGame.TRAIN_BRIDGE to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
       ArcadeGame.TANDEM_SUB to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
       ArcadeGame.PARADE_BAND to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
+      ArcadeGame.BLIND_MAZE_GUIDE to LeaderboardMetricSpec("TEAM SCORE", "PTS"),
+      ArcadeGame.SAFE_CRACKER to LeaderboardMetricSpec("VAULT SCORE", "PTS"),
+      ArcadeGame.BUBBLE_CARRIER to LeaderboardMetricSpec("BALANCE SCORE", "PTS"),
+      ArcadeGame.METAL_DETECTOR to LeaderboardMetricSpec("GOLD SCORE", "PTS"),
+      ArcadeGame.BOOK_SQUIRM to LeaderboardMetricSpec("PAGES", "PGS"),
+      ArcadeGame.HEX_HEAT to LeaderboardMetricSpec("HIGH SCORE", "PTS"),
+      ArcadeGame.FLAG_FAKEOUT to LeaderboardMetricSpec("HIGH SCORE", "PTS"),
+      ArcadeGame.SPRINT_MASH to LeaderboardMetricSpec("SPRINT SCORE", "PTS"),
+      ArcadeGame.CRITTER_COUNT to LeaderboardMetricSpec("COUNT SCORE", "PTS"),
+      ArcadeGame.FACE_MIRROR to LeaderboardMetricSpec("FACE SCORE", "PTS"),
+      ArcadeGame.MICRO_BLITZ to LeaderboardMetricSpec("BLITZ SCORE", "PTS"),
     )
 
   fun specFor(game: ArcadeGame): LeaderboardMetricSpec =

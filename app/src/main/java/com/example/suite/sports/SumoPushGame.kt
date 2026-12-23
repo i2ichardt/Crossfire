@@ -189,17 +189,19 @@ fun SumoPushGameHost(onBackToPicker: () -> Unit) {
         Canvas(Modifier.fillMaxSize().padding(12.dp)) {
           val rad = minOf(size.width, size.height) * 0.45f
           val center = Offset(size.width / 2f, size.height / 2f)
-          // Clay Dohyo
-          drawCircle(Color(0xFFD97706).copy(alpha = 0.3f), rad * 1.06f, center)
-          drawCircle(Color(0xFFF59E0B).copy(alpha = 0.85f), rad, center)
-          drawCircle(Color(0xFFFEF3C7), rad * 0.94f, center, style = Stroke(8f))
-          drawLine(Color(0xFF78350F), Offset(center.x - rad * 0.4f, center.y), Offset(center.x + rad * 0.4f, center.y), 4f)
-          // Wrestlers
+          // Shaded clay Dohyo arena
+          drawCircle(Color.Black.copy(alpha = 0.35f), rad * 1.09f, center + Offset(0f, 8f))
+          drawCircle(Color(0xFF92400E), rad * 1.06f, center)
+          drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFFDE68A), Color(0xFFF59E0B), Color(0xFFB45309)), center, rad), rad, center)
+          drawCircle(Color(0xFFFEF3C7), rad * 0.94f, center, style = Stroke(10f))
+          drawLine(Color(0xFF78350F), Offset(center.x - rad * 0.38f, center.y - 16f), Offset(center.x + rad * 0.38f, center.y - 16f), 4f)
+          drawLine(Color(0xFF78350F), Offset(center.x - rad * 0.38f, center.y + 16f), Offset(center.x + rad * 0.38f, center.y + 16f), 4f)
+          // Glossy Wrestlers with mawashi ring
           val midY = center.y + offsetY * rad * 0.78f
-          drawCircle(c2, rad * 0.20f, Offset(center.x, midY - rad * 0.16f))
-          drawCircle(c1, rad * 0.20f, Offset(center.x, midY + rad * 0.16f))
-          drawCircle(Color.White, rad * 0.05f, Offset(center.x, midY - rad * 0.16f))
-          drawCircle(Color.White, rad * 0.05f, Offset(center.x, midY + rad * 0.16f))
+          with(com.example.suite.SuiteArtKit) {
+            drawGlossyMallet(Offset(center.x, midY - rad * 0.16f), rad * 0.22f, c2)
+            drawGlossyMallet(Offset(center.x, midY + rad * 0.16f), rad * 0.22f, c1)
+          }
         }
       }
 

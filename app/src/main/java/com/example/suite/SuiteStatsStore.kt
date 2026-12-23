@@ -69,6 +69,17 @@ object SuiteStatsStore {
       ArcadeGame.TRAIN_BRIDGE,
       ArcadeGame.TANDEM_SUB,
       ArcadeGame.PARADE_BAND,
+      ArcadeGame.BLIND_MAZE_GUIDE,
+      ArcadeGame.SAFE_CRACKER,
+      ArcadeGame.BUBBLE_CARRIER,
+      ArcadeGame.METAL_DETECTOR,
+      ArcadeGame.BOOK_SQUIRM,
+      ArcadeGame.HEX_HEAT,
+      ArcadeGame.FLAG_FAKEOUT,
+      ArcadeGame.SPRINT_MASH,
+      ArcadeGame.CRITTER_COUNT,
+      ArcadeGame.FACE_MIRROR,
+      ArcadeGame.MICRO_BLITZ,
     )
 
   fun init(context: Context) {
@@ -121,8 +132,12 @@ object SuiteStatsStore {
       apply()
     }
 
+    if (best > 0) {
+      SuiteParkPrefs.recordTickets(best)
+    }
+
     if (isSoloOrCoop) {
-      val name = if (modeTag.contains("CO-OP", ignoreCase = true)) "CO-OP SQUAD" else LeaderboardStore.p1Name
+      val name = if (modeTag.contains("CO-OP", ignoreCase = true)) "${SuiteParkPrefs.kid1Name} & ${SuiteParkPrefs.kid2Name}" else LeaderboardStore.p1Name
       if (best > 0) {
         LeaderboardStore.recordScore(game, name, best, modeTag, detail)
       }

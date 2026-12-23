@@ -46,6 +46,17 @@ import com.example.suite.coop.TrainBridgeGameHost
 import com.example.suite.sports.BilliardsGameHost
 import com.example.suite.sports.Darts501GameHost
 import com.example.suite.sports.SumoPushGameHost
+import com.example.suite.tilt.BlindMazeGuideGameHost
+import com.example.suite.tilt.BubbleCarrierGameHost
+import com.example.suite.tilt.MetalDetectorGameHost
+import com.example.suite.tilt.SafeCrackerGameHost
+import com.example.suite.party2.BookSquirmGameHost
+import com.example.suite.party2.CritterCountGameHost
+import com.example.suite.party2.FaceMirrorGameHost
+import com.example.suite.party2.FlagFakeoutGameHost
+import com.example.suite.party2.HexHeatGameHost
+import com.example.suite.party2.MicroBlitzGameHost
+import com.example.suite.party2.SprintMashGameHost
 
 /**
  * Unified host dispatcher for the 15 Arcade Suite expansion games.
@@ -95,6 +106,17 @@ fun SuiteGameHost(game: ArcadeGame, onBackToPicker: () -> Unit) {
     ArcadeGame.TRAIN_BRIDGE -> TrainBridgeGameHost(onBackToPicker)
     ArcadeGame.TANDEM_SUB -> TandemSubGameHost(onBackToPicker)
     ArcadeGame.PARADE_BAND -> ParadeBandGameHost(onBackToPicker)
+    ArcadeGame.BLIND_MAZE_GUIDE -> BlindMazeGuideGameHost(onBackToPicker)
+    ArcadeGame.SAFE_CRACKER -> SafeCrackerGameHost(onBackToPicker)
+    ArcadeGame.BUBBLE_CARRIER -> BubbleCarrierGameHost(onBackToPicker)
+    ArcadeGame.METAL_DETECTOR -> MetalDetectorGameHost(onBackToPicker)
+    ArcadeGame.BOOK_SQUIRM -> BookSquirmGameHost(onBackToPicker)
+    ArcadeGame.HEX_HEAT -> HexHeatGameHost(onBackToPicker)
+    ArcadeGame.FLAG_FAKEOUT -> FlagFakeoutGameHost(onBackToPicker)
+    ArcadeGame.SPRINT_MASH -> SprintMashGameHost(onBackToPicker)
+    ArcadeGame.CRITTER_COUNT -> CritterCountGameHost(onBackToPicker)
+    ArcadeGame.FACE_MIRROR -> FaceMirrorGameHost(onBackToPicker)
+    ArcadeGame.MICRO_BLITZ -> MicroBlitzGameHost(onBackToPicker)
     else -> onBackToPicker()
   }
 }

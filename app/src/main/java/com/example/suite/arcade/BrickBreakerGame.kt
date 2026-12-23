@@ -352,41 +352,39 @@ private fun BbBoardView(board: BbBoard, tick: Int, accent: Color, interactive: B
     Canvas(Modifier.fillMaxSize()) {
       @Suppress("UNUSED_EXPRESSION") tick
       val w = size.width; val h = size.height
-      val bw = w / BB_COLS; val bh = h * 0.07f; val topOff = h * 0.08f
-      for (r in 0 until BB_ROWS) {
-        for (c in 0 until BB_COLS) {
-          val hp = board.bricks[r * BB_COLS + c]
-          if (hp > 0) {
-            val col = rowColors[r % rowColors.size]
-            drawRoundRect(
-              color = if (hp >= 2) col else col.copy(alpha = 0.7f),
-              topLeft = Offset(c * bw + 4f, topOff + r * bh + 4f),
-              size = Size((bw - 8f).coerceAtLeast(2f), (bh - 8f).coerceAtLeast(2f)),
-              cornerRadius = CornerRadius(8f, 8f),
-            )
-            if (hp >= 2) {
-              drawRoundRect(
-                color = Color.White.copy(alpha = 0.45f),
-                topLeft = Offset(c * bw + 8f, topOff + r * bh + 7f),
-                size = Size((bw - 16f).coerceAtLeast(2f), 5f),
-                cornerRadius = CornerRadius(3f, 3f),
+      drawRect(Brush.verticalGradient(listOf(Color(0xFF0F172A), Color(0xFF1E1B4B), Color(0xFF090D1A))))
+      with(com.example.suite.SuiteArtKit) {
+        drawNeonGridBg(48f, accent, 0.08f)
+        val bw = w / BB_COLS; val bh = h * 0.07f; val topOff = h * 0.08f
+        for (r in 0 until BB_ROWS) {
+          for (c in 0 until BB_COLS) {
+            val hp = board.bricks[r * BB_COLS + c]
+            if (hp > 0) {
+              val col = rowColors[r % rowColors.size]
+              drawGlossyBrick(
+                topLeft = Offset(c * bw + 4f, topOff + r * bh + 4f),
+                size = Size((bw - 8f).coerceAtLeast(2f), (bh - 8f).coerceAtLeast(2f)),
+                color = if (hp >= 2) col else col.copy(alpha = 0.78f),
               )
             }
           }
         }
-      }
-      // Power-up drops
-      for (d in board.drops) {
-        drawCircle(if (d.isMulti) Color(0xFFFACC15) else Color(0xFF00E5FF), radius = 10f, center = Offset(d.x * w, d.y * h))
-      }
-      // Paddle
-      val halfW = (if (board.wideTimer > 0f) 0.19f else 0.135f) * w
-      val px = board.paddleX * w
-      drawRoundRect(accent, Offset(px - halfW, h * 0.87f), Size(halfW * 2f, h * 0.04f), CornerRadius(12f, 12f))
-      // Balls
-      for (b in board.balls) {
-        drawCircle(Color.White.copy(alpha = 0.25f), radius = 16f, center = Offset(b.x * w, b.y * h))
-        drawCircle(Color.White, radius = 9f, center = Offset(b.x * w, b.y * h))
+        // Power-up drops
+        for (d in board.drops) {
+          val pc = if (d.isMulti) Color(0xFFFACC15) else Color(0xFF00E5FF)
+          drawCircle(pc.copy(alpha = 0.28f), 16f, Offset(d.x * w, d.y * h))
+          drawArcadeStar(Offset(d.x * w, d.y * h), 12f, pc)
+        }
+        // Metallic glowing paddle
+        val halfW = (if (board.wideTimer > 0f) 0.19f else 0.135f) * w
+        val px = board.paddleX * w
+        drawRoundRect(accent.copy(alpha = 0.30f), Offset(px - halfW - 4f, h * 0.87f - 4f), Size(halfW * 2f + 8f, h * 0.04f + 8f), CornerRadius(14f, 14f))
+        drawRoundRect(Brush.verticalGradient(listOf(Color.White, accent, accent), startY = h * 0.87f, endY = h * 0.91f), Offset(px - halfW, h * 0.87f), Size(halfW * 2f, h * 0.04f), CornerRadius(12f, 12f))
+        // Glossy Balls
+        for (b in board.balls) {
+          drawCircle(accent.copy(alpha = 0.28f), 17f, Offset(b.x * w, b.y * h))
+          drawGlossyOrb(Offset(b.x * w, b.y * h), 9.5f, Color.White, accent)
+        }
       }
     }
   }

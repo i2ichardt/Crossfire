@@ -238,15 +238,33 @@ fun ParachuteCatchGameHost(onBackToPicker: () -> Unit) {
 
 @Composable
 internal fun HoldCoopButton(label: String, color: Color, modifier: Modifier, onHold: (Boolean) -> Unit) {
+  val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+  val displayLabel = remember(label, com.example.suite.SuiteParkPrefs.kid1Name, com.example.suite.SuiteParkPrefs.kid2Name) {
+    label
+      .replace("KID 1", com.example.suite.SuiteParkPrefs.kid1Name)
+      .replace("KID 2", com.example.suite.SuiteParkPrefs.kid2Name)
+  }
+  val sunny = com.example.suite.SuiteParkPrefs.sunnyMode
   Box(
     modifier
       .minimumInteractiveComponentSize()
       .clip(RoundedCornerShape(18.dp))
-      .background(color.copy(alpha = 0.28f))
-      .border(2.5.dp, color, RoundedCornerShape(18.dp))
+      .background(
+        Brush.verticalGradient(
+          listOf(
+            color.copy(alpha = if (sunny) 0.92f else 0.44f),
+            color.copy(alpha = if (sunny) 0.72f else 0.24f),
+          ),
+        ),
+      )
+      .border(if (sunny) 3.dp else 2.5.dp, if (sunny) Color.White else color, RoundedCornerShape(18.dp))
       .pointerInput(Unit) {
         awaitEachGesture {
           awaitFirstDown(requireUnconsumed = false)
+          if (com.example.suite.SuiteParkPrefs.hapticsEnabled) {
+            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+          }
+          com.example.suite.SuiteJuiceAudio.playTap()
           onHold(true)
           waitForUpOrCancellation()
           onHold(false)
@@ -254,6 +272,12 @@ internal fun HoldCoopButton(label: String, color: Color, modifier: Modifier, onH
       },
     contentAlignment = Alignment.Center,
   ) {
-    Text(label, color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp, lineHeight = 18.sp)
+    Text(
+      displayLabel,
+      color = if (sunny) Color(0xFF0F172A) else Color.White,
+      fontWeight = FontWeight.Black,
+      fontSize = 14.sp,
+      lineHeight = 18.sp,
+    )
   }
 }

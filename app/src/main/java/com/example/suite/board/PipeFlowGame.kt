@@ -237,12 +237,39 @@ fun PipeFlowGameHost(onBackToPicker: () -> Unit) {
                   val cx = size.width / 2f
                   val cy = size.height / 2f
                   val m = tiles[idx].mask
-                  val stroke = minOf(size.width, size.height) * 0.24f
+                  val stroke = minOf(size.width, size.height) * 0.28f
+                  val isSource = idx == 0
+                  val isExit = idx == PIPE_N * PIPE_N - 1
+                  // Outer metallic casing
+                  val outer = if (on) Color(0xFF0E7490) else Color(0xFF1E293B)
+                  if (m and 1 != 0) drawLine(outer, Offset(cx, cy), Offset(cx, 0f), stroke + 8f, StrokeCap.Butt)
+                  if (m and 2 != 0) drawLine(outer, Offset(cx, cy), Offset(size.width, cy), stroke + 8f, StrokeCap.Butt)
+                  if (m and 4 != 0) drawLine(outer, Offset(cx, cy), Offset(cx, size.height), stroke + 8f, StrokeCap.Butt)
+                  if (m and 8 != 0) drawLine(outer, Offset(cx, cy), Offset(0f, cy), stroke + 8f, StrokeCap.Butt)
+                  // Energy glow halo when powered
+                  if (on) {
+                    val glow = c1.copy(alpha = 0.35f)
+                    if (m and 1 != 0) drawLine(glow, Offset(cx, cy), Offset(cx, 0f), stroke + 16f, StrokeCap.Round)
+                    if (m and 2 != 0) drawLine(glow, Offset(cx, cy), Offset(size.width, cy), stroke + 16f, StrokeCap.Round)
+                    if (m and 4 != 0) drawLine(glow, Offset(cx, cy), Offset(cx, size.height), stroke + 16f, StrokeCap.Round)
+                    if (m and 8 != 0) drawLine(glow, Offset(cx, cy), Offset(0f, cy), stroke + 16f, StrokeCap.Round)
+                  }
+                  // Main pipe core
                   if (m and 1 != 0) drawLine(col, Offset(cx, cy), Offset(cx, 0f), stroke, StrokeCap.Round)
                   if (m and 2 != 0) drawLine(col, Offset(cx, cy), Offset(size.width, cy), stroke, StrokeCap.Round)
                   if (m and 4 != 0) drawLine(col, Offset(cx, cy), Offset(cx, size.height), stroke, StrokeCap.Round)
                   if (m and 8 != 0) drawLine(col, Offset(cx, cy), Offset(0f, cy), stroke, StrokeCap.Round)
-                  drawCircle(if (on) Color.White else col, stroke * 0.45f, Offset(cx, cy))
+                  // Inner specular highlight
+                  val sheen = if (on) Color(0xFFE0F2FE).copy(alpha = 0.85f) else Color.White.copy(alpha = 0.22f)
+                  val inner = stroke * 0.30f
+                  if (m and 1 != 0) drawLine(sheen, Offset(cx, cy), Offset(cx, 0f), inner, StrokeCap.Round)
+                  if (m and 2 != 0) drawLine(sheen, Offset(cx, cy), Offset(size.width, cy), inner, StrokeCap.Round)
+                  if (m and 4 != 0) drawLine(sheen, Offset(cx, cy), Offset(cx, size.height), inner, StrokeCap.Round)
+                  if (m and 8 != 0) drawLine(sheen, Offset(cx, cy), Offset(0f, cy), inner, StrokeCap.Round)
+                  // Joint hub collar
+                  drawCircle(outer, stroke * 0.66f, Offset(cx, cy))
+                  drawCircle(if (isSource || isExit) c2 else if (on) Color(0xFF22D3EE) else Color(0xFF64748B), stroke * 0.48f, Offset(cx, cy))
+                  drawCircle(if (on || isSource) Color.White else Color(0xFFCBD5E1), stroke * 0.22f, Offset(cx - stroke * 0.10f, cy - stroke * 0.10f))
                 }
               }
             }

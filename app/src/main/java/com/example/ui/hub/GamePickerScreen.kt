@@ -325,17 +325,22 @@ fun GamePickerScreen(
   val gridState = rememberLazyGridState()
   val focusManager = LocalFocusManager.current
   var showHallOfFame by rememberSaveable { mutableStateOf(false) }
+  var showSpinWheel by rememberSaveable { mutableStateOf(false) }
+  var showQueueSheet by rememberSaveable { mutableStateOf(false) }
+  var showStickers by rememberSaveable { mutableStateOf(false) }
+  var showCrewSettings by rememberSaveable { mutableStateOf(false) }
   var activeLeaderboardGameName by rememberSaveable { mutableStateOf<String?>(null) }
   val activeLeaderboardGame = activeLeaderboardGameName?.let { n -> ArcadeGame.entries.firstOrNull { it.name == n } }
+  val sunnyMode = com.example.suite.SuiteParkPrefs.sunnyMode
 
   Box(modifier = Modifier.fillMaxSize()) {
     com.example.ui.theme.AppStoreStudioBackdrop(
       drawableRes = com.example.R.drawable.img_studio_arcade_neon_1797419594813,
-      topTint = palette.background,
-      bottomTint = Color(0xFF040712),
-      accentGlow = palette.p1Accent,
+      topTint = if (sunnyMode) Color(0xFF040914) else palette.background,
+      bottomTint = if (sunnyMode) Color(0xFF000000) else Color(0xFF040712),
+      accentGlow = if (sunnyMode) Color(0xFFFDE047) else palette.p1Accent,
       secondaryGlow = palette.p2Accent,
-      imageAlpha = 0.56f,
+      imageAlpha = if (sunnyMode) 0.25f else 0.56f,
     )
     HubAmbientBackdrop(Modifier.matchParentSize())
     Box(
@@ -376,6 +381,16 @@ fun GamePickerScreen(
           onOpenHallOfFame = { focusManager.clearFocus(); showHallOfFame = true },
           onSelectGame = { focusManager.clearFocus(); onSelectGame(it) },
           onSearchDone = { focusManager.clearFocus() },
+        )
+      }
+
+      item(key = "park_quick_bar", span = { GridItemSpan(maxLineSpan) }) {
+        ParkQuickBar(
+          onOpenSpinWheel = { focusManager.clearFocus(); showSpinWheel = true },
+          onOpenQueue = { focusManager.clearFocus(); showQueueSheet = true },
+          onOpenStickers = { focusManager.clearFocus(); showStickers = true },
+          onOpenCrew = { focusManager.clearFocus(); showCrewSettings = true },
+          onLaunchGame = { g -> focusManager.clearFocus(); onSelectGame(g) },
         )
       }
 
@@ -1653,6 +1668,17 @@ fun GamePickerScreen(
           Triple(ArcadeGame.TRAIN_BRIDGE, Color(0xFF38BDF8), Color(0xFFEF4444)),
           Triple(ArcadeGame.TANDEM_SUB, Color(0xFFFACC15), Color(0xFF38BDF8)),
           Triple(ArcadeGame.PARADE_BAND, Color(0xFFFACC15), Color(0xFFA855F7)),
+          Triple(ArcadeGame.BLIND_MAZE_GUIDE, Color(0xFF4ADE80), Color(0xFFFACC15)),
+          Triple(ArcadeGame.SAFE_CRACKER, Color(0xFFFACC15), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.BUBBLE_CARRIER, Color(0xFF38BDF8), Color(0xFFF472B6)),
+          Triple(ArcadeGame.METAL_DETECTOR, Color(0xFFF59E0B), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.BOOK_SQUIRM, Color(0xFFFACC15), Color(0xFFF472B6)),
+          Triple(ArcadeGame.HEX_HEAT, Color(0xFFFACC15), Color(0xFFEF4444)),
+          Triple(ArcadeGame.FLAG_FAKEOUT, Color(0xFF38BDF8), Color(0xFFEF4444)),
+          Triple(ArcadeGame.SPRINT_MASH, Color(0xFFF43F5E), Color(0xFFFACC15)),
+          Triple(ArcadeGame.CRITTER_COUNT, Color(0xFFFACC15), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.FACE_MIRROR, Color(0xFFF472B6), Color(0xFFFACC15)),
+          Triple(ArcadeGame.MICRO_BLITZ, Color(0xFFFACC15), Color(0xFFF43F5E)),
         )
       suiteCards.forEach { (suiteGame, accentCol, secondaryCol) ->
         gameItem(suiteGame) {
@@ -1682,6 +1708,28 @@ fun GamePickerScreen(
           )
         }
       }
+    }
+
+    if (showSpinWheel) {
+      SpinWheelDialog(
+        onDismiss = { showSpinWheel = false },
+        onLaunchGame = onSelectGame,
+      )
+    }
+
+    if (showQueueSheet) {
+      QueueChallengeDialog(
+        onDismiss = { showQueueSheet = false },
+        onLaunchGame = onSelectGame,
+      )
+    }
+
+    if (showStickers) {
+      StickerBookDialog(onDismiss = { showStickers = false })
+    }
+
+    if (showCrewSettings) {
+      CrewSettingsDialog(onDismiss = { showCrewSettings = false })
     }
 
     if (showHallOfFame) {

@@ -312,11 +312,15 @@ fun BilliardsGameHost(onBackToPicker: () -> Unit) {
           @Suppress("UNUSED_EXPRESSION") tick
           val w = size.width
           val h = size.height
-          // Felt head line
-          drawLine(Color.White.copy(alpha = 0.25f), Offset(w * 0.06f, h * 0.78f), Offset(w * 0.94f, h * 0.78f), 2f)
-          // Pockets
+          // Rich lit baize felt + wood cushion rim
+          drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFF059669), Color(0xFF047857), Color(0xFF064E3B)), Offset(w * 0.5f, h * 0.5f), maxOf(w, h) * 0.72f))
+          drawRoundRect(Color(0xFF78350F), Offset.Zero, androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(24f), style = androidx.compose.ui.graphics.drawscope.Stroke(18f))
+          drawLine(Color.White.copy(alpha = 0.28f), Offset(w * 0.06f, h * 0.78f), Offset(w * 0.94f, h * 0.78f), 2.5f)
+          // Brass-rimmed Pockets
           state.pockets.forEach { (px, py) ->
-            drawCircle(Color(0xFF020617), minOf(w, h) * 0.065f, Offset(px * w, py * h))
+            val pr = minOf(w, h) * 0.068f
+            drawCircle(Color(0xFFD97706), pr + 4f, Offset(px * w, py * h))
+            drawCircle(Color(0xFF020617), pr, Offset(px * w, py * h))
           }
           // Aim guide line
           val cue = state.cueBall()
@@ -325,23 +329,24 @@ fun BilliardsGameHost(onBackToPicker: () -> Unit) {
             val gx = cue.x + (state.aimDx / d) * 0.42f * state.aimPower
             val gy = cue.y + (state.aimDy / d) * 0.42f * state.aimPower
             drawLine(
-              Color.White.copy(alpha = 0.85f),
+              Color.White.copy(alpha = 0.9f),
               Offset(cue.x * w, cue.y * h),
               Offset(gx * w, gy * h),
-              strokeWidth = 4f,
+              strokeWidth = 4.5f,
               pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f)),
             )
           }
-          // Balls
+          // Glossy Billiard Balls
           val palette = listOf(Color.White, Color(0xFFFACC15), Color(0xFF2563EB), Color(0xFFEF4444), Color(0xFF7C3AED), Color(0xFFF97316), Color(0xFF16A34A), Color(0xFF991B1B), Color(0xFF0F172A), Color(0xFFFDE047), Color(0xFF38BDF8))
-          state.balls.forEach { b ->
-            if (!b.potted) {
-              val col = palette[b.num % palette.size]
-              val center = Offset(b.x * w, b.y * h)
-              val r = BALL_R * w
-              drawCircle(Color.Black.copy(alpha = 0.35f), r, center + Offset(3f, 4f))
-              drawCircle(col, r, center)
-              drawCircle(Color.White.copy(alpha = 0.45f), r * 0.32f, center - Offset(r * 0.3f, r * 0.3f))
+          with(com.example.suite.SuiteArtKit) {
+            state.balls.forEach { b ->
+              if (!b.potted) {
+                val col = palette[b.num % palette.size]
+                drawGlossyOrb(Offset(b.x * w, b.y * h), BALL_R * w, col)
+                if (b.num == 8) {
+                  drawCircle(Color.White, BALL_R * w * 0.42f, Offset(b.x * w, b.y * h))
+                }
+              }
             }
           }
         }

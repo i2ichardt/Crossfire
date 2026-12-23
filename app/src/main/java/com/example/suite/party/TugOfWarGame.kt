@@ -190,20 +190,56 @@ fun TugOfWarGameHost(onBackToPicker: () -> Unit) {
       )
 
       Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp)) {
+        Canvas(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)) {
           val cx = size.width / 2f
           val cy = size.height / 2f
-          // Mud pit center
-          drawRect(Color(0xFF78350F).copy(alpha = 0.55f), Offset(0f, cy - 44f), Size(size.width, 88f))
-          // Goal lines
+          // Park lawn stripes
+          val stripeCount = 8
+          val stripeH = size.height / stripeCount
+          for (i in 0 until stripeCount) {
+            drawRect(
+              if (i % 2 == 0) Color(0xFF14532D).copy(alpha = 0.36f) else Color(0xFF166534).copy(alpha = 0.28f),
+              Offset(0f, i * stripeH),
+              Size(size.width, stripeH + 1f),
+            )
+          }
+          // Mud pit center with glossy rim
+          drawRoundRect(Color(0xFF451A03), Offset(0f, cy - 52f), Size(size.width, 104f), androidx.compose.ui.geometry.CornerRadius(24f))
+          drawRoundRect(
+            androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF78350F), Color(0xFF92400E), Color(0xFF451A03)), startY = cy - 46f, endY = cy + 46f),
+            Offset(6f, cy - 44f),
+            Size(size.width - 12f, 88f),
+            androidx.compose.ui.geometry.CornerRadius(20f),
+          )
+          drawOval(Color(0xFFD97706).copy(alpha = 0.28f), Offset(cx - 88f, cy - 22f), Size(72f, 18f))
+          drawOval(Color(0xFFD97706).copy(alpha = 0.22f), Offset(cx + 22f, cy + 8f), Size(64f, 16f))
+          // Goal lines with soft glow
+          drawLine(c2.copy(alpha = 0.35f), Offset(0f, size.height * 0.12f), Offset(size.width, size.height * 0.12f), 16f)
           drawLine(c2, Offset(0f, size.height * 0.12f), Offset(size.width, size.height * 0.12f), 6f)
+          drawLine(c1.copy(alpha = 0.35f), Offset(0f, size.height * 0.88f), Offset(size.width, size.height * 0.88f), 16f)
           drawLine(c1, Offset(0f, size.height * 0.88f), Offset(size.width, size.height * 0.88f), 6f)
-          // Rope
-          drawLine(Color(0xFFFDE68A), Offset(cx, size.height * 0.06f), Offset(cx, size.height * 0.94f), 14f)
-          // Center flag ribbon
-          val flagY = cy + ropePos * (size.height * 0.36f)
-          drawCircle(if (surgeActive) Color(0xFFFACC15) else Color.White, 26f, Offset(cx, flagY))
-          drawCircle(if (ropePos >= 0f) c1 else c2, 16f, Offset(cx, flagY))
+          // Woven braided rope
+          with(com.example.suite.SuiteArtKit) {
+            drawWovenRopeLine(Offset(cx, size.height * 0.05f), Offset(cx, size.height * 0.95f), 20f)
+          }
+          // Rope twist notch marks
+          val twistOffset = ropePos * (size.height * 0.36f)
+          for (i in -6..6) {
+            val ty = cy + twistOffset + i * 32f
+            if (ty in size.height * 0.06f..size.height * 0.94f) {
+              drawLine(Color(0xFF92400E).copy(alpha = 0.65f), Offset(cx - 8f, ty - 5f), Offset(cx + 8f, ty + 5f), 3.5f)
+            }
+          }
+          // Center flag ribbon knot
+          val flagY = cy + twistOffset
+          if (surgeActive) {
+            drawCircle(Color(0xFFFACC15).copy(alpha = 0.42f), 46f, Offset(cx, flagY))
+          }
+          drawLine(if (surgeActive) Color(0xFFFACC15) else Color(0xFFF43F5E), Offset(cx - 44f, flagY), Offset(cx + 44f, flagY), 10f, androidx.compose.ui.graphics.StrokeCap.Round)
+          drawCircle(Color.Black.copy(alpha = 0.3f), 28f, Offset(cx + 2f, flagY + 4f))
+          drawCircle(if (surgeActive) Color(0xFFFACC15) else Color.White, 27f, Offset(cx, flagY))
+          drawCircle(if (ropePos >= 0f) c1 else c2, 17f, Offset(cx, flagY))
+          drawCircle(Color.White.copy(alpha = 0.65f), 6f, Offset(cx - 5f, flagY - 5f))
         }
       }
 

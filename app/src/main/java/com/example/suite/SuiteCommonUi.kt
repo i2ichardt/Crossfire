@@ -32,6 +32,9 @@ import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.VolumeOff
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -183,8 +186,8 @@ fun SuiteLobbyScreen(
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
           ) {
-            SuiteStatCell("P1 WINS", "${stats.p1Wins}", primaryAccent)
-            SuiteStatCell("P2 WINS", "${stats.p2Wins}", secondaryAccent)
+            SuiteStatCell("${SuiteParkPrefs.kid1Name} WINS", "${stats.p1Wins}", primaryAccent)
+            SuiteStatCell("${SuiteParkPrefs.kid2Name} WINS", "${stats.p2Wins}", secondaryAccent)
             SuiteStatCell("MATCHES", "${stats.totalMatches}", Color.White)
             SuiteStatCell(
               "BEST",
@@ -305,46 +308,105 @@ fun SuiteArenaHudBar(
   accentBorder: Color,
   onPauseClick: () -> Unit,
 ) {
-  Row(
-    modifier =
-      Modifier
-        .fillMaxWidth()
-        .clip(RoundedCornerShape(14.dp))
-        .background(Color.Black.copy(alpha = 0.62f))
-        .border(1.2.dp, accentBorder.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
-        .padding(horizontal = 12.dp, vertical = 6.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
-  ) {
-    Column(modifier = Modifier.widthIn(min = 66.dp)) {
-      Text(leftLabel, style = MonoTabularStyle.copy(fontSize = 9.sp), color = leftColor)
-      Text(leftValue, style = ScoreboardDisplayStyle.copy(fontSize = 20.sp), color = Color.White, maxLines = 1)
-    }
+  val sunny = SuiteParkPrefs.sunnyMode
+  val soundOn = SuiteParkPrefs.soundEnabled
+  val hudBg = if (sunny) Color(0xFF020617).copy(alpha = 0.94f) else Color.Black.copy(alpha = 0.62f)
+  val borderCol = if (sunny) Color(0xFFFACC15) else accentBorder.copy(alpha = 0.45f)
+  val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+  val qc = SuiteParkPrefs.queueChallenge
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-      Text(centerTop, style = MonoTabularStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = Color(0xFFFACC15), maxLines = 1)
-      if (centerBottom.isNotBlank()) {
-        Text(centerBottom, style = MonoTabularStyle.copy(fontSize = 9.sp), color = Color(0xFFCBD5E1), maxLines = 1)
-      }
-    }
-
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      Column(horizontalAlignment = Alignment.End) {
-        Text(rightLabel, style = MonoTabularStyle.copy(fontSize = 9.sp), color = rightColor)
-        Text(rightValue, style = ScoreboardDisplayStyle.copy(fontSize = 20.sp), color = Color.White, maxLines = 1)
-      }
-      Box(
-        modifier =
-          Modifier
-            .minimumInteractiveComponentSize()
-            .size(38.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(1.2.dp, Color.White.copy(alpha = 0.5f), CircleShape)
-            .clickable(onClick = onPauseClick),
-        contentAlignment = Alignment.Center,
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    if (qc.active) {
+      Row(
+        Modifier
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(10.dp))
+          .background(Color(0xFFFACC15))
+          .padding(horizontal = 10.dp, vertical = 3.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
       ) {
-        Icon(Icons.Filled.Pause, contentDescription = "Pause", tint = Color.White, modifier = Modifier.size(18.dp))
+        Text(
+          "QUEUE CHALLENGE · GAME ${qc.currentIndex + 1}/${qc.games.size}",
+          style = MonoTabularStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.Black),
+          color = Color(0xFF0F172A),
+        )
+        Text(
+          "TEAM ${qc.combinedTickets} TIX",
+          style = MonoTabularStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.Black),
+          color = Color(0xFF7C2D12),
+        )
+      }
+    }
+    Row(
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(14.dp))
+          .background(hudBg)
+          .border(if (sunny) 2.2.dp else 1.2.dp, borderCol, RoundedCornerShape(14.dp))
+          .padding(horizontal = 10.dp, vertical = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Column(modifier = Modifier.widthIn(min = 58.dp)) {
+        Text(leftLabel, style = MonoTabularStyle.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold), color = leftColor)
+        Text(leftValue, style = ScoreboardDisplayStyle.copy(fontSize = 19.sp), color = Color.White, maxLines = 1)
+      }
+
+      Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+        Text(centerTop, style = MonoTabularStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold), color = Color(0xFFFACC15), maxLines = 1)
+        if (centerBottom.isNotBlank()) {
+          Text(centerBottom, style = MonoTabularStyle.copy(fontSize = 9.sp), color = if (sunny) Color.White else Color(0xFFCBD5E1), maxLines = 1)
+        }
+      }
+
+      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(horizontalAlignment = Alignment.End) {
+          Text(rightLabel, style = MonoTabularStyle.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold), color = rightColor)
+          Text(rightValue, style = ScoreboardDisplayStyle.copy(fontSize = 19.sp), color = Color.White, maxLines = 1)
+        }
+        IconButton(
+          onClick = {
+            haptic.parkTick()
+            SuiteParkPrefs.toggleSound()
+          },
+          modifier = Modifier.minimumInteractiveComponentSize(),
+        ) {
+          Icon(
+            imageVector = if (soundOn) Icons.Filled.VolumeUp else Icons.Filled.VolumeOff,
+            contentDescription = if (soundOn) "Mute sound effects" else "Enable sound effects",
+            tint = if (soundOn) Color(0xFF4ADE80) else Color(0xFF94A3B8),
+            modifier = Modifier.size(18.dp),
+          )
+        }
+        IconButton(
+          onClick = {
+            haptic.parkTick()
+            SuiteParkPrefs.toggleSunnyMode()
+          },
+          modifier = Modifier.minimumInteractiveComponentSize(),
+        ) {
+          Icon(
+            imageVector = Icons.Filled.WbSunny,
+            contentDescription = "Toggle sunny high-contrast mode",
+            tint = if (sunny) Color(0xFFFACC15) else Color(0xFF94A3B8),
+            modifier = Modifier.size(18.dp),
+          )
+        }
+        Box(
+          modifier =
+            Modifier
+              .minimumInteractiveComponentSize()
+              .size(38.dp)
+              .clip(CircleShape)
+              .background(Color.White.copy(alpha = 0.12f))
+              .border(1.4.dp, Color.White.copy(alpha = 0.65f), CircleShape)
+              .clickable(onClick = { haptic.parkTick(); onPauseClick() }),
+          contentAlignment = Alignment.Center,
+        ) {
+          Icon(Icons.Filled.Pause, contentDescription = "Pause", tint = Color.White, modifier = Modifier.size(18.dp))
+        }
       }
     }
   }
@@ -363,6 +425,15 @@ fun SuiteResultOverlay(
   onLobby: () -> Unit,
 ) {
   var showLeaderboard by remember { mutableStateOf(false) }
+  val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+  val qc = SuiteParkPrefs.queueChallenge
+  val isQueueGame = qc.active && qc.currentGame == game
+  val parsedScore = remember(primaryStatValue) { primaryStatValue.filter { it.isDigit() }.toIntOrNull() ?: 50 }
+
+  androidx.compose.runtime.LaunchedEffect(game, headline, primaryStatValue) {
+    SuiteJuiceAudio.playWin()
+    haptic.parkImpact()
+  }
 
   Box(
     modifier =
@@ -372,21 +443,22 @@ fun SuiteResultOverlay(
         .padding(20.dp),
     contentAlignment = Alignment.Center,
   ) {
+    ConfettiBurstOverlay(triggerKey = "$game-$headline-$primaryStatValue", modifier = Modifier.fillMaxSize())
     Column(
       modifier =
         Modifier
           .widthIn(max = 440.dp)
           .fillMaxWidth()
           .clip(RoundedCornerShape(22.dp))
-          .background(bgColor)
-          .border(2.dp, accent, RoundedCornerShape(22.dp))
+          .background(if (SuiteParkPrefs.sunnyMode) Color(0xFF0F172A) else bgColor)
+          .border(if (SuiteParkPrefs.sunnyMode) 3.dp else 2.dp, if (SuiteParkPrefs.sunnyMode) Color(0xFFFACC15) else accent, RoundedCornerShape(22.dp))
           .padding(22.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = Color(0xFFFACC15), modifier = Modifier.size(46.dp))
       Text(headline, style = MaterialTheme.typography.displayMedium, color = accent, textAlign = TextAlign.Center)
-      Text(summary, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFCBD5E1), textAlign = TextAlign.Center)
+      Text(summary, style = MaterialTheme.typography.bodyMedium, color = if (SuiteParkPrefs.sunnyMode) Color.White else Color(0xFFCBD5E1), textAlign = TextAlign.Center)
       Column(
         modifier =
           Modifier
@@ -399,8 +471,32 @@ fun SuiteResultOverlay(
         Text(primaryStatLabel, style = MonoTabularStyle.copy(fontSize = 10.sp), color = accent)
         Text(primaryStatValue, style = ScoreboardDisplayStyle.copy(fontSize = 30.sp), color = Color.White)
       }
+      if (isQueueGame) {
+        Button(
+          onClick = {
+            haptic.parkImpact()
+            val next = SuiteParkPrefs.advanceQueueAfterResult(game, parsedScore)
+            if (next != null) {
+              SuiteParkPrefs.onLaunchQueueGame?.invoke(next)
+            } else {
+              onLobby()
+            }
+          },
+          modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
+          colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFACC15), contentColor = Color(0xFF0F172A)),
+          shape = RoundedCornerShape(12.dp),
+        ) {
+          Icon(Icons.Filled.PlayArrow, contentDescription = null)
+          Spacer(Modifier.width(8.dp))
+          Text(
+            if (qc.hasNextGame) "NEXT QUEUE GAME (${qc.currentIndex + 2}/${qc.games.size}) ▶" else "CLAIM QUEUE TROPHY! 🏆",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Black,
+          )
+        }
+      }
       Button(
-        onClick = onPlayAgain,
+        onClick = { haptic.parkTick(); onPlayAgain() },
         modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize(),
         colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF070B14)),
         shape = RoundedCornerShape(12.dp),

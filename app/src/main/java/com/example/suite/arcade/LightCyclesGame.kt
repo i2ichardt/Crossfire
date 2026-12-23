@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -234,13 +235,14 @@ fun LightCyclesGameHost(onBackToPicker: () -> Unit) {
       ) {
         Canvas(Modifier.fillMaxSize()) {
           @Suppress("UNUSED_EXPRESSION") tick
+          drawRect(Brush.verticalGradient(listOf(Color(0xFF020617), Color(0xFF08142B), Color(0xFF020617))))
           val cw = size.width / LC_COLS
           val ch = size.height / LC_ROWS
           for (x in 0..LC_COLS step 4) {
-            drawLine(Color(0xFF1E293B).copy(alpha = 0.55f), Offset(x * cw, 0f), Offset(x * cw, size.height), 1f)
+            drawLine(c1.copy(alpha = 0.14f), Offset(x * cw, 0f), Offset(x * cw, size.height), 1.5f)
           }
           for (y in 0..LC_ROWS step 4) {
-            drawLine(Color(0xFF1E293B).copy(alpha = 0.55f), Offset(0f, y * ch), Offset(size.width, y * ch), 1f)
+            drawLine(c1.copy(alpha = 0.14f), Offset(0f, y * ch), Offset(size.width, y * ch), 1.5f)
           }
           for (y in 0 until LC_ROWS) {
             val rowOff = y * LC_COLS
@@ -248,13 +250,18 @@ fun LightCyclesGameHost(onBackToPicker: () -> Unit) {
               val v = state.grid[rowOff + x]
               if (v != 0) {
                 val col = if (v == 1) c1 else c2
+                drawRect(col.copy(alpha = 0.35f), Offset(x * cw - 1f, y * ch - 1f), Size(cw + 2f, ch + 2f))
                 drawRect(col, Offset(x * cw + 1f, y * ch + 1f), Size((cw - 2f).coerceAtLeast(1f), (ch - 2f).coerceAtLeast(1f)))
               }
             }
           }
-          // Glowing heads
-          drawCircle(Color.White, radius = cw * 0.55f, center = Offset((state.p1X + 0.5f) * cw, (state.p1Y + 0.5f) * ch))
-          drawCircle(Color.White, radius = cw * 0.55f, center = Offset((state.p2X + 0.5f) * cw, (state.p2Y + 0.5f) * ch))
+          // Glowing cycle heads
+          val h1 = Offset((state.p1X + 0.5f) * cw, (state.p1Y + 0.5f) * ch)
+          val h2 = Offset((state.p2X + 0.5f) * cw, (state.p2Y + 0.5f) * ch)
+          drawCircle(c1.copy(alpha = 0.45f), cw * 1.4f, h1)
+          drawCircle(Color.White, cw * 0.65f, h1)
+          drawCircle(c2.copy(alpha = 0.45f), cw * 1.4f, h2)
+          drawCircle(Color.White, cw * 0.65f, h2)
         }
       }
 

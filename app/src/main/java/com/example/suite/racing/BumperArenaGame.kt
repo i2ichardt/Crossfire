@@ -236,20 +236,17 @@ fun BumperArenaGameHost(onBackToPicker: () -> Unit) {
           val minDim = minOf(size.width, size.height)
           val cx = size.width * 0.5f; val cy = size.height * 0.5f
           val platPx = state.platformR * minDim * 1.15f
-          drawCircle(Brush.radialGradient(listOf(Color(0xFF334155), Color(0xFF0F172A)), Offset(cx, cy), platPx), platPx, Offset(cx, cy))
-          drawCircle(Color(0xFFFACC15), platPx, Offset(cx, cy), style = Stroke(8f))
-          drawCircle(Color(0xFFEF4444).copy(alpha = 0.35f), platPx * 0.9f, Offset(cx, cy), style = Stroke(2f))
-          // Cars mapped in platform space
+          drawCircle(Color.Black.copy(alpha = 0.45f), platPx + 14f, Offset(cx, cy + 8f))
+          drawCircle(Brush.radialGradient(listOf(Color(0xFF475569), Color(0xFF1E293B), Color(0xFF0F172A)), Offset(cx, cy), platPx), platPx, Offset(cx, cy))
+          drawCircle(Color(0xFFFACC15), platPx, Offset(cx, cy), style = Stroke(10f))
+          drawCircle(Color(0xFFEF4444).copy(alpha = 0.45f), platPx * 0.88f, Offset(cx, cy), style = Stroke(4f))
+          drawCircle(Color.White.copy(alpha = 0.16f), platPx * 0.35f, Offset(cx, cy), style = Stroke(3f))
           fun mapPt(x: Float, y: Float) = Offset(cx + (x - 0.5f) * minDim * 1.15f, cy + (y - 0.5f) * minDim * 1.15f)
           val carPx = state.carR * minDim * 1.15f
-          val p1p = mapPt(state.p1X, state.p1Y)
-          val p2p = mapPt(state.p2X, state.p2Y)
-          drawCircle(c1, carPx, p1p)
-          drawCircle(Color.White, carPx * 0.45f, p1p)
-          drawCircle(c1, carPx * 1.05f, p1p, style = Stroke(4f))
-          drawCircle(c2, carPx, p2p)
-          drawCircle(Color.White, carPx * 0.45f, p2p)
-          drawCircle(c2, carPx * 1.05f, p2p, style = Stroke(4f))
+          with(com.example.suite.SuiteArtKit) {
+            drawGlossyMallet(mapPt(state.p1X, state.p1Y), carPx, c1)
+            drawGlossyMallet(mapPt(state.p2X, state.p2Y), carPx, c2)
+          }
         }
       }
     }

@@ -243,38 +243,46 @@ fun SubmarineRunGameHost(onBackToPicker: () -> Unit) {
           @Suppress("UNUSED_EXPRESSION") tick
           val w = size.width
           val h = size.height
-          // Sky
-          drawRect(Color(0xFF0C4A6E), Offset.Zero, Size(w, h * 0.16f))
-          // Ocean gradient
+          // Bright daylight sky band
+          drawRect(Brush.verticalGradient(listOf(Color(0xFF0EA5E9), Color(0xFFBAE6FD))), Offset.Zero, Size(w, h * 0.16f))
+          // Deep ocean gradient
           drawRect(
-            Brush.verticalGradient(
-              listOf(Color(0xFF0284C7), Color(0xFF0369A1), Color(0xFF082F49), Color(0xFF020617)),
-              startY = h * 0.16f,
-              endY = h,
-            ),
+            Brush.verticalGradient(listOf(Color(0xFF0284C7), Color(0xFF0369A1), Color(0xFF082F49), Color(0xFF020617)), startY = h * 0.16f, endY = h),
             Offset(0f, h * 0.16f),
             Size(w, h * 0.84f),
           )
+          // Diagonal caustic rays
+          for (i in 0..2) {
+            val rx = w * (0.14f + i * 0.30f)
+            val ray = androidx.compose.ui.graphics.Path().apply {
+              moveTo(rx, h * 0.16f); lineTo(rx + w * 0.08f, h * 0.16f); lineTo(rx + w * 0.22f, h * 0.90f); lineTo(rx + w * 0.04f, h * 0.90f); close()
+            }
+            drawPath(ray, Color(0xFFBAE6FD).copy(alpha = 0.10f))
+          }
           // Patrol boats
           state.boats.forEach { b ->
-            drawRoundRect(Color(0xFF475569), Offset(b.x * w - 34f, h * 0.125f), Size(68f, h * 0.045f), CornerRadius(6f, 6f))
-            drawRect(Color(0xFFEF4444), Offset(b.x * w - 12f, h * 0.10f), Size(24f, h * 0.025f))
+            val bx = b.x * w
+            drawRoundRect(Color(0xFF334155), Offset(bx - 36f, h * 0.125f), Size(72f, h * 0.045f), CornerRadius(8f, 8f))
+            drawRoundRect(Color(0xFFEF4444), Offset(bx - 16f, h * 0.095f), Size(28f, h * 0.032f), CornerRadius(4f, 4f))
+            drawCircle(Color(0xFFBAE6FD), 4f, Offset(bx - 6f, h * 0.11f))
           }
-          // Mines
+          // Spiked Sea Mines
           state.mines.forEach { m ->
-            drawCircle(Color(0xFF1E293B), m.r * w, Offset(m.x * w, m.y * h))
-            drawCircle(Color(0xFFEF4444), m.r * w * 0.35f, Offset(m.x * w, m.y * h))
+            val mc = Offset(m.x * w, m.y * h); val mr = m.r * w
+            drawCircle(Color(0xFF0F172A), mr * 1.15f, mc)
+            drawCircle(Color(0xFF334155), mr, mc)
+            drawCircle(Color(0xFFEF4444), mr * 0.38f, mc)
           }
-          // Torpedoes
+          // Glowing Torpedoes
           state.torpedoes.forEach { t ->
-            drawRoundRect(c2, Offset(t.x * w - 12f, t.y * h - 4f), Size(24f, 8f), CornerRadius(4f, 4f))
+            val tx = t.x * w; val ty = t.y * h
+            drawRoundRect(c2.copy(alpha = 0.35f), Offset(tx - 18f, ty - 7f), Size(36f, 14f), CornerRadius(7f))
+            drawRoundRect(c2, Offset(tx - 12f, ty - 4f), Size(24f, 8f), CornerRadius(4f))
           }
-          // Submarine
-          val sx = w * 0.20f
-          val sy = h * state.subY
-          drawRoundRect(c2, Offset(sx - 34f, sy - 16f), Size(68f, 32f), CornerRadius(16f, 16f))
-          drawRect(c2, Offset(sx - 8f, sy - 28f), Size(18f, 14f))
-          drawCircle(c1, 7f, Offset(sx + 16f, sy))
+          // App Store Yellow Submarine (matches hub badge!)
+          with(com.example.suite.coop.CoopArtKit) {
+            drawYellowSub(Offset(w * 0.20f, h * state.subY), (w * 0.00125f).coerceIn(0.75f, 1.25f))
+          }
         }
       }
 

@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -239,48 +240,47 @@ fun DriftGpGameHost(onBackToPicker: () -> Unit) {
           val w = size.width
           val h = size.height
           val center = Offset(w / 2f, h / 2f)
+          drawRect(Brush.radialGradient(listOf(Color(0xFF15803D), Color(0xFF064E3B)), center, maxOf(w, h) * 0.8f))
+          // Red & white outer curb border
+          drawOval(Color(0xFFEF4444), Offset(w * (0.5f - 0.46f * 0.92f), h * (0.5f - 0.46f * 1.05f)), Size(w * 0.92f * 0.92f, h * 0.92f * 1.05f), style = Stroke(width = minOf(w, h) * 0.25f))
           // Asphalt oval
-          drawOval(
-            Color(0xFF1E293B),
-            topLeft = Offset(w * (0.5f - 0.44f * 0.92f), h * (0.5f - 0.44f * 1.05f)),
-            size = Size(w * 0.88f * 0.92f, h * 0.88f * 1.05f),
-            style = Stroke(width = minOf(w, h) * 0.22f),
-          )
+          drawOval(Color(0xFF334155), Offset(w * (0.5f - 0.44f * 0.92f), h * (0.5f - 0.44f * 1.05f)), Size(w * 0.88f * 0.92f, h * 0.88f * 1.05f), style = Stroke(width = minOf(w, h) * 0.22f))
+          // Inner curb
+          drawOval(Color(0xFFF8FAFC).copy(alpha = 0.7f), Offset(w * (0.5f - 0.24f * 0.92f), h * (0.5f - 0.24f * 1.05f)), Size(w * 0.48f * 0.92f, h * 0.48f * 1.05f), style = Stroke(width = 6f))
           // Racing line
-          drawOval(
-            Color.White.copy(alpha = 0.22f),
-            topLeft = Offset(w * (0.5f - 0.35f * 0.92f), h * (0.5f - 0.35f * 1.05f)),
-            size = Size(w * 0.70f * 0.92f, h * 0.70f * 1.05f),
-            style = Stroke(width = 3f),
-          )
-          // Start/finish line
-          drawLine(Color.White, Offset(center.x + w * 0.24f * 0.92f, center.y), Offset(center.x + w * 0.46f * 0.92f, center.y), 8f)
-          // Boost pads
-          state.boostAngles.forEach { a ->
-            val bx = w * (0.5f + cos(a) * 0.35f * 0.92f)
-            val by = h * (0.5f + sin(a) * 0.35f * 1.05f)
-            drawCircle(Color(0xFFFACC15).copy(alpha = 0.85f), 14f, Offset(bx, by))
+          drawOval(Color.White.copy(alpha = 0.24f), Offset(w * (0.5f - 0.35f * 0.92f), h * (0.5f - 0.35f * 1.05f)), Size(w * 0.70f * 0.92f, h * 0.70f * 1.05f), style = Stroke(width = 3f))
+          // Checkered Start/finish line
+          val sx0 = center.x + w * 0.24f * 0.92f
+          val sx1 = center.x + w * 0.46f * 0.92f
+          for (i in 0 until 8) {
+            val fx = sx0 + (sx1 - sx0) * (i / 8f)
+            val fw = (sx1 - sx0) / 8f
+            drawRect(if (i % 2 == 0) Color.White else Color(0xFF0F172A), Offset(fx, center.y - 7f), Size(fw, 7f))
+            drawRect(if (i % 2 == 0) Color(0xFF0F172A) else Color.White, Offset(fx, center.y), Size(fw, 7f))
+          }
+          // Glowing boost stars
+          with(com.example.suite.SuiteArtKit) {
+            state.boostAngles.forEach { a ->
+              val bx = w * (0.5f + cos(a) * 0.35f * 0.92f)
+              val by = h * (0.5f + sin(a) * 0.35f * 1.05f)
+              drawCircle(Color(0xFFFACC15).copy(alpha = 0.3f), 20f, Offset(bx, by))
+              drawArcadeStar(Offset(bx, by), 14f, Color(0xFFFEF08A))
+            }
           }
           // Skid marks
           state.skids.forEach { s ->
             drawCircle(Color.Black.copy(alpha = 0.45f), 4f, Offset(s.x * w, s.y * h))
           }
-          // Cars
-          fun drawCar(c: DriftCar, col: Color) {
-            val (px, py) = state.carPos(c)
-            val deg = Math.toDegrees(c.angle.toDouble()).toFloat() + 90f
-            rotate(deg, pivot = Offset(px * w, py * h)) {
-              drawRoundRect(
-                col,
-                Offset(px * w - 12f, py * h - 18f),
-                Size(24f, 36f),
-                androidx.compose.ui.geometry.CornerRadius(6f, 6f),
-              )
-              drawRect(Color(0xFF0F172A), Offset(px * w - 8f, py * h - 8f), Size(16f, 10f))
+          // Detailed Top-Down Race Cars
+          with(com.example.suite.SuiteArtKit) {
+            fun drawCar(c: DriftCar, col: Color) {
+              val (px, py) = state.carPos(c)
+              val deg = Math.toDegrees(c.angle.toDouble()).toFloat() + 90f
+              drawTopDownCar(Offset(px * w, py * h), 28f, 44f, col, deg)
             }
+            if (mode != SuiteMode.SOLO) drawCar(state.p2, c2)
+            drawCar(state.p1, c1)
           }
-          if (mode != SuiteMode.SOLO) drawCar(state.p2, c2)
-          drawCar(state.p1, c1)
         }
       }
 

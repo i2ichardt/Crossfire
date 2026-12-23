@@ -258,42 +258,50 @@ fun MissileCommandGameHost(onBackToPicker: () -> Unit) {
           @Suppress("UNUSED_EXPRESSION") tick
           val w = size.width
           val h = size.height
-          drawRect(Brush.verticalGradient(listOf(Color(0xFF040712), Color(0xFF14112E), Color(0xFF1E1B3A))))
+          drawRect(Brush.verticalGradient(listOf(Color(0xFF020617), Color(0xFF0F172A), Color(0xFF312E81), Color(0xFF1E1B4B))))
+          // Star field
+          for (i in 0 until 24) {
+            drawCircle(Color.White.copy(alpha = 0.28f + (i % 4) * 0.16f), 1.8f + (i % 3), Offset(((i * 79) % 97) / 97f * w, ((i * 53) % 72) / 100f * h))
+          }
           // Ground ridge
-          drawRect(Color(0xFF0F172A), Offset(0f, h * 0.91f), Size(w, h * 0.09f))
-          // Silos
-          drawCircle(c1, w * 0.032f, Offset(w * 0.07f, h * 0.91f))
-          drawCircle(c1, w * 0.032f, Offset(w * 0.93f, h * 0.91f))
-          // Cities
+          drawRect(Brush.verticalGradient(listOf(Color(0xFF1E293B), Color(0xFF0F172A))), Offset(0f, h * 0.91f), Size(w, h * 0.09f))
+          // Defense silos
+          with(com.example.suite.SuiteArtKit) {
+            drawGlossyOrb(Offset(w * 0.07f, h * 0.91f), w * 0.036f, c1)
+            drawGlossyOrb(Offset(w * 0.93f, h * 0.91f), w * 0.036f, c1)
+          }
+          // Cities with glowing windows
           state.cityX.forEachIndexed { idx, cx ->
+            val bx = cx * w
             if (state.cityAlive[idx]) {
-              drawRoundRect(
-                Color(0xFF34D399),
-                Offset(cx * w - 20f, h * 0.875f),
-                Size(40f, h * 0.04f),
-              )
-              drawRect(Color(0xFF6EE7B7), Offset(cx * w - 10f, h * 0.855f), Size(20f, h * 0.025f))
+              drawRect(Color(0xFF10B981), Offset(bx - 22f, h * 0.875f), Size(16f, h * 0.04f))
+              drawRect(Color(0xFF34D399), Offset(bx - 6f, h * 0.848f), Size(14f, h * 0.068f))
+              drawRect(Color(0xFF059669), Offset(bx + 8f, h * 0.868f), Size(14f, h * 0.048f))
+              drawRect(Color(0xFFFEF08A), Offset(bx - 2f, h * 0.858f), Size(6f, 6f))
+              drawRect(Color(0xFFFEF08A), Offset(bx - 16f, h * 0.885f), Size(5f, 5f))
             } else {
-              drawRect(Color(0xFF475569), Offset(cx * w - 16f, h * 0.902f), Size(32f, h * 0.014f))
+              drawRect(Color(0xFF475569), Offset(bx - 18f, h * 0.902f), Size(36f, h * 0.014f))
             }
           }
           // Enemy rockets
           state.enemies.forEach { e ->
-            drawLine(c2.copy(alpha = 0.7f), Offset(e.startX * w, 0f), Offset(e.x * w, e.y * h), 3.5f)
-            drawCircle(Color(0xFFFDE047), 6f, Offset(e.x * w, e.y * h))
+            drawLine(c2.copy(alpha = 0.3f), Offset(e.startX * w, 0f), Offset(e.x * w, e.y * h), 8f)
+            drawLine(c2.copy(alpha = 0.9f), Offset(e.startX * w, 0f), Offset(e.x * w, e.y * h), 3.5f)
+            drawCircle(Color(0xFFFDE047), 7f, Offset(e.x * w, e.y * h))
           }
           // Interceptors
           state.interceptors.forEach { m ->
             val col = if (m.isP1) c1 else Color(0xFFA855F7)
-            drawLine(col.copy(alpha = 0.8f), Offset(m.sx * w, m.sy * h), Offset(m.x * w, m.y * h), 3f)
-            drawCircle(Color.White, 5f, Offset(m.x * w, m.y * h))
-            drawCircle(col, 9f, Offset(m.tx * w, m.ty * h), style = Stroke(2f))
+            drawLine(col.copy(alpha = 0.85f), Offset(m.sx * w, m.sy * h), Offset(m.x * w, m.y * h), 3.5f)
+            drawCircle(Color.White, 5.5f, Offset(m.x * w, m.y * h))
+            drawCircle(col, 10f, Offset(m.tx * w, m.ty * h), style = Stroke(2.5f))
           }
-          // Blasts
+          // Radial fiery explosions
           state.blasts.forEach { b ->
             val col = if (b.isP1) Color(0xFF38BDF8) else Color(0xFFEF4444)
-            drawCircle(col.copy(alpha = 0.45f), b.r * w, Offset(b.x * w, b.y * h))
-            drawCircle(Color.White.copy(alpha = 0.85f), b.r * w * 0.65f, Offset(b.x * w, b.y * h))
+            val rad = (b.r * w).coerceAtLeast(1f)
+            val ctr = Offset(b.x * w, b.y * h)
+            drawCircle(Brush.radialGradient(listOf(Color.White, Color(0xFFFACC15).copy(alpha = 0.85f), col.copy(alpha = 0.55f), Color.Transparent), ctr, rad), rad, ctr)
           }
         }
       }

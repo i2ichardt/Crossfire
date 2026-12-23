@@ -193,7 +193,7 @@ class MainActivity : ComponentActivity() {
     HubPreferences.init(applicationContext)
     LeaderboardStore.init(applicationContext)
     com.example.suite.SuiteStatsStore.init(applicationContext)
-    com.example.suite.SuiteStatsStore.init(applicationContext)
+    com.example.suite.SuiteParkPrefs.init(applicationContext)
     setContent {
       var activeGame by rememberSaveable { mutableStateOf(ArcadeGame.PICKER) }
       var toastLeaderboardGameName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -918,7 +918,21 @@ class MainActivity : ComponentActivity() {
             ArcadeGame.TRAIN_BRIDGE,
             ArcadeGame.TANDEM_SUB,
             ArcadeGame.PARADE_BAND,
-            -> com.example.ui.hub.SuiteGameHost(activeGame) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.BLIND_MAZE_GUIDE,
+            ArcadeGame.SAFE_CRACKER,
+            ArcadeGame.BUBBLE_CARRIER,
+            ArcadeGame.METAL_DETECTOR,
+            ArcadeGame.BOOK_SQUIRM,
+            ArcadeGame.HEX_HEAT,
+            ArcadeGame.FLAG_FAKEOUT,
+            ArcadeGame.SPRINT_MASH,
+            ArcadeGame.CRITTER_COUNT,
+            ArcadeGame.FACE_MIRROR,
+            ArcadeGame.MICRO_BLITZ,
+            -> {
+              com.example.suite.SuiteParkPrefs.onLaunchQueueGame = { nextGame -> activeGame = nextGame }
+              com.example.ui.hub.SuiteGameHost(activeGame) { activeGame = ArcadeGame.PICKER }
+            }
           }
         }
           if (activeGame != ArcadeGame.PICKER) {

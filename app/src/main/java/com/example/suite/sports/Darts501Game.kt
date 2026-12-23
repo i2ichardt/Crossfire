@@ -228,9 +228,10 @@ fun Darts501GameHost(onBackToPicker: () -> Unit) {
         Canvas(Modifier.fillMaxSize().padding(16.dp)) {
           val rad = minOf(size.width, size.height) * 0.48f
           val center = Offset(size.width / 2f, size.height / 2f)
-          // Surround
+          // Beveled surround & shadow
+          drawCircle(Color.Black.copy(alpha = 0.45f), rad * 1.09f, center + Offset(0f, 8f))
           drawCircle(Color(0xFF0A0A0A), rad * 1.06f, center)
-          // 20 sectors
+          drawCircle(Color(0xFFD97706).copy(alpha = 0.65f), rad * 1.06f, center, style = Stroke(5f))
           for (i in 0 until 20) {
             val start = i * 18f - 99f
             drawArc(
@@ -239,7 +240,6 @@ fun Darts501GameHost(onBackToPicker: () -> Unit) {
               Offset(center.x - rad * 0.92f, center.y - rad * 0.92f),
               androidx.compose.ui.geometry.Size(rad * 1.84f, rad * 1.84f),
             )
-            // Double ring
             drawArc(
               if (i % 2 == 0) c1 else c2,
               start, 18f, false,
@@ -247,7 +247,6 @@ fun Darts501GameHost(onBackToPicker: () -> Unit) {
               androidx.compose.ui.geometry.Size(rad * 1.76f, rad * 1.76f),
               style = Stroke(rad * 0.11f),
             )
-            // Triple ring
             drawArc(
               if (i % 2 == 0) c1 else c2,
               start, 18f, false,
@@ -256,19 +255,26 @@ fun Darts501GameHost(onBackToPicker: () -> Unit) {
               style = Stroke(rad * 0.10f),
             )
           }
-          // Bullseye
+          // Wire rings
+          drawCircle(Color(0xFFE2E8F0).copy(alpha = 0.6f), rad * 0.92f, center, style = Stroke(2f))
+          drawCircle(Color(0xFFE2E8F0).copy(alpha = 0.6f), rad * 0.54f, center, style = Stroke(2f))
+          // Glossy Bullseye
           drawCircle(c2, rad * 0.22f, center)
           drawCircle(c1, rad * 0.11f, center)
-          // Thrown darts
+          drawCircle(Color.White.copy(alpha = 0.45f), rad * 0.04f, center - Offset(rad * 0.03f, rad * 0.03f))
+          // Thrown darts with bright flights
           pins.forEach { (px, py) ->
-            drawCircle(Color(0xFF38BDF8), 9f, Offset(center.x + px * rad * 2.1f, center.y + py * rad * 2.1f))
+            val p = Offset(center.x + px * rad * 2.1f, center.y + py * rad * 2.1f)
+            drawCircle(Color.Black.copy(alpha = 0.4f), 11f, p + Offset(3f, 4f))
+            drawCircle(Color(0xFF38BDF8), 9f, p)
+            drawCircle(Color.White, 3.5f, p)
           }
           // Moving reticle
           val rx = center.x + cos(phase * 1.4f) * 0.34f * rad * 2.1f
           val ry = center.y + sin(phase * 2.1f) * 0.34f * rad * 2.1f
-          drawCircle(Color(0xFFFACC15), 22f, Offset(rx, ry), style = Stroke(4f))
-          drawLine(Color(0xFFFACC15), Offset(rx - 28f, ry), Offset(rx + 28f, ry), 2.5f)
-          drawLine(Color(0xFFFACC15), Offset(rx, ry - 28f), Offset(rx, ry + 28f), 2.5f)
+          drawCircle(Color(0xFFFACC15), 24f, Offset(rx, ry), style = Stroke(4.5f))
+          drawLine(Color(0xFFFACC15), Offset(rx - 30f, ry), Offset(rx + 30f, ry), 2.5f)
+          drawLine(Color(0xFFFACC15), Offset(rx, ry - 30f), Offset(rx, ry + 30f), 2.5f)
         }
       }
 

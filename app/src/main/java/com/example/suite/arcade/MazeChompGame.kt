@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -256,22 +257,39 @@ fun MazeChompGameHost(onBackToPicker: () -> Unit) {
           val ch = size.height / state.rows
           for (r in 0 until state.rows) for (c in 0 until state.cols) {
             if (MAZE_TEMPLATE[r][c] == '#') {
-              drawRect(Color(0xFF1D4ED8), Offset(c * cw + 1f, r * ch + 1f), Size(cw - 2f, ch - 2f))
+              drawRoundRect(
+                Brush.verticalGradient(listOf(Color(0xFF3B82F6), Color(0xFF1E3A8A)), startY = r * ch, endY = (r + 1) * ch),
+                Offset(c * cw + 1.5f, r * ch + 1.5f),
+                Size((cw - 3f).coerceAtLeast(2f), (ch - 3f).coerceAtLeast(2f)),
+                androidx.compose.ui.geometry.CornerRadius(6f),
+              )
             } else {
               val p = state.pellets[r * state.cols + c]
-              if (p == 1) drawCircle(Color(0xFFFDE68A), 3.8f, Offset((c + 0.5f) * cw, (r + 0.5f) * ch))
-              if (p == 2) drawCircle(Color(0xFFFACC15), 8.5f, Offset((c + 0.5f) * cw, (r + 0.5f) * ch))
+              val center = Offset((c + 0.5f) * cw, (r + 0.5f) * ch)
+              if (p == 1) drawCircle(Color(0xFFFEF08A), 4.2f, center)
+              if (p == 2) {
+                drawCircle(Color(0xFFFACC15).copy(alpha = 0.32f), 13f, center)
+                drawCircle(Color(0xFFFEF08A), 8.5f, center)
+              }
             }
           }
-          // Chomper P1
-          drawCircle(c1, minOf(cw, ch) * 0.42f, Offset((state.px + 0.5f) * cw, (state.py + 0.5f) * ch))
+          // Glossy Chomper P1 / P2
+          val pr = minOf(cw, ch) * 0.44f
+          val p1c = Offset((state.px + 0.5f) * cw, (state.py + 0.5f) * ch)
+          drawArc(c1, 28f, 304f, true, p1c - Offset(pr, pr), Size(pr * 2f, pr * 2f))
+          drawCircle(Color(0xFF0F172A), pr * 0.18f, p1c + Offset(pr * 0.12f, -pr * 0.42f))
           if (state.isCoop) {
-            drawCircle(c2, minOf(cw, ch) * 0.42f, Offset((state.p2x + 0.5f) * cw, (state.p2y + 0.5f) * ch))
+            val p2c = Offset((state.p2x + 0.5f) * cw, (state.p2y + 0.5f) * ch)
+            drawArc(c2, 28f, 304f, true, p2c - Offset(pr, pr), Size(pr * 2f, pr * 2f))
+            drawCircle(Color(0xFF0F172A), pr * 0.18f, p2c + Offset(pr * 0.12f, -pr * 0.42f))
           }
-          // Ghosts
-          for (g in state.ghosts) {
-            val col = if (state.powerTimer > 0f) Color(0xFF38BDF8) else g.color
-            drawCircle(col, minOf(cw, ch) * 0.40f, Offset((g.x + 0.5f) * cw, (g.y + 0.5f) * ch))
+          // Cute ghosts
+          with(com.example.suite.coop.CoopArtKit) {
+            val gs = (minOf(cw, ch) / 68f).coerceIn(0.32f, 0.72f)
+            for (g in state.ghosts) {
+              val col = if (state.powerTimer > 0f) Color(0xFF38BDF8) else g.color
+              drawCuteGhost(Offset((g.x + 0.5f) * cw, (g.y + 0.5f) * ch), gs, col)
+            }
           }
         }
       }

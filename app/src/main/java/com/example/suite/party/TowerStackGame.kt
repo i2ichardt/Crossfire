@@ -213,19 +213,65 @@ fun TowerStackGameHost(onBackToPicker: () -> Unit) {
         Canvas(Modifier.fillMaxSize()) {
           @Suppress("UNUSED_EXPRESSION") tick
           val w = size.width; val h = size.height
+          // Twilight sky gradient + faint stars
+          drawRect(
+            Brush.verticalGradient(listOf(Color(0xFF0B102E), Color(0xFF1E1B4B), Color(0xFF312E81))),
+            Offset.Zero,
+            size,
+          )
+          for (i in 0 until 18) {
+            val sx = ((i * 97 + 31) % 100) / 100f * w
+            val sy = ((i * 53 + 17) % 62) / 100f * h
+            drawCircle(Color.White.copy(alpha = 0.25f + (i % 3) * 0.16f), 2f + (i % 2) * 1.5f, Offset(sx, sy))
+          }
+          // Subtle city skyline silhouette at bottom
+          val bldgCols = listOf(0.04f to 0.18f, 0.16f to 0.28f, 0.72f to 0.24f, 0.85f to 0.32f)
+          bldgCols.forEach { (bx, bh) ->
+            drawRect(Color(0xFF090D24).copy(alpha = 0.65f), Offset(w * bx, h * (1f - bh)), Size(w * 0.11f, h * bh))
+          }
           val slabH = 38f
           val visible = state.slabs.takeLast(14)
-          val baseY = h - 42f
+          val baseY = h - 46f
+          // Soft drop pedestal
+          drawRoundRect(Color(0xFF0F172A), Offset(w * 0.12f, baseY + slabH - 4f), Size(w * 0.76f, 20f), CornerRadius(8f))
+          // Subtle vertical alignment guide under active mover
+          val top = state.slabs.last()
+          drawRect(
+            Color.White.copy(alpha = 0.08f),
+            Offset(top.left * w, 0f),
+            Size((top.right - top.left) * w, baseY),
+          )
           visible.forEachIndexed { idx, s ->
             val y = baseY - idx * slabH
-            drawRoundRect(s.color, Offset(s.left * w, y), Size((s.right - s.left) * w, slabH - 4f), CornerRadius(6f, 6f))
-            drawRoundRect(Color.White.copy(alpha = 0.25f), Offset(s.left * w + 4f, y + 3f), Size(((s.right - s.left) * w - 8f).coerceAtLeast(2f), 6f), CornerRadius(3f, 3f))
+            val rectW = (s.right - s.left) * w
+            // Drop shadow
+            drawRoundRect(Color.Black.copy(alpha = 0.32f), Offset(s.left * w + 3f, y + 5f), Size(rectW, slabH - 4f), CornerRadius(8f, 8f))
+            // Glossy gradient body
+            drawRoundRect(
+              Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.32f), s.color, s.color.copy(alpha = 0.82f)), startY = y, endY = y + slabH),
+              Offset(s.left * w, y),
+              Size(rectW, slabH - 4f),
+              CornerRadius(8f, 8f),
+            )
+            // Specular top bevel
+            drawRoundRect(Color.White.copy(alpha = 0.42f), Offset(s.left * w + 5f, y + 3f), Size((rectW - 10f).coerceAtLeast(2f), 7f), CornerRadius(4f, 4f))
+            // Crisp bottom rim
+            drawRoundRect(Color.Black.copy(alpha = 0.24f), Offset(s.left * w + 2f, y + slabH - 9f), Size((rectW - 4f).coerceAtLeast(2f), 4f), CornerRadius(2f, 2f))
           }
-          // Active sliding block
-          val moveY = baseY - visible.size * slabH - 12f
+          // Active sliding block with neon glow + crane hook line
+          val moveY = baseY - visible.size * slabH - 14f
           val mCol = STACK_COLORS[state.slabs.size % STACK_COLORS.size]
-          drawRoundRect(mCol, Offset(state.moverLeft * w, moveY), Size(state.moverWidth * w, slabH - 4f), CornerRadius(6f, 6f))
-          drawRoundRect(Color.White.copy(alpha = 0.55f), Offset(state.moverLeft * w + 4f, moveY + 3f), Size((state.moverWidth * w - 8f).coerceAtLeast(2f), 6f), CornerRadius(3f, 3f))
+          val mw = state.moverWidth * w
+          val mx = state.moverLeft * w
+          drawLine(Color.White.copy(alpha = 0.32f), Offset(mx + mw / 2f, 0f), Offset(mx + mw / 2f, moveY), 3f)
+          drawRoundRect(mCol.copy(alpha = 0.30f), Offset(mx - 6f, moveY - 4f), Size(mw + 12f, slabH + 4f), CornerRadius(12f, 12f))
+          drawRoundRect(
+            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.48f), mCol, mCol.copy(alpha = 0.9f)), startY = moveY, endY = moveY + slabH),
+            Offset(mx, moveY),
+            Size(mw, slabH - 4f),
+            CornerRadius(8f, 8f),
+          )
+          drawRoundRect(Color.White.copy(alpha = 0.68f), Offset(mx + 5f, moveY + 3f), Size((mw - 10f).coerceAtLeast(2f), 7f), CornerRadius(4f, 4f))
         }
         Text(
           text = "TAP TO DROP",

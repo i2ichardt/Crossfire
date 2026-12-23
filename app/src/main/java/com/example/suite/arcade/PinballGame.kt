@@ -34,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -258,25 +259,33 @@ fun PinballGameHost(onBackToPicker: () -> Unit) {
         Canvas(Modifier.fillMaxSize()) {
           @Suppress("UNUSED_EXPRESSION") tick
           val w = size.width; val h = size.height
-          // Side lane guide rails
-          drawLine(Color(0xFF94A3B8).copy(alpha = 0.5f), Offset(w * 0.04f, h * 0.76f), Offset(w * 0.24f, h * 0.855f), 8f, cap = StrokeCap.Round)
-          drawLine(Color(0xFF94A3B8).copy(alpha = 0.5f), Offset(w * 0.96f, h * 0.76f), Offset(w * 0.76f, h * 0.855f), 8f, cap = StrokeCap.Round)
-          // Bumpers
-          for (bm in state.bumpers) {
-            val col = androidx.compose.ui.graphics.lerp(bm.color, Color.White, bm.flash * 0.7f)
-            drawCircle(col.copy(alpha = 0.30f + bm.flash * 0.3f), bm.r * w * 1.32f, Offset(bm.x * w, bm.y * h))
-            drawCircle(col, bm.r * w, Offset(bm.x * w, bm.y * h))
-            drawCircle(Color.White.copy(alpha = 0.65f), bm.r * w * 0.45f, Offset(bm.x * w, bm.y * h))
+          // Decorative playfield star-lane arcs
+          drawCircle(c1.copy(alpha = 0.08f), w * 0.42f, Offset(w * 0.5f, h * 0.34f))
+          drawCircle(c2.copy(alpha = 0.14f), w * 0.34f, Offset(w * 0.5f, h * 0.34f), style = Stroke(3f))
+          drawLine(Color(0xFF94A3B8).copy(alpha = 0.7f), Offset(w * 0.04f, h * 0.76f), Offset(w * 0.24f, h * 0.855f), 12f, cap = StrokeCap.Round)
+          drawLine(Color.White.copy(alpha = 0.55f), Offset(w * 0.04f, h * 0.76f), Offset(w * 0.24f, h * 0.855f), 4f, cap = StrokeCap.Round)
+          drawLine(Color(0xFF94A3B8).copy(alpha = 0.7f), Offset(w * 0.96f, h * 0.76f), Offset(w * 0.76f, h * 0.855f), 12f, cap = StrokeCap.Round)
+          drawLine(Color.White.copy(alpha = 0.55f), Offset(w * 0.96f, h * 0.76f), Offset(w * 0.76f, h * 0.855f), 4f, cap = StrokeCap.Round)
+          with(com.example.suite.SuiteArtKit) {
+            for (bm in state.bumpers) {
+              drawChromeBumper(Offset(bm.x * w, bm.y * h), bm.r * w, bm.color, bm.flash > 0.2f)
+            }
           }
-          // Flippers
+          // Beveled flippers
+          val lStart = Offset(0.24f * w, 0.855f * h)
           val lEnd = Offset((0.24f + cos(state.leftAngle) * 0.22f) * w, (0.855f + sin(state.leftAngle) * 0.22f) * h)
-          drawLine(c1, Offset(0.24f * w, 0.855f * h), lEnd, strokeWidth = 24f, cap = StrokeCap.Round)
+          drawLine(Color.Black.copy(alpha = 0.4f), lStart + Offset(0f, 5f), lEnd + Offset(0f, 5f), 26f, cap = StrokeCap.Round)
+          drawLine(c1, lStart, lEnd, 24f, cap = StrokeCap.Round)
+          drawLine(Color.White.copy(alpha = 0.65f), lStart, lEnd, 7f, cap = StrokeCap.Round)
+          val rStart = Offset(0.76f * w, 0.855f * h)
           val rEnd = Offset((0.76f - cos(state.rightAngle) * 0.22f) * w, (0.855f + sin(state.rightAngle) * 0.22f) * h)
-          drawLine(c2, Offset(0.76f * w, 0.855f * h), rEnd, strokeWidth = 24f, cap = StrokeCap.Round)
+          drawLine(Color.Black.copy(alpha = 0.4f), rStart + Offset(0f, 5f), rEnd + Offset(0f, 5f), 26f, cap = StrokeCap.Round)
+          drawLine(c2, rStart, rEnd, 24f, cap = StrokeCap.Round)
+          drawLine(Color.White.copy(alpha = 0.65f), rStart, rEnd, 7f, cap = StrokeCap.Round)
           // Chrome Pinball
-          drawCircle(Color.White.copy(alpha = 0.3f), 19f, Offset(state.bx * w, state.by * h))
-          drawCircle(Color(0xFFE2E8F0), 13f, Offset(state.bx * w, state.by * h))
-          drawCircle(Color.White, 5f, Offset(state.bx * w - 4f, state.by * h - 4f))
+          with(com.example.suite.SuiteArtKit) {
+            drawGlossyOrb(Offset(state.bx * w, state.by * h), 14f, Color(0xFFCBD5E1), Color.White)
+          }
         }
       }
 

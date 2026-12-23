@@ -130,6 +130,17 @@ object HubCatalog {
     ArcadeGame.TRAIN_BRIDGE to HubEntry("RUNAWAY BRIDGE", HubCategory.COOP, "A toy park train is chugging toward a gap! Snap the matching BLUE or RED rail beam in place just in time."),
     ArcadeGame.TANDEM_SUB to HubEntry("TANDEM SUB", HubCategory.COOP, "Kid 1 steers the yellow submarine's height while Kid 2 fires the grabber claw to collect sunken ocean treasures!"),
     ArcadeGame.PARADE_BAND to HubEntry("PARADE BAND", HubCategory.COOP, "Tap drums and cymbals together right on the beat line to keep the park marching band crowd cheering!"),
+    ArcadeGame.BLIND_MAZE_GUIDE to HubEntry("BLIND MAZE GUIDE", HubCategory.COOP, "No-peek accelerometer maze! One kid tilts blind while the Spotter shouts or sends haptic buzz cues past mud traps."),
+    ArcadeGame.SAFE_CRACKER to HubEntry("HAPTIC SAFE", HubCategory.COOP, "Eyes-closed vault cracking! Tilt to spin the brass dial, feel detent clicks & hold still on the sweet-spot buzz."),
+    ArcadeGame.BUBBLE_CARRIER to HubEntry("LEVEL TRAY", HubCategory.COOP, "No-look steady hands! Balance fizzy park drinks flat using edge-warning vibrations as queue breezes push them."),
+    ArcadeGame.METAL_DETECTOR to HubEntry("TREASURE BUZZ", HubCategory.COOP, "Blind metal detector hunt! Sweep the beach by tilting until Geiger-counter buzzes go wild, then dig gold!"),
+    ArcadeGame.BOOK_SQUIRM to HubEntry("PAGE SQUIRM", HubCategory.PARTY, "Giant storybook pages slam down! Dash into the open cutout slot before you get squished in Solo or 2P!"),
+    ArcadeGame.HEX_HEAT to HubEntry("HEX HEAT", HubCategory.PARTY, "Lava floor color callout! Race to hop onto the called glowing hexagon before the other tiles drop!"),
+    ArcadeGame.FLAG_FAKEOUT to HubEntry("FLAG FAKEOUT", HubCategory.PARTY, "Watch the sneaky captain raise RED or BLUE flags with double fake-outs — tap the final flag first!"),
+    ArcadeGame.SPRINT_MASH to HubEntry("SPRINT MASH", HubCategory.PARTY, "100m photo-finish track duel! Alternate LEFT and RIGHT cleats in rhythm to rocket past your rival!"),
+    ArcadeGame.CRITTER_COUNT to HubEntry("CRITTER COUNT", HubCategory.PARTY, "Ducks, ghosts & balloons zoom across the stage — count ONLY the called critter without blinking!"),
+    ArcadeGame.FACE_MIRROR to HubEntry("SILLY FACE MATCH", HubCategory.PARTY, "Flip hats, eyes, and goofy mouths to mirror the target mascot face before the clock hits zero!"),
+    ArcadeGame.MICRO_BLITZ to HubEntry("5-SEC BLITZ", HubCategory.PARTY, "Rapid-fire microgame gauntlet! Beat 8 silly 4-second dares (including tilt!) with shrinking bomb fuses & SPEED UP waves!"),
     )
 
   fun titleOf(game: ArcadeGame): String = entries[game]?.title ?: game.name.replace('_', ' ')

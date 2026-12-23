@@ -266,24 +266,26 @@ fun AirHockeyGameHost(onBackToPicker: () -> Unit) {
         Canvas(Modifier.fillMaxSize()) {
           @Suppress("UNUSED_EXPRESSION") tick
           val w = size.width; val h = size.height
-          // Center red line & faceoff ring
-          drawLine(Color(0xFFEF4444).copy(alpha = 0.5f), Offset(0f, h * 0.5f), Offset(w, h * 0.5f), 4f)
-          drawCircle(c1.copy(alpha = 0.35f), w * 0.16f, Offset(w * 0.5f, h * 0.5f), style = Stroke(4f))
+          // Illuminated air-hockey rink surface
+          drawRect(Brush.verticalGradient(listOf(Color(0xFF0A192F), Color(0xFF0F2942), Color(0xFF0A192F))))
+          // Subtle airflow dots
+          for (gx in 1..6) for (gy in 1..10) {
+            drawCircle(Color(0xFFBAE6FD).copy(alpha = 0.08f), 2.5f, Offset(w * gx / 7f, h * gy / 11f))
+          }
+          // Rink crease markings & center faceoff circle
+          drawLine(Color(0xFFEF4444).copy(alpha = 0.65f), Offset(0f, h * 0.5f), Offset(w, h * 0.5f), 5f)
+          drawCircle(Color(0xFF38BDF8).copy(alpha = 0.42f), w * 0.17f, Offset(w * 0.5f, h * 0.5f), style = Stroke(5f))
+          drawCircle(Color(0xFFEF4444).copy(alpha = 0.5f), 8f, Offset(w * 0.5f, h * 0.5f))
+          drawArc(c2.copy(alpha = 0.45f), 0f, 180f, false, Offset(w * 0.25f, -w * 0.18f), Size(w * 0.50f, w * 0.36f), style = Stroke(5f))
+          drawArc(c1.copy(alpha = 0.45f), 180f, 180f, false, Offset(w * 0.25f, h - w * 0.18f), Size(w * 0.50f, w * 0.36f), style = Stroke(5f))
           // Goals
-          drawRect(c2.copy(alpha = 0.35f), Offset(w * 0.31f, 0f), Size(w * 0.38f, 12f))
-          drawRect(c1.copy(alpha = 0.35f), Offset(w * 0.31f, h - 12f), Size(w * 0.38f, 12f))
-          // Mallet P2
-          drawCircle(c2.copy(alpha = 0.3f), state.mRad * w * 1.25f, Offset(state.p2X * w, state.p2Y * h))
-          drawCircle(c2, state.mRad * w, Offset(state.p2X * w, state.p2Y * h))
-          drawCircle(Color.White.copy(alpha = 0.85f), state.mRad * w * 0.42f, Offset(state.p2X * w, state.p2Y * h))
-          // Mallet P1
-          drawCircle(c1.copy(alpha = 0.3f), state.mRad * w * 1.25f, Offset(state.p1X * w, state.p1Y * h))
-          drawCircle(c1, state.mRad * w, Offset(state.p1X * w, state.p1Y * h))
-          drawCircle(Color.White.copy(alpha = 0.85f), state.mRad * w * 0.42f, Offset(state.p1X * w, state.p1Y * h))
-          // Puck
-          drawCircle(Color(0xFFFACC15).copy(alpha = 0.38f), state.pRad * w * 1.35f, Offset(state.puckX * w, state.puckY * h))
-          drawCircle(Color(0xFFFACC15), state.pRad * w, Offset(state.puckX * w, state.puckY * h))
-          drawCircle(Color.White, state.pRad * w * 0.55f, Offset(state.puckX * w, state.puckY * h))
+          drawRoundRect(c2.copy(alpha = 0.55f), Offset(w * 0.31f, 0f), Size(w * 0.38f, 14f), androidx.compose.ui.geometry.CornerRadius(6f))
+          drawRoundRect(c1.copy(alpha = 0.55f), Offset(w * 0.31f, h - 14f), Size(w * 0.38f, 14f), androidx.compose.ui.geometry.CornerRadius(6f))
+          with(com.example.suite.SuiteArtKit) {
+            drawGlossyMallet(Offset(state.p2X * w, state.p2Y * h), state.mRad * w, c2)
+            drawGlossyMallet(Offset(state.p1X * w, state.p1Y * h), state.mRad * w, c1)
+            drawGlossyOrb(Offset(state.puckX * w, state.puckY * h), state.pRad * w, Color(0xFFFACC15), Color.White)
+          }
         }
       }
     }

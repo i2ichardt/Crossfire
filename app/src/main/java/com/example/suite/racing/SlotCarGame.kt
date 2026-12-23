@@ -211,27 +211,32 @@ fun SlotCarGameHost(onBackToPicker: () -> Unit) {
               }
               close()
             }
+          drawPath(trackPath, Color(0xFFEF4444).copy(alpha = 0.6f), style = Stroke(width = 86f))
           drawPath(trackPath, Color(0xFF1E293B), style = Stroke(width = 76f))
-          drawPath(trackPath, Color(0xFF475569), style = Stroke(width = 2f))
+          drawPath(trackPath, Color(0xFFFACC15).copy(alpha = 0.5f), style = Stroke(width = 3f))
           // Danger hairpin highlights
           for (i in 0 until 90) {
             val t = i / 90f
             val pt = trackPoint(t, w, h, 0f)
             if (p1.maxSafeSpeed(t) < 0.28f) {
-              drawCircle(Color(0xFFEF4444).copy(alpha = 0.22f), 10f, pt)
+              drawCircle(Color(0xFFEF4444).copy(alpha = 0.26f), 14f, pt)
             }
           }
-          // Start/Finish Line
+          // Start/Finish checkered bar
           val sL = trackPoint(0f, w, h, -36f)
           val sR = trackPoint(0f, w, h, 36f)
-          drawLine(Color.White, sL, sR, strokeWidth = 6f, cap = StrokeCap.Round)
-          // Cars
+          drawLine(Color.White, sL, sR, strokeWidth = 9f, cap = StrokeCap.Round)
+          // Glossy Slot Cars
           val p1Pt = trackPoint(p1.t, w, h, p1.laneOffset)
+          val p1Next = trackPoint((p1.t + 0.01f) % 1f, w, h, p1.laneOffset)
+          val p1Deg = Math.toDegrees(kotlin.math.atan2((p1Next.y - p1Pt.y).toDouble(), (p1Next.x - p1Pt.x).toDouble())).toFloat() + 90f
           val p2Pt = trackPoint(p2.t, w, h, p2.laneOffset)
-          drawCircle(if (p1.spinTimer > 0f) Color(0xFFEF4444) else c1, 16f, p1Pt)
-          drawCircle(Color.White, 7f, p1Pt)
-          drawCircle(if (p2.spinTimer > 0f) Color(0xFFEF4444) else c2, 16f, p2Pt)
-          drawCircle(Color.White, 7f, p2Pt)
+          val p2Next = trackPoint((p2.t + 0.01f) % 1f, w, h, p2.laneOffset)
+          val p2Deg = Math.toDegrees(kotlin.math.atan2((p2Next.y - p2Pt.y).toDouble(), (p2Next.x - p2Pt.x).toDouble())).toFloat() + 90f
+          with(com.example.suite.SuiteArtKit) {
+            drawTopDownCar(p1Pt, 24f, 36f, if (p1.spinTimer > 0f) Color(0xFFEF4444) else c1, p1Deg)
+            drawTopDownCar(p2Pt, 24f, 36f, if (p2.spinTimer > 0f) Color(0xFFEF4444) else c2, p2Deg)
+          }
         }
       }
 

@@ -359,49 +359,48 @@ fun SnakeArenaGameHost(onBackToPicker: () -> Unit) {
           @Suppress("UNUSED_EXPRESSION") tick
           val cw = size.width / SNAKE_COLS
           val ch = size.height / SNAKE_ROWS
-          for (x in 0..SNAKE_COLS) {
-            drawLine(Color(0xFF0F291E), Offset(x * cw, 0f), Offset(x * cw, size.height), 1f)
-          }
-          for (y in 0..SNAKE_ROWS) {
-            drawLine(Color(0xFF0F291E), Offset(0f, y * ch), Offset(size.width, y * ch), 1f)
+          for (y in 0 until SNAKE_ROWS) for (x in 0 until SNAKE_COLS) {
+            drawRect(
+              if ((x + y) % 2 == 0) Color(0xFF064E3B) else Color(0xFF065F46),
+              Offset(x * cw, y * ch),
+              Size(cw + 1f, ch + 1f),
+            )
           }
           // Portals
           listOf(state.portalA, state.portalB).forEach { p ->
             val center = Offset((p.x + 0.5f) * cw, (p.y + 0.5f) * ch)
-            drawCircle(Color(0xFFA855F7).copy(alpha = 0.35f), cw * 0.65f, center)
-            drawCircle(Color(0xFFD8B4FE), cw * 0.45f, center, style = Stroke(3f))
+            drawCircle(Color(0xFFA855F7).copy(alpha = 0.42f), cw * 0.72f, center)
+            drawCircle(Color(0xFFE9D5FF), cw * 0.46f, center, style = Stroke(3.5f))
+            drawCircle(Color.White, cw * 0.16f, center)
           }
-          // Apple
-          drawCircle(
-            Color(0xFFEF4444),
-            minOf(cw, ch) * 0.38f,
-            Offset((state.apple.x + 0.5f) * cw, (state.apple.y + 0.5f) * ch),
-          )
-          // Gold apple
+          // Shiny red apple with leaf
+          val ac = Offset((state.apple.x + 0.5f) * cw, (state.apple.y + 0.5f) * ch)
+          val ar = minOf(cw, ch) * 0.42f
+          with(com.example.suite.SuiteArtKit) { drawGlossyOrb(ac, ar, Color(0xFFEF4444)) }
+          drawOval(Color(0xFF4ADE80), Offset(ac.x, ac.y - ar * 1.15f), Size(ar * 0.6f, ar * 0.35f))
+          // Gold star apple
           state.goldApple?.let { g ->
             val center = Offset((g.x + 0.5f) * cw, (g.y + 0.5f) * ch)
-            drawCircle(Color(0xFFFACC15).copy(alpha = 0.35f), minOf(cw, ch) * 0.62f, center)
-            drawCircle(Color(0xFFFDE047), minOf(cw, ch) * 0.40f, center)
+            drawCircle(Color(0xFFFACC15).copy(alpha = 0.38f), minOf(cw, ch) * 0.68f, center)
+            with(com.example.suite.SuiteArtKit) { drawArcadeStar(center, minOf(cw, ch) * 0.48f, Color(0xFFFEF08A)) }
           }
           // P1 Snake
           state.p1.forEachIndexed { i, pt ->
-            val col = if (i == 0) Color(0xFF86EFAC) else c1.copy(alpha = (1f - i * 0.015f).coerceAtLeast(0.55f))
-            drawRoundRect(
-              col,
-              Offset(pt.x * cw + 2f, pt.y * ch + 2f),
-              Size((cw - 4f).coerceAtLeast(2f), (ch - 4f).coerceAtLeast(2f)),
-              CornerRadius(6f, 6f),
-            )
+            val col = if (i == 0) Color(0xFF86EFAC) else c1.copy(alpha = (1f - i * 0.015f).coerceAtLeast(0.6f))
+            drawRoundRect(col, Offset(pt.x * cw + 1.5f, pt.y * ch + 1.5f), Size((cw - 3f).coerceAtLeast(2f), (ch - 3f).coerceAtLeast(2f)), CornerRadius(7f, 7f))
+            if (i == 0) {
+              drawCircle(Color(0xFF0F172A), 3f, Offset((pt.x + 0.32f) * cw, (pt.y + 0.36f) * ch))
+              drawCircle(Color(0xFF0F172A), 3f, Offset((pt.x + 0.68f) * cw, (pt.y + 0.36f) * ch))
+            }
           }
           // P2 Snake
           state.p2.forEachIndexed { i, pt ->
-            val col = if (i == 0) Color(0xFFFDBA74) else c2.copy(alpha = (1f - i * 0.015f).coerceAtLeast(0.55f))
-            drawRoundRect(
-              col,
-              Offset(pt.x * cw + 2f, pt.y * ch + 2f),
-              Size((cw - 4f).coerceAtLeast(2f), (ch - 4f).coerceAtLeast(2f)),
-              CornerRadius(6f, 6f),
-            )
+            val col = if (i == 0) Color(0xFFFDBA74) else c2.copy(alpha = (1f - i * 0.015f).coerceAtLeast(0.6f))
+            drawRoundRect(col, Offset(pt.x * cw + 1.5f, pt.y * ch + 1.5f), Size((cw - 3f).coerceAtLeast(2f), (ch - 3f).coerceAtLeast(2f)), CornerRadius(7f, 7f))
+            if (i == 0) {
+              drawCircle(Color(0xFF0F172A), 3f, Offset((pt.x + 0.32f) * cw, (pt.y + 0.36f) * ch))
+              drawCircle(Color(0xFF0F172A), 3f, Offset((pt.x + 0.68f) * cw, (pt.y + 0.36f) * ch))
+            }
           }
         }
       }

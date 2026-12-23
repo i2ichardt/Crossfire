@@ -116,6 +116,17 @@ private fun suiteBadgeBg(game: ArcadeGame, accent: Color, secondary: Color): Bru
     ArcadeGame.TRAIN_BRIDGE -> Brush.verticalGradient(listOf(Color(0xFF0284C7), Color(0xFF7DD3FC), Color(0xFF78350F)))
     ArcadeGame.TANDEM_SUB -> Brush.verticalGradient(listOf(Color(0xFF0EA5E9), Color(0xFF0369A1), Color(0xFF082F49)))
     ArcadeGame.PARADE_BAND -> Brush.verticalGradient(listOf(Color(0xFF1E1B4B), Color(0xFF6B21A8), Color(0xFF170B29)))
+    ArcadeGame.BLIND_MAZE_GUIDE -> Brush.verticalGradient(listOf(Color(0xFF15803D), Color(0xFF16A34A), Color(0xFF052E16)))
+    ArcadeGame.SAFE_CRACKER -> Brush.verticalGradient(listOf(Color(0xFF334155), Color(0xFF1E293B), Color(0xFF0F172A)))
+    ArcadeGame.BUBBLE_CARRIER -> Brush.verticalGradient(listOf(Color(0xFF0284C7), Color(0xFF1D4ED8), Color(0xFF0C4A6E)))
+    ArcadeGame.METAL_DETECTOR -> Brush.verticalGradient(listOf(Color(0xFFFDE68A), Color(0xFFF59E0B), Color(0xFFB45309)))
+    ArcadeGame.BOOK_SQUIRM -> Brush.verticalGradient(listOf(Color(0xFF4C1D95), Color(0xFF78350F), Color(0xFF1F1638)))
+    ArcadeGame.HEX_HEAT -> Brush.verticalGradient(listOf(Color(0xFFEA580C), Color(0xFF991B1B), Color(0xFF450A0A)))
+    ArcadeGame.FLAG_FAKEOUT -> Brush.verticalGradient(listOf(Color(0xFF0EA5E9), Color(0xFF38BDF8), Color(0xFF15803D)))
+    ArcadeGame.SPRINT_MASH -> Brush.verticalGradient(listOf(Color(0xFFB91C1C), Color(0xFF991B1B), Color(0xFF450A0A)))
+    ArcadeGame.CRITTER_COUNT -> Brush.verticalGradient(listOf(Color(0xFF38BDF8), Color(0xFF7DD3FC), Color(0xFF4ADE80)))
+    ArcadeGame.FACE_MIRROR -> Brush.verticalGradient(listOf(Color(0xFF6B21A8), Color(0xFF3B0764)))
+    ArcadeGame.MICRO_BLITZ -> Brush.verticalGradient(listOf(Color(0xFF881337), Color(0xFF1E1B4B)))
     ArcadeGame.BILLIARDS, ArcadeGame.REVERSI, ArcadeGame.BLACKJACK ->
       Brush.verticalGradient(listOf(Color(0xFF047857), Color(0xFF065F46), Color(0xFF064E3B)))
     ArcadeGame.MANCALA -> Brush.verticalGradient(listOf(Color(0xFFB45309), Color(0xFF78350F), Color(0xFF451A03)))
@@ -455,6 +466,78 @@ private fun DrawScope.drawSuiteBadgeArt(game: ArcadeGame, accent: Color, seconda
       drawCircle(accent, 18f * s, Offset(w * 0.5f, h * 0.50f))
       drawCircle(Color.White, 8f * s, Offset(w * 0.5f, h * 0.50f))
       drawLine(secondary, Offset(w * 0.24f, h * 0.50f), Offset(w * 0.76f, h * 0.50f), 4f * s)
+    }
+    ArcadeGame.BLIND_MAZE_GUIDE -> {
+      drawRoundRect(Color(0xFF92400E), Offset(w * 0.12f, h * 0.34f), Size(w * 0.56f, 14f * s), CornerRadius(6f * s))
+      drawRoundRect(Color(0xFF92400E), Offset(w * 0.32f, h * 0.62f), Size(w * 0.56f, 14f * s), CornerRadius(6f * s))
+      drawCircle(Color(0xFFFACC15), 14f * s, Offset(w * 0.78f, h * 0.22f))
+      drawCircle(Color(0xFFBAE6FD), 16f * s, Offset(w * 0.24f, h * 0.78f))
+      drawCircle(Color.White, 6f * s, Offset(w * 0.20f, h * 0.74f))
+    }
+    ArcadeGame.SAFE_CRACKER -> {
+      drawCircle(Color(0xFFF59E0B), w * 0.36f, Offset(w * 0.5f, h * 0.5f))
+      drawCircle(Color(0xFF451A03), w * 0.36f, Offset(w * 0.5f, h * 0.5f), style = Stroke(5f * s))
+      drawCircle(Color(0xFFCBD5E1), w * 0.16f, Offset(w * 0.5f, h * 0.5f))
+      drawLine(Color(0xFFEF4444), Offset(w * 0.5f, h * 0.5f), Offset(w * 0.5f, h * 0.18f), 7f * s, StrokeCap.Round)
+    }
+    ArcadeGame.BUBBLE_CARRIER -> {
+      drawCircle(Color(0xFF7DD3FC), w * 0.40f, Offset(w * 0.5f, h * 0.5f), style = Stroke(6f * s))
+      listOf(Triple(0.36f, 0.58f, Color(0xFFEC4899)), Triple(0.64f, 0.58f, Color(0xFFFACC15)), Triple(0.50f, 0.36f, Color(0xFF38BDF8))).forEach { (fx, fy, col) ->
+        drawCircle(Color.White, 16f * s, Offset(w * fx, h * fy))
+        drawCircle(col, 12f * s, Offset(w * fx, h * fy))
+        drawCircle(Color(0xFFEF4444), 3.5f * s, Offset(w * fx + 3f * s, h * fy))
+      }
+    }
+    ArcadeGame.METAL_DETECTOR -> {
+      drawCircle(Color(0xFFEF4444).copy(alpha = 0.32f), w * 0.38f, Offset(w * 0.52f, h * 0.48f))
+      drawCircle(Color(0xFF0F172A), w * 0.25f, Offset(w * 0.52f, h * 0.48f), style = Stroke(7f * s))
+      drawCircle(Color(0xFF4ADE80), w * 0.25f, Offset(w * 0.52f, h * 0.48f), style = Stroke(3f * s))
+      drawCircle(Color.White, 7f * s, Offset(w * 0.52f, h * 0.48f))
+    }
+    ArcadeGame.BOOK_SQUIRM -> {
+      drawRoundRect(Color(0xFFFDE68A), Offset(w * 0.14f, h * 0.22f), Size(w * 0.72f, h * 0.34f), CornerRadius(8f * s))
+      drawRoundRect(Color(0xFF4ADE80), Offset(w * 0.42f, h * 0.26f), Size(w * 0.24f, h * 0.26f), CornerRadius(6f * s))
+      drawCircle(Color(0xFF38BDF8), 16f * s, Offset(w * 0.54f, h * 0.74f))
+      drawCircle(Color.White, 16f * s, Offset(w * 0.54f, h * 0.74f), style = Stroke(3f * s))
+    }
+    ArcadeGame.HEX_HEAT -> {
+      val cols = listOf(Color(0xFFFACC15) to Offset(w * 0.5f, h * 0.34f), Color(0xFF38BDF8) to Offset(w * 0.28f, h * 0.64f), Color(0xFF4ADE80) to Offset(w * 0.72f, h * 0.64f))
+      cols.forEach { (col, c) ->
+        drawCircle(col, 24f * s, c)
+        drawCircle(Color.White, 24f * s, c, style = Stroke(3f * s))
+      }
+    }
+    ArcadeGame.FLAG_FAKEOUT -> {
+      drawLine(Color(0xFF78350F), Offset(w * 0.34f, h * 0.78f), Offset(w * 0.22f, h * 0.26f), 6f * s, StrokeCap.Round)
+      drawLine(Color(0xFF78350F), Offset(w * 0.66f, h * 0.78f), Offset(w * 0.78f, h * 0.26f), 6f * s, StrokeCap.Round)
+      drawRect(Color(0xFFEF4444), Offset(w * 0.08f, h * 0.22f), Size(w * 0.22f, h * 0.20f))
+      drawRect(Color(0xFF38BDF8), Offset(w * 0.70f, h * 0.22f), Size(w * 0.22f, h * 0.20f))
+      drawCircle(Color(0xFFFACC15), 22f * s, Offset(w * 0.5f, h * 0.56f))
+    }
+    ArcadeGame.SPRINT_MASH -> {
+      drawLine(Color.White, Offset(w * 0.10f, h * 0.5f), Offset(w * 0.90f, h * 0.5f), 4f * s)
+      drawRect(Color.White, Offset(w * 0.76f, h * 0.12f), Size(10f * s, h * 0.76f))
+      drawCircle(Color(0xFF38BDF8), 18f * s, Offset(w * 0.34f, h * 0.32f))
+      drawCircle(Color(0xFFFACC15), 18f * s, Offset(w * 0.54f, h * 0.68f))
+    }
+    ArcadeGame.CRITTER_COUNT -> with(CoopArtKit) {
+      drawRubberDuck(Offset(w * 0.34f, h * 0.42f), 20f * s)
+      drawCuteGhost(Offset(w * 0.68f, h * 0.60f), 0.78f * s, Color(0xFFE0F2FE))
+    }
+    ArcadeGame.FACE_MIRROR -> {
+      drawCircle(Color(0xFFFDE047), w * 0.34f, Offset(w * 0.5f, h * 0.56f))
+      drawCircle(Color(0xFF0F172A), 6f * s, Offset(w * 0.38f, h * 0.50f))
+      drawCircle(Color(0xFF0F172A), 6f * s, Offset(w * 0.62f, h * 0.50f))
+      val smile = Path().apply { moveTo(w * 0.34f, h * 0.64f); quadraticTo(w * 0.5f, h * 0.80f, w * 0.66f, h * 0.64f) }
+      drawPath(smile, Color(0xFF0F172A), style = Stroke(5f * s, cap = StrokeCap.Round))
+      val hat = Path().apply { moveTo(w * 0.5f, h * 0.08f); lineTo(w * 0.30f, h * 0.30f); lineTo(w * 0.70f, h * 0.30f); close() }
+      drawPath(hat, Color(0xFFEF4444))
+    }
+    ArcadeGame.MICRO_BLITZ -> {
+      drawCircle(Color(0xFF0F172A), w * 0.28f, Offset(w * 0.46f, h * 0.58f))
+      drawLine(Color(0xFFFACC15), Offset(w * 0.54f, h * 0.32f), Offset(w * 0.76f, h * 0.16f), 6f * s, StrokeCap.Round)
+      with(CoopArtKit) { drawStarSparkle(Offset(w * 0.76f, h * 0.18f), 20f * s, Color(0xFFFACC15)) }
+      drawRoundRect(Color(0xFF4ADE80), Offset(w * 0.14f, h * 0.82f), Size(w * 0.72f, 10f * s), CornerRadius(6f * s))
     }
     else -> {
       drawCircle(accent.copy(alpha = 0.28f), w * 0.34f, Offset(w * 0.5f, h * 0.5f))

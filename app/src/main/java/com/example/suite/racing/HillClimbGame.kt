@@ -36,6 +36,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -217,6 +218,22 @@ fun HillClimbGameHost(onBackToPicker: () -> Unit) {
           @Suppress("UNUSED_EXPRESSION") tick
           val w = size.width; val h = size.height
           val camX = state.dist - 2.6f
+          drawRect(Brush.verticalGradient(listOf(Color(0xFF0284C7), Color(0xFF38BDF8), Color(0xFFBAE6FD), Color(0xFFFEF3C7))))
+          with(com.example.suite.coop.CoopArtKit) {
+            drawCloud(Offset(w * 0.22f, h * 0.16f), 0.78f, 0.78f)
+            drawCloud(Offset(w * 0.76f, h * 0.24f), 0.65f, 0.68f)
+          }
+          // Distant mountain silhouette
+          val mt = Path().apply {
+            moveTo(0f, h)
+            for (i in 0..16) {
+              val fx = i / 16f
+              lineTo(fx * w, h * (0.56f + 0.08f * kotlin.math.sin(fx * 6f + state.dist * 0.08f)))
+            }
+            lineTo(w, h); close()
+          }
+          drawPath(mt, Color(0xFF0F766E).copy(alpha = 0.25f))
+          // Foreground terrain + bright grass rim
           val path = Path().apply {
             moveTo(0f, h)
             val samples = 60
@@ -226,26 +243,33 @@ fun HillClimbGameHost(onBackToPicker: () -> Unit) {
             }
             lineTo(w, h); close()
           }
-          drawPath(path, Brush.verticalGradient(listOf(Color(0xFF10B981), Color(0xFF064E3B))))
-
-          // Upcoming Fuel Marker
+          val grassLine = Path().apply {
+            for (i in 0..60) {
+              val wx = camX + (i / 60f) * 14f
+              val p = Offset((i / 60f) * w, state.terrainY(wx) * h)
+              if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
+            }
+          }
+          drawPath(path, Brush.verticalGradient(listOf(Color(0xFF92400E), Color(0xFF78350F), Color(0xFF451A03))))
+          drawPath(grassLine, Color(0xFF22C55E), style = Stroke(14f))
+          // Upcoming Fuel Can
           val fuelScreenX = ((state.nextFuelAt - camX) / 14f) * w
           if (fuelScreenX in -20f..(w + 20f)) {
             val fy = state.terrainY(state.nextFuelAt) * h - 22f
-            drawRoundRect(Color(0xFFEF4444), Offset(fuelScreenX - 12f, fy - 16f), Size(24f, 30f), CornerRadius(6f, 6f))
-            drawRect(Color.White, Offset(fuelScreenX - 6f, fy - 4f), Size(12f, 5f))
+            drawRoundRect(Color(0xFFEF4444), Offset(fuelScreenX - 13f, fy - 18f), Size(26f, 34f), CornerRadius(6f, 6f))
+            drawRoundRect(Color(0xFF991B1B), Offset(fuelScreenX - 6f, fy - 24f), Size(12f, 8f), CornerRadius(2f, 2f))
+            drawRect(Color.White, Offset(fuelScreenX - 7f, fy - 5f), Size(14f, 6f))
           }
-
-          // Buggy car
+          // Shaded Rally Buggy
           val carX = ((state.dist - camX) / 14f) * w
           val carY = state.y * h
           rotate(degrees = state.angle, pivot = Offset(carX, carY)) {
-            drawRoundRect(c2, Offset(carX - 30f, carY - 22f), Size(60f, 24f), CornerRadius(10f, 10f))
-            drawRoundRect(Color(0xFFBAE6FD), Offset(carX - 14f, carY - 34f), Size(28f, 16f), CornerRadius(6f, 6f))
-            drawCircle(Color(0xFF0F172A), 14f, Offset(carX - 19f, carY + 6f))
-            drawCircle(Color.White, 5f, Offset(carX - 19f, carY + 6f))
-            drawCircle(Color(0xFF0F172A), 14f, Offset(carX + 19f, carY + 6f))
-            drawCircle(Color.White, 5f, Offset(carX + 19f, carY + 6f))
+            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFFEF08A), c2, Color(0xFFD97706))), Offset(carX - 32f, carY - 24f), Size(64f, 26f), CornerRadius(10f, 10f))
+            drawRoundRect(Color(0xFFBAE6FD), Offset(carX - 15f, carY - 36f), Size(30f, 16f), CornerRadius(6f, 6f))
+            drawCircle(Color(0xFF0F172A), 15f, Offset(carX - 20f, carY + 6f))
+            drawCircle(Color(0xFFCBD5E1), 6f, Offset(carX - 20f, carY + 6f))
+            drawCircle(Color(0xFF0F172A), 15f, Offset(carX + 20f, carY + 6f))
+            drawCircle(Color(0xFFCBD5E1), 6f, Offset(carX + 20f, carY + 6f))
           }
         }
       }

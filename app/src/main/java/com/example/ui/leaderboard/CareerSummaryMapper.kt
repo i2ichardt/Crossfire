@@ -116,6 +116,17 @@ fun careerSummaryFor(game: ArcadeGame, stats: HubStatsBundle): GameCareerSummary
     ArcadeGame.TRAIN_BRIDGE,
     ArcadeGame.TANDEM_SUB,
     ArcadeGame.PARADE_BAND,
+    ArcadeGame.BLIND_MAZE_GUIDE,
+    ArcadeGame.SAFE_CRACKER,
+    ArcadeGame.BUBBLE_CARRIER,
+    ArcadeGame.METAL_DETECTOR,
+    ArcadeGame.BOOK_SQUIRM,
+    ArcadeGame.HEX_HEAT,
+    ArcadeGame.FLAG_FAKEOUT,
+    ArcadeGame.SPRINT_MASH,
+    ArcadeGame.CRITTER_COUNT,
+    ArcadeGame.FACE_MIRROR,
+    ArcadeGame.MICRO_BLITZ,
     -> {
       val s = com.example.suite.SuiteStatsStore.statsOf(game)
       val label =
