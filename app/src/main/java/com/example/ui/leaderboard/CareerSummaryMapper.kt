@@ -74,4 +74,50 @@ fun careerSummaryFor(game: ArcadeGame, stats: HubStatsBundle): GameCareerSummary
     ArcadeGame.ASTEROIDS -> GameCareerSummary(stats.asteroids.totalMatches, stats.asteroids.p1Wins, stats.asteroids.p2Wins, stats.asteroids.cpuWins, "CO-OP", "${stats.asteroids.coopHighScore}")
     ArcadeGame.BALLOON_ARCHERY -> GameCareerSummary(stats.balloonArchery.totalMatches, stats.balloonArchery.p1Wins, stats.balloonArchery.p2Wins, stats.balloonArchery.cpuWins, "HIGH", "${stats.balloonArchery.highScore}")
     ArcadeGame.PONG -> GameCareerSummary(stats.pong.totalMatches, stats.pong.p1Wins, stats.pong.p2Wins, stats.pong.cpuWins, "RALLY", "${stats.pong.longestRally}")
+    ArcadeGame.BRICK_BREAKER,
+    ArcadeGame.LIGHT_CYCLES,
+    ArcadeGame.AIR_HOCKEY,
+    ArcadeGame.PINBALL,
+    ArcadeGame.MAZE_CHOMP,
+    ArcadeGame.SLOT_CAR,
+    ArcadeGame.BUMPER_ARENA,
+    ArcadeGame.HILL_CLIMB,
+    ArcadeGame.BATTLESHIP,
+    ArcadeGame.DICE_ROYALE,
+    ArcadeGame.REVERSI,
+    ArcadeGame.WORD_BLITZ,
+    ArcadeGame.TOWER_STACK,
+    ArcadeGame.BUZZER_TRIVIA,
+    ArcadeGame.BOMB_SQUAD,
+    ArcadeGame.SNAKE_ARENA,
+    ArcadeGame.MISSILE_COMMAND,
+    ArcadeGame.CENTIPEDE,
+    ArcadeGame.DRIFT_GP,
+    ArcadeGame.SUBMARINE_RUN,
+    ArcadeGame.BILLIARDS,
+    ArcadeGame.DARTS_501,
+    ArcadeGame.SUMO_PUSH,
+    ArcadeGame.BLACKJACK,
+    ArcadeGame.MANCALA,
+    ArcadeGame.WILD_STACK,
+    ArcadeGame.MERGE_2048,
+    ArcadeGame.SUDOKU_BLITZ,
+    ArcadeGame.PIPE_FLOW,
+    ArcadeGame.TUG_OF_WAR,
+    -> {
+      val s = com.example.suite.SuiteStatsStore.statsOf(game)
+      val label =
+        when (game) {
+          ArcadeGame.HILL_CLIMB -> "BEST"
+          ArcadeGame.TOWER_STACK -> "FLOORS"
+          ArcadeGame.MANCALA -> "STONES"
+          else -> "HIGH"
+        }
+      val value =
+        when (game) {
+          ArcadeGame.HILL_CLIMB -> "${s.highScore}m"
+          else -> "${s.highScore}"
+        }
+      GameCareerSummary(s.totalMatches, s.p1Wins, s.p2Wins, s.cpuWins, label, value)
+    }
   }

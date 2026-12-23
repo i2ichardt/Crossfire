@@ -1607,6 +1607,69 @@ fun GamePickerScreen(
           badge = { PongPreviewBadge(Modifier.size(80.dp)) },
         )
       }
+
+      // 65–79. Arcade Suite Expansion Pack
+      val suiteCards =
+        listOf(
+          Triple(ArcadeGame.BRICK_BREAKER, Color(0xFF38BDF8), Color(0xFFF43F5E)),
+          Triple(ArcadeGame.LIGHT_CYCLES, Color(0xFF22D3EE), Color(0xFFF97316)),
+          Triple(ArcadeGame.AIR_HOCKEY, Color(0xFF38BDF8), Color(0xFFF43F5E)),
+          Triple(ArcadeGame.PINBALL, Color(0xFFFACC15), Color(0xFFA855F7)),
+          Triple(ArcadeGame.MAZE_CHOMP, Color(0xFFFACC15), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.SLOT_CAR, Color(0xFFF97316), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.BUMPER_ARENA, Color(0xFFEF4444), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.HILL_CLIMB, Color(0xFF34D399), Color(0xFFFACC15)),
+          Triple(ArcadeGame.BATTLESHIP, Color(0xFF34D399), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.DICE_ROYALE, Color(0xFFFACC15), Color(0xFFEC4899)),
+          Triple(ArcadeGame.REVERSI, Color(0xFF10B981), Color(0xFFF8FAFC)),
+          Triple(ArcadeGame.WORD_BLITZ, Color(0xFFA855F7), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.TOWER_STACK, Color(0xFFFACC15), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.BUZZER_TRIVIA, Color(0xFFF472B6), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.BOMB_SQUAD, Color(0xFFEF4444), Color(0xFFFACC15)),
+          Triple(ArcadeGame.SNAKE_ARENA, Color(0xFF22C55E), Color(0xFFF97316)),
+          Triple(ArcadeGame.MISSILE_COMMAND, Color(0xFF38BDF8), Color(0xFFF97316)),
+          Triple(ArcadeGame.CENTIPEDE, Color(0xFF4ADE80), Color(0xFFEC4899)),
+          Triple(ArcadeGame.DRIFT_GP, Color(0xFF38BDF8), Color(0xFFF43F5E)),
+          Triple(ArcadeGame.SUBMARINE_RUN, Color(0xFF06B6D4), Color(0xFFFACC15)),
+          Triple(ArcadeGame.BILLIARDS, Color(0xFF34D399), Color(0xFFFACC15)),
+          Triple(ArcadeGame.DARTS_501, Color(0xFFEF4444), Color(0xFF22C55E)),
+          Triple(ArcadeGame.SUMO_PUSH, Color(0xFFF59E0B), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.BLACKJACK, Color(0xFF10B981), Color(0xFFFACC15)),
+          Triple(ArcadeGame.MANCALA, Color(0xFFF59E0B), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.WILD_STACK, Color(0xFFFACC15), Color(0xFFEF4444)),
+          Triple(ArcadeGame.MERGE_2048, Color(0xFFFACC15), Color(0xFF38BDF8)),
+          Triple(ArcadeGame.SUDOKU_BLITZ, Color(0xFF38BDF8), Color(0xFFA855F7)),
+          Triple(ArcadeGame.PIPE_FLOW, Color(0xFF06B6D4), Color(0xFF34D399)),
+          Triple(ArcadeGame.TUG_OF_WAR, Color(0xFF22D3EE), Color(0xFFF472B6)),
+        )
+      suiteCards.forEach { (suiteGame, accentCol, secondaryCol) ->
+        gameItem(suiteGame) {
+          val entry = HubCatalog.entries[suiteGame]!!
+          val st = com.example.suite.SuiteStatsStore.statsOf(suiteGame)
+          val metric = if (suiteGame == ArcadeGame.HILL_CLIMB) "BEST ${st.highScore}m" else "HIGH ${st.highScore}"
+          ArcadeGameCard(
+            title = entry.title,
+            description = entry.description,
+            leftStat = "$metric · ${st.totalMatches} PLAYS",
+            rightStat = "P1 ${st.p1Wins} · P2 ${st.p2Wins} · CPU ${st.cpuWins}",
+            buttonLabel = "PLAY ${entry.title}",
+            testTag = "pick_${suiteGame.name.lowercase()}_button",
+            bgTop = Color(0xFF0F172A),
+            bgBottom = accentCol.copy(alpha = 0.24f),
+            accent = accentCol,
+            buttonTextColor = Color.Black,
+            onClick = { onSelectGame(suiteGame) },
+            badge = {
+              SuitePreviewBadge(
+                game = suiteGame,
+                accent = accentCol,
+                secondary = secondaryCol,
+                modifier = Modifier.size(80.dp),
+              )
+            },
+          )
+        }
+      }
     }
 
     if (showHallOfFame) {

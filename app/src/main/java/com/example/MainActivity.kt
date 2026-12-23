@@ -192,6 +192,8 @@ class MainActivity : ComponentActivity() {
     MotionPreferences.init(applicationContext)
     HubPreferences.init(applicationContext)
     LeaderboardStore.init(applicationContext)
+    com.example.suite.SuiteStatsStore.init(applicationContext)
+    com.example.suite.SuiteStatsStore.init(applicationContext)
     setContent {
       var activeGame by rememberSaveable { mutableStateOf(ArcadeGame.PICKER) }
       var toastLeaderboardGameName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -874,6 +876,37 @@ class MainActivity : ComponentActivity() {
             ArcadeGame.ASTEROIDS -> AsteroidsHost(asteroidsVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.BALLOON_ARCHERY -> BalloonArcheryHost(balloonArcheryVm) { activeGame = ArcadeGame.PICKER }
             ArcadeGame.PONG -> PongHost(pongVm) { activeGame = ArcadeGame.PICKER }
+            ArcadeGame.BRICK_BREAKER,
+            ArcadeGame.LIGHT_CYCLES,
+            ArcadeGame.AIR_HOCKEY,
+            ArcadeGame.PINBALL,
+            ArcadeGame.MAZE_CHOMP,
+            ArcadeGame.SLOT_CAR,
+            ArcadeGame.BUMPER_ARENA,
+            ArcadeGame.HILL_CLIMB,
+            ArcadeGame.BATTLESHIP,
+            ArcadeGame.DICE_ROYALE,
+            ArcadeGame.REVERSI,
+            ArcadeGame.WORD_BLITZ,
+            ArcadeGame.TOWER_STACK,
+            ArcadeGame.BUZZER_TRIVIA,
+            ArcadeGame.BOMB_SQUAD,
+            ArcadeGame.SNAKE_ARENA,
+            ArcadeGame.MISSILE_COMMAND,
+            ArcadeGame.CENTIPEDE,
+            ArcadeGame.DRIFT_GP,
+            ArcadeGame.SUBMARINE_RUN,
+            ArcadeGame.BILLIARDS,
+            ArcadeGame.DARTS_501,
+            ArcadeGame.SUMO_PUSH,
+            ArcadeGame.BLACKJACK,
+            ArcadeGame.MANCALA,
+            ArcadeGame.WILD_STACK,
+            ArcadeGame.MERGE_2048,
+            ArcadeGame.SUDOKU_BLITZ,
+            ArcadeGame.PIPE_FLOW,
+            ArcadeGame.TUG_OF_WAR,
+            -> com.example.ui.hub.SuiteGameHost(activeGame) { activeGame = ArcadeGame.PICKER }
           }
         }
           if (activeGame != ArcadeGame.PICKER) {
